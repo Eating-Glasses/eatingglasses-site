@@ -1,0 +1,68 @@
+// Tests for the three landing pages (S89): /overnight-lows/, /weekly-cgm-report/, /cgm-data-chatbot/
+//   node --test tests/landing-pages.test.mjs        (Node 18+; no dependencies, no network)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(path.join(ROOT, p), "utf8");
+const PAGES = [
+  { slug: "overnight-lows", ref: "lp01" },
+  { slug: "weekly-cgm-report", ref: "lp02" },
+  { slug: "cgm-data-chatbot", ref: "lp03" },
+];
+const textOf = (html) => html
+  .replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+  .replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+for (const { slug, ref } of PAGES) {
+  const html = read(`${slug}/index.html`);
+  const url = `https://eatingglasses.com/${slug}/`;
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  // the wellness line is the home page's own and says "only"; leave it out of the word checks
+  const body = textOf(main.replace(/<div class="disclaimer">[\s\S]*?<\/div>/, ""));
+
+  test(`${slug}: search basics`, () => {
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, "one h1");
+    const title = html.match(/<title>([^<]*)<\/title>/)[1];
+    const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
+    assert.ok(title.length <= 60, `title ${title.length}`);
+    assert.ok(desc.length >= 120 && desc.length <= 160, `description ${desc.length}`);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}" />`));
+    assert.ok(html.includes(`<meta property="og:url" content="${url}" />`));
+    assert.ok(read("sitemap.xml").includes(`<loc>${url}</loc>`));
+    assert.ok(read("llms.txt").includes(url));
+    assert.ok(read("index.html").includes(`href="/${slug}/"`), "linked from home");
+  });
+
+  test(`${slug}: one call to action, counted by its own code`, () => {
+    assert.match(ref, /^[a-z0-9]{2,8}$/);
+    assert.ok(html.includes(`href="/beta/?ref=${ref}"`));
+    assert.equal((html.match(/class="btn /g) || []).length, 1);
+    assert.ok(!/<form|<input/i.test(html), "no form");
+  });
+
+  test(`${slug}: plain and light`, () => {
+    assert.ok(!/<script[^>]+src=/i.test(html), "no script library");
+    assert.ok(!/(googletagmanager|analytics|pixel|cookie)/i.test(html), "no tracker");
+    assert.ok(!/[–—]/.test(html), "no dashes");
+    assert.ok(existsSync(path.join(ROOT, slug, "shot.png")));
+    assert.match(html, /var TESTER_QUOTE = "";/, "quote slot left empty");
+    assert.match(html, /id="testerQuote" hidden/);
+  });
+
+  test(`${slug}: copy rules`, () => {
+    assert.ok(!/\b(first|only|nobody|revolutionary|best|we|our|us|let's)\b/i.test(body), "banned words");
+    assert.ok(!/\b(fewer lows|better a1c|lower your|free app|everything stays)\b/i.test(body));
+    assert.ok(!/\b(gemini|chatgpt|openai|claude)\b/i.test(body), "no chatbot is named");
+    assert.ok(!/(better than|versus| vs\.? )/i.test(body), "no comparison");
+  });
+}
+
+test("the three ref codes are used nowhere else", () => {
+  for (const f of ["index.html", "beta/index.html", "setup/index.html", "clinician/index.html", "support.html"]) {
+    assert.ok(!/lp0[123]/.test(read(f)), f);
+  }
+});
