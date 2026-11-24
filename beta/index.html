@@ -248,7 +248,7 @@
                   <span class="chip"><input type="radio" name="heard_from" id="hf-friend" value="friend"><label for="hf-friend">A friend</label></span>
                   <span class="chip"><input type="radio" name="heard_from" id="hf-clinician" value="clinician"><label for="hf-clinician">My clinician</label></span>
                   <span class="chip"><input type="radio" name="heard_from" id="hf-other" value="other"><label for="hf-other">Other</label></span>
-                  <!-- S76: only shown when a valid ?ref= (a flyer QR code) is in the URL;
+                  <!-- S76: only shown when a valid ?ref= is in the URL (S89: shown, never pre-selected);
                        see the script below. Absent that, this stays hidden and the page
                        looks exactly as it did before. -->
                   <span class="chip" id="chip-flyer" hidden><input type="radio" name="heard_from" id="hf-flyer" value="flyer"><label for="hf-flyer">A flyer</label></span>
@@ -488,10 +488,11 @@
     flyerRef = raw;
 
     var chip = document.getElementById("chip-flyer");
-    var radio = document.getElementById("hf-flyer");
+    // S89: a ref code NEVER answers "How did you hear about Eating Glasses?" for the
+    // visitor. Codes from printed cards look exactly like codes from a podcast, a landing
+    // page or a Facebook group, and the site holds no list that tells them apart, so
+    // nothing is pre-selected. The code itself still goes out as ref, unchanged.
     if (chip) chip.hidden = false;
-    if (radio) radio.checked = true;
-    refreshHeardDetail();
 
     // One visit ping per browser session per code (sessionStorage guard), so
     // reloading or navigating back within the same tab never double-counts a
