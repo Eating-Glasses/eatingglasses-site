@@ -63,3 +63,6 @@ h2.label{ font-size:clamp(32px,8vw,52px); letter-spacing:-.05em; line-height:1; 
 @media (min-width:900px){
   .steps{ grid-template-columns:repeat(3,1fr); gap:20px; }
 }
+
+/* no screenshot yet: the text sits in one readable column, left-aligned, with no empty second column */
+.show.no-shot{ grid-template-columns:minmax(0,1fr); max-width:760px; }

@@ -38,14 +38,13 @@
       <div class="wrap">
         <h1 class="display">You read the weekly report. Now what?</h1>
         <p class="lead">A weekly CGM report shows you what happened. I wanted the next part: what the patterns mean, and one small thing to try.</p>
-        <p class="lead">I appreciate the data that Clarity lets you see, but I can't really do anything with that.</p>
       </div>
     </section>
 
     <section class="band band-cr" aria-labelledby="show-h">
       <div class="wrap">
         <h2 class="label" id="show-h">What it shows</h2>
-        <div class="show">
+        <div class="show no-shot" id="show">
           <div class="show-text">
             <div class="card">
               <p>Eating Glasses finds the patterns in your own CGM data. It explains what they tend to mean, in plain language.</p>
@@ -54,17 +53,11 @@
             <div class="card">
               <h3>Alongside Dexcom Clarity</h3>
               <p>Eating Glasses works alongside Dexcom Clarity. Keep using Clarity if it helps you. You can also bring a Clarity file into Eating Glasses.</p>
-              <p class="small">Dexcom and Clarity are trademarks of Dexcom, Inc. Eating Glasses is not affiliated with Dexcom.</p>
+              <p class="small">Dexcom and Clarity are trademarks of Dexcom, Inc.</p>
             </div>
             <!-- SLOT: the tester quote. Built by the script at the foot of this page ONLY when TESTER_QUOTE is filled in. -->
             <div class="say tester-quote" id="testerQuote" hidden></div>
           </div>
-          <!-- SLOT: one screenshot. Replace /weekly-cgm-report/shot.png with the real one at the same name and size (750 x 1624), sample data only. Screen to show: a step card opened, showing one small suggested step and its source. -->
-          <figure class="shots">
-            <img src="/weekly-cgm-report/shot.png" width="750" height="1624" alt="A step card opened in Eating Glasses, showing one small suggested step and its source, shown with sample data." />
-            <figcaption>A step card, with its source.</figcaption>
-            <p class="fine">Sample data, not a real person's readings.</p>
-          </figure>
         </div>
       </div>
     </section>
@@ -125,6 +118,34 @@
   </footer>
 
 <script>
+(function () {
+  "use strict";
+  // SLOT: the screenshot. Empty SHOT_SRC means no image, no caption and no sample-data line are drawn.
+  // When the real screenshot exists (750 x 1624, sample data only): upload it to this folder and set SHOT_SRC to its path.
+  // Screen to show: a step card opened, showing one small suggested step and its source.
+  var SHOT_SRC = "";
+  var SHOT_ALT = "A step card opened in Eating Glasses, showing one small suggested step and its source, shown with sample data.";
+  var SHOT_CAPTION = "A step card, with its source.";
+  var show = document.getElementById("show");
+  var src = (SHOT_SRC || "").trim();
+  if (show && src) {
+    var fig = document.createElement("figure"); fig.className = "shots";
+    var img = document.createElement("img"); img.src = src; img.width = 750; img.height = 1624; img.alt = SHOT_ALT;
+    var cap = document.createElement("figcaption"); cap.textContent = SHOT_CAPTION;
+    var fine = document.createElement("p"); fine.className = "fine"; fine.textContent = "Sample data, not a real person’s readings.";
+    fig.appendChild(img); fig.appendChild(cap); fig.appendChild(fine);
+    show.appendChild(fig);
+    show.className = "show";
+  }
+})();
+(function () {
+  "use strict";
+  // SLOT: set to true ONLY once the founder confirms Eating Glasses has no affiliation with Dexcom. Off means the sentence is not on the page.
+  var NOT_AFFILIATED_CONFIRMED = false;
+  if (!NOT_AFFILIATED_CONFIRMED) return;
+  var small = document.querySelector(".show .card .small");
+  if (small) small.appendChild(document.createTextNode(" Eating Glasses is not affiliated with Dexcom."));
+})();
 (function () {
   "use strict";
   // SLOT: the tester quote. Empty means nothing renders. When permission arrives, fill in the two lines below and nothing else.

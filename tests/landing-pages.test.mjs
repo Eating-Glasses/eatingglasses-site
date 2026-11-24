@@ -48,7 +48,11 @@ for (const { slug, ref } of PAGES) {
     assert.ok(!/<script[^>]+src=/i.test(html), "no script library");
     assert.ok(!/(googletagmanager|analytics|pixel|cookie)/i.test(html), "no tracker");
     assert.ok(!/[–—]/.test(html), "no dashes");
-    assert.ok(existsSync(path.join(ROOT, slug, "shot.png")));
+    assert.match(html, /var SHOT_SRC = "";/, "screenshot constant off by default");
+    assert.ok(!/shot\.png|placeholder/i.test(html), "no placeholder file reference");
+    assert.ok(!existsSync(path.join(ROOT, slug, "shot.png")), "no placeholder file shipped");
+    assert.ok(!/<figure|<img[^>]*shot/i.test(main), "no screenshot block in the static page");
+    assert.ok(html.includes('class="show no-shot" id="show"'), "the no-image layout is the default");
     assert.match(html, /var TESTER_QUOTE = "";/, "quote slot left empty");
     assert.match(html, /id="testerQuote" hidden/);
   });
@@ -58,6 +62,8 @@ for (const { slug, ref } of PAGES) {
     assert.ok(!/\b(fewer lows|better a1c|lower your|free app|everything stays)\b/i.test(body));
     assert.ok(!/\b(gemini|chatgpt|openai|claude)\b/i.test(body), "no chatbot is named");
     assert.ok(!/(better than|versus| vs\.? )/i.test(body), "no comparison");
+    assert.ok(!/can.t really do anything|Clarity lets you see/i.test(html), "the cut Clarity sentence stays cut");
+    assert.ok(!/not affiliated/i.test(body), "the affiliation sentence is off while its constant is off");
   });
 }
 
@@ -65,4 +71,11 @@ test("the three ref codes are used nowhere else", () => {
   for (const f of ["index.html", "beta/index.html", "setup/index.html", "clinician/index.html", "support.html"]) {
     assert.ok(!/lp0[123]/.test(read(f)), f);
   }
+});
+
+test("page 2: trademark line stays, the affiliation line sits behind a constant that is off", () => {
+  const html = read("weekly-cgm-report/index.html");
+  assert.ok(textOf(html.slice(html.indexOf("<main"), html.indexOf("</main>"))).includes("Dexcom and Clarity are trademarks of Dexcom, Inc."));
+  assert.match(html, /var NOT_AFFILIATED_CONFIRMED = false;/);
+  assert.ok(!/NOT_AFFILIATED_CONFIRMED/.test(read("overnight-lows/index.html")));
 });
