@@ -63,7 +63,7 @@ for (const { slug, ref } of PAGES) {
     assert.ok(!/\b(gemini|chatgpt|openai|claude)\b/i.test(body), "no chatbot is named");
     assert.ok(!/(better than|versus| vs\.? )/i.test(body), "no comparison");
     assert.ok(!/can.t really do anything|Clarity lets you see/i.test(html), "the cut Clarity sentence stays cut");
-    assert.ok(!/not affiliated/i.test(body), "the affiliation sentence is off while its constant is off");
+    assert.ok(!/not affiliated/i.test(body), "the affiliation sentence is added by script, not in the static page");
   });
 }
 
@@ -73,9 +73,10 @@ test("the three ref codes are used nowhere else", () => {
   }
 });
 
-test("page 2: trademark line stays, the affiliation line sits behind a constant that is off", () => {
+test("page 2: trademark line stays, the affiliation line is on, behind a constant", () => {
   const html = read("weekly-cgm-report/index.html");
   assert.ok(textOf(html.slice(html.indexOf("<main"), html.indexOf("</main>"))).includes("Dexcom and Clarity are trademarks of Dexcom, Inc."));
-  assert.match(html, /var NOT_AFFILIATED_CONFIRMED = false;/);
+  assert.match(html, /var NOT_AFFILIATED_CONFIRMED = true;/);
+  assert.match(html, /not affiliated with Dexcom/);
   assert.ok(!/NOT_AFFILIATED_CONFIRMED/.test(read("overnight-lows/index.html")));
 });

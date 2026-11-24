@@ -140,8 +140,8 @@
 })();
 (function () {
   "use strict";
-  // SLOT: set to true ONLY once the founder confirms Eating Glasses has no affiliation with Dexcom. Off means the sentence is not on the page.
-  var NOT_AFFILIATED_CONFIRMED = false;
+  // SLOT: true since 2026-11-24 (founder confirmed no relationship with Dexcom). Set to false and the sentence is not on the page.
+  var NOT_AFFILIATED_CONFIRMED = true;
   if (!NOT_AFFILIATED_CONFIRMED) return;
   var small = document.querySelector(".show .card .small");
   if (small) small.appendChild(document.createTextNode(" Eating Glasses is not affiliated with Dexcom."));
