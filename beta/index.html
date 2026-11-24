@@ -19,6 +19,22 @@
   .hero p.lead{ font-size:18px; line-height:1.42; font-weight:560; color:var(--ink); max-width:34ch; margin:0 0 22px; letter-spacing:-.01em; }
   .hero .btn{ min-width:200px; }
 
+  /* S89: three app screenshots, then (only when filled in) one tester quote */
+  .shots{ margin:0; }
+  .shot-row{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+  .shot-row figure{ margin:0; }
+  .shot-row img{ display:block; width:100%; height:auto; border-radius:14px; border:2px solid var(--ink); background:var(--sand); }
+  .shot-row figcaption{ font-size:14px; line-height:1.3; font-weight:620; color:var(--ink); margin:6px 0 0; text-align:center; }
+  .shots .fine{ font-size:14px; line-height:1.4; font-weight:560; color:var(--ink); margin:10px 0 0; }
+  .tester-quote{ margin:16px 0 0; }
+  .tester-quote .quote{ font-size:17.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
+  .tester-quote .who{ margin:0; text-transform:none; letter-spacing:.04em; font-size:13.5px; }
+  .install{ background:var(--sand); border:2px solid var(--ink); border-radius:16px; padding:18px 18px 16px; margin:0 0 18px; }
+  .install[hidden]{ display:none; }
+  .install h3{ font-size:24px; letter-spacing:-.03em; line-height:1.1; color:var(--ink); margin:0 0 12px; }
+  .install .btn{ display:block; width:100%; text-align:center; }
+  .install p{ font-size:15.5px; line-height:1.45; color:var(--body); margin:12px 0 0; }
+
   .who-can{ padding:22px 20px 20px; }
   .who-can .k{ margin-bottom:14px; }
   .tick-row{ display:flex; gap:14px; align-items:flex-start; }
@@ -136,8 +152,9 @@
   }
   @media (min-width:900px){
     .beta-field{ padding-bottom:64px; }
-    .field-grid{ grid-template-columns:minmax(0,1fr) minmax(0,540px); column-gap:56px; row-gap:18px; grid-template-areas:"hero panel" "who panel" "trust panel"; grid-template-rows:auto auto 1fr; align-items:start; padding-top:56px; }
+    .field-grid{ grid-template-columns:minmax(0,1fr) minmax(0,540px); column-gap:56px; row-gap:18px; grid-template-areas:"hero panel" "shots panel" "who panel" "trust panel"; grid-template-rows:auto auto auto 1fr; align-items:start; padding-top:56px; }
     .hero{ grid-area:hero; }
+    .shots{ grid-area:shots; }
     .who-can{ grid-area:who; }
     .panel{ grid-area:panel; }
     .trust-wrap{ grid-area:trust; }
@@ -166,6 +183,18 @@
           <h1 class="display">Join the beta</h1>
           <p class="lead">Help test Eating Glasses: it finds the patterns in your CGM data, suggests small steps drawn from published research to work on them, and tracks your progress, all with nothing to log.</p>
           <p><a class="btn btn-primary jump" href="#join">Join the beta</a></p>
+        </section>
+
+        <!-- S89: SLOTS. The three files in /beta/img/ are placeholders: replace each with the real screenshot at the same name and size (750 x 1624). -->
+        <section class="shots" aria-label="Screenshots of the app">
+          <ul class="shot-row">
+            <li><figure><img src="/beta/img/beta-shot-today.png" width="750" height="1624" alt="The Today screen in Eating Glasses, shown with sample data." /><figcaption>Today</figcaption></figure></li>
+            <li><figure><img src="/beta/img/beta-shot-patterns.png" width="750" height="1624" alt="The Patterns screen, with the highs tile, shown with sample data." /><figcaption>Patterns</figcaption></figure></li>
+            <li><figure><img src="/beta/img/beta-shot-step.png" width="750" height="1624" alt="A step card opened, showing a small suggested step and its source, shown with sample data." /><figcaption>A step</figcaption></figure></li>
+          </ul>
+          <p class="fine">Sample data, not a real person's readings.</p>
+          <!-- Built by the script below ONLY when TESTER_QUOTE is non-empty. -->
+          <div class="say tester-quote" id="testerQuote" hidden></div>
         </section>
 
         <section class="card who-can" aria-labelledby="who-h">
@@ -361,6 +390,12 @@
         <div class="success" id="success">
           <p class="num" id="successNum"></p>
           <h2 id="successHeadline">You're on the list!</h2>
+          <!-- S89: shown only when TESTFLIGHT_URL is filled in (and the sign-up is eligible). -->
+          <div class="install" id="installNow" hidden>
+            <h3>Install it now</h3>
+            <a class="btn btn-primary" id="installBtn" href="#">Install on TestFlight</a>
+            <p>Your email invite is also on its way (check Spam, Junk and Promotions too).</p>
+          </div>
           <p id="successBody"></p>
           <div class="share">
             <p>Know someone else who'd want in?</p>
@@ -423,6 +458,15 @@
   // PRD Supabase project: the live /beta page (S74).
   var FUNCTION_URL = "https://pnnqxzqpfjsliwymmecv.supabase.co/functions/v1/beta-join";
   var PUBLISHABLE_KEY = "sb_publishable_eI0ziX_WG6M2UepQG4lM7Q_i8IbS3Dk";
+
+  // ── S89 SLOTS: edit ONLY these three lines when the inputs arrive. ──────────
+  // TESTER_QUOTE: the quote text, without quotation marks. Empty = no quote block on the page.
+  // TESTER_QUOTE_BY: how the tester is credited, e.g. "Beta tester, type 1". Optional.
+  // TESTFLIGHT_URL: the public link of the "Sign-up page" group, https://testflight.apple.com/join/...
+  //   Empty = the success screen is exactly what it was before. Any other host is ignored.
+  var TESTER_QUOTE = "";
+  var TESTER_QUOTE_BY = "";
+  var TESTFLIGHT_URL = "";
 
   var form = document.getElementById("joinForm");
   var step1 = document.getElementById("step1");
@@ -607,6 +651,20 @@
   });
   refreshCgmOther(); // a reload can restore the select to Other without firing change
 
+  function testflightOk() { return /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9_-]+$/.test(TESTFLIGHT_URL); }
+
+  // S89: the tester quote is built only when there is one; empty means the block is not on the page.
+  (function () {
+    var q = (TESTER_QUOTE || "").trim();
+    var box = document.getElementById("testerQuote");
+    if (!q || !box) return;
+    var p = document.createElement("p"); p.className = "quote"; p.textContent = "“" + q + "”";
+    box.appendChild(p);
+    var by = (TESTER_QUOTE_BY || "").trim();
+    if (by) { var w = document.createElement("p"); w.className = "who k"; w.textContent = by; box.appendChild(w); }
+    box.hidden = false;
+  })();
+
   function showSuccess(statusKind, position, message) {
     form.style.display = "none";
     clearBanner();
@@ -624,6 +682,16 @@
     } else {
       headline.textContent = "You're on the list!";
       body.textContent = "Eating Glasses is inviting people in small groups, with invites going out in the coming weeks. When it's your turn, you'll get a personal email from Justin. A confirmation email is on its way if this is your first sign-up. If you signed up before, your place stays as it is and no second email is sent. Your invite comes from Apple: look for an email from Justin Silver via TestFlight called \"Justin Silver has invited you to test Eating Glasses.\" Check Spam, Junk and Promotions too. Install the TestFlight app from the App Store now, so it opens in one tap.";
+    }
+    // S89: an eligible sign-up (or a repeat one) can install at once. The notify case
+    // (Android, outside the US) never sees the link. With the link shown, the "invites in
+    // the coming weeks" body would contradict it, so the new block replaces that body; a
+    // repeat sign-up keeps its own short line.
+    var install = document.getElementById("installNow");
+    if (install && testflightOk() && statusKind !== "notify") {
+      document.getElementById("installBtn").href = TESTFLIGHT_URL;
+      install.hidden = false;
+      if (statusKind !== "exists") body.textContent = "";
     }
     success.classList.add("show");
     success.scrollIntoView({ behavior: "smooth", block: "start" });
