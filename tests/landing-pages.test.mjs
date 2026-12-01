@@ -13,6 +13,12 @@ const PAGES = [
   { slug: "weekly-cgm-report", ref: "lp02" },
   { slug: "cgm-data-chatbot", ref: "lp03" },
 ];
+// the screenshot slot per page: the images already live on the sign-up page; weekly-cgm-report has no step screenshot yet, so its slot stays off
+const SHOT = {
+  "overnight-lows": { src: "/beta/img/beta-shot-overnight.png", alt: "A pattern opened: going low overnight, shown with sample data." },
+  "weekly-cgm-report": { src: "", alt: null },
+  "cgm-data-chatbot": { src: "/beta/img/beta-shot-today.png", alt: "The Today screen in Eating Glasses, shown with sample data." },
+};
 const textOf = (html) => html
   .replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
   .replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -48,7 +54,12 @@ for (const { slug, ref } of PAGES) {
     assert.ok(!/<script[^>]+src=/i.test(html), "no script library");
     assert.ok(!/(googletagmanager|analytics|pixel|cookie)/i.test(html), "no tracker");
     assert.ok(!/[–—]/.test(html), "no dashes");
-    assert.match(html, /var SHOT_SRC = "";/, "screenshot constant off by default");
+    assert.equal((html.match(/var SHOT_SRC = /g) || []).length, 1, "one screenshot constant");
+    assert.ok(html.includes(`  var SHOT_SRC = ${JSON.stringify(SHOT[slug].src)};`), "screenshot constant is exactly the expected path");
+    if (SHOT[slug].src) {
+      assert.ok(existsSync(path.join(ROOT, SHOT[slug].src.slice(1))), "the screenshot file exists at that path");
+      assert.ok(html.includes(`  var SHOT_ALT = ${JSON.stringify(SHOT[slug].alt)};`), "alt text is the sign-up page's words");
+    }
     assert.ok(!/shot\.png|placeholder/i.test(html), "no placeholder file reference");
     assert.ok(!existsSync(path.join(ROOT, slug, "shot.png")), "no placeholder file shipped");
     assert.ok(!/<figure|<img[^>]*shot/i.test(main), "no screenshot block in the static page");
