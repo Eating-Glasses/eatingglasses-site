@@ -13,6 +13,9 @@ Insulin-using people with type 1 diabetes. The founder has lived with type 1 for
 
 ## Links
 - Home: https://eatingglasses.com/
+- Overnight lows, seeing when they happen: https://eatingglasses.com/overnight-lows/
+- Beyond the weekly CGM report: https://eatingglasses.com/weekly-cgm-report/
+- Stop pasting CGM data into a chatbot: https://eatingglasses.com/cgm-data-chatbot/
 - For clinicians: https://eatingglasses.com/clinicians.html
 - Privacy Policy: https://eatingglasses.com/privacy.html
 - Consumer Health Data Privacy (Washington MHMDA): https://eatingglasses.com/chd.html

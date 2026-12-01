@@ -70,6 +70,15 @@
   .disclaimer{ font-size:14.5px; line-height:1.6; color:var(--muted); background:var(--cream); border:1px solid var(--line); border-radius:16px; padding:20px 22px; max-width:820px; }
   .tail{ padding:0 0 48px; }
 
+
+  .helps{ display:grid; gap:16px; }
+  .help{ position:relative; padding:24px 22px 26px; }
+  .help h3{ font-size:22px; letter-spacing:-.04em; line-height:1.15; margin:0 0 10px; }
+  .help h3 a{ color:var(--ink); text-decoration:none; }
+  .help h3 a::after{ content:""; position:absolute; inset:0; border-radius:20px; }
+  .help h3 a:hover{ text-decoration:underline; }
+  .help p{ font-size:16.5px; line-height:1.55; color:var(--body); }
+
   @media (min-width:700px){
     .grid{ grid-template-columns:repeat(2,1fr); gap:20px; }
     .two{ grid-template-columns:repeat(2,1fr); gap:20px; }
@@ -77,6 +86,7 @@
     .hero{ padding:64px 0 76px; }
     .band{ padding:64px 0; }
   }
+  @media (min-width:900px){ .helps{ grid-template-columns:repeat(3,1fr); gap:20px; } }
 </style>
   <link rel="icon" type="image/png" href="/favicon.png?v=4" />
   <link rel="apple-touch-icon" href="/favicon.png?v=4" />
@@ -103,6 +113,17 @@
         <div class="tester-quote">
           <p class="quote">“[Eating Glasses is] a great idea and it's something that I've always wished existed.”</p>
           <p class="who k">Kabir, beta tester</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-cr" aria-labelledby="helps-h">
+      <div class="wrap">
+        <h2 class="label" id="helps-h">What it helps with</h2>
+        <div class="helps">
+          <div class="card help"><p class="k">Overnight lows</p><h3><a href="/overnight-lows/">See when they happen</a></h3><p>Eating Glasses shows what time of night your lows tend to happen.</p></div>
+          <div class="card help"><p class="k">Weekly reports</p><h3><a href="/weekly-cgm-report/">Beyond the weekly report</a></h3><p>The patterns in your data, what they tend to mean, and one small step to try.</p></div>
+          <div class="card help"><p class="k">CGM exports</p><h3><a href="/cgm-data-chatbot/">Stop pasting your data into a chatbot</a></h3><p>If your CGM shares with Apple Health, there is no file to export.</p></div>
         </div>
       </div>
     </section>
