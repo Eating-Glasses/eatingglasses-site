@@ -166,6 +166,56 @@
     .actions{ flex-direction:column-reverse; }
     .actions .btn{ width:100%; }
   }
+  /* S90: dark scheme (#1960 item 6). Scoped to /beta. The orange field, the cream logo band and the ink footer stay as they are
+     (the logo only sits on cream); the white cards, the form and the cream band under the form go dark.
+     --ink and friends flip to light text, so the text that sits straight on the orange field is pinned back to dark ink. */
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --ink:#f5ede4; --body:#e3d8cc; --muted:#b9ac9e; --oink:#fb923c; --line:#40352b; --edge:#9a8b7c; --sand:#33261c;
+      --surface:#231c17; --field:#1a1511; --page:#14110f; --err:#fca5a5; --note:#fdba74;
+      --btn-fg:#1a1511; --btn-hover-fg:#14110f;
+    }
+    body{ background:var(--page); }
+    .eg-head{ background:#fbf3e8; }
+    .eg-foot{ background:#0e0c0a; color:#cfc3b7; }
+    .eg-foot a{ color:#fbf3e8; }
+    .eg-foot a:hover{ color:var(--glow); }
+    .eg-head .contact{ color:#14110f; }
+
+    /* text straight on the orange field keeps the light-page dark ink */
+    .hero, .shots, .trust-wrap{ --ink:#14110f; --body:#2a221c; --oink:#c2410c; --btn-fg:#fbf3e8; --btn-hover-fg:#fff; }
+    .shots .say{ --ink:#f5ede4; --body:#e3d8cc; }
+
+    .card, .say, .panel{ background:var(--surface); }
+    .card-ink{ background:var(--inkc); box-shadow:0 0 0 1px var(--line); }
+    .card-ink h2, .card-ink h3, .card-ink strong, .card-ink b{ color:#fff; }
+    .band-cr{ background:var(--field); }
+    .band-wh{ background:var(--surface); }
+    .note-row, .checkrow, .copybar input{ background:var(--field); }
+    .checkrow:has(input:checked){ background:var(--sand); }
+    .shot-row img{ background:var(--sand); }
+
+    .btn-primary{ color:var(--btn-fg); }
+    .btn-primary:hover{ color:var(--btn-hover-fg); }
+    .btn-primary:disabled{ background:var(--muted); color:var(--btn-fg); }
+    .btn-secondary{ background:var(--surface); color:var(--ink); border-color:var(--ink); }
+    .btn-secondary:hover{ background:var(--sand); color:var(--ink); }
+
+    input[type="text"], input[type="email"], select{ background:var(--field); color:var(--ink); }
+    input::placeholder{ color:#a89a8c; }
+    select{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f5ede4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    input.has-error, select.has-error{ border-color:#f87171; }
+    .chip label{ background:var(--field); color:var(--ink); }
+    .chip input:checked + label{ background:var(--orange); color:#14110f; border-color:#14110f; }
+    .chip input:checked + label::before{ background:#14110f; }
+    .progress .dot.done{ background:var(--oink); }
+
+    .errtext{ color:var(--err); }
+    .notify-note{ color:var(--note); }
+    .status-banner.err{ background:#3b1616; border-color:#f87171; color:var(--err); }
+    .status-banner.info{ color:var(--note); }
+  }
 </style>
 </head>
 <body>
@@ -591,6 +641,7 @@
   document.getElementById("toStep1").addEventListener("click", function () {
     step2.classList.remove("show");
     step1.classList.add("show");
+    document.querySelectorAll("#step1 .progress .dot")[0].classList.remove("done");
   });
 
   // Instant eligibility preview: never a dead end, just a different promise.
@@ -677,9 +728,6 @@
     if (statusKind === "notify") {
       headline.textContent = "You're on the list!";
       body.textContent = "The first round is US and iPhone only, so Eating Glasses will email you the moment Android or your country opens up. A confirmation email is on its way if this is your first sign-up. If you signed up before, your place stays as it is and no second email is sent.";
-    } else if (statusKind === "exists") {
-      headline.textContent = "You're already in!";
-      body.textContent = "Looks like that email is already on the list. No need to sign up twice.";
     } else {
       headline.textContent = "You're on the list!";
       body.textContent = "Eating Glasses is inviting people in small groups, with invites going out in the coming weeks. When it's your turn, you'll get a personal email from Justin. A confirmation email is on its way if this is your first sign-up. If you signed up before, your place stays as it is and no second email is sent. Your invite comes from Apple: look for an email from Justin Silver via TestFlight called \"Justin Silver has invited you to test Eating Glasses.\" Check Spam, Junk and Promotions too. Install the TestFlight app from the App Store now, so it opens in one tap.";
@@ -687,12 +735,12 @@
     // S89: an eligible sign-up (or a repeat one) can install at once. The notify case
     // (Android, outside the US) never sees the link. With the link shown, the "invites in
     // the coming weeks" body would contradict it, so the new block replaces that body; a
-    // repeat sign-up keeps its own short line.
+    // repeat sign-up is answered like a new one, so it gets the same block.
     var install = document.getElementById("installNow");
     if (install && testflightOk() && statusKind !== "notify") {
       document.getElementById("installBtn").href = TESTFLIGHT_URL;
       install.hidden = false;
-      if (statusKind !== "exists") body.textContent = "";
+      body.textContent = "";
     }
     success.classList.add("show");
     success.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -760,8 +808,6 @@
         var data = r.data;
         if (data.status === "waitlist" || data.status === "notify") {
           showSuccess(data.status, data.position, data.message);
-        } else if (data.status === "exists") {
-          showSuccess("exists", data.position, data.message);
         } else if (data.status === "throttled") {
           showBanner("info", data.message || "You're going a little fast. Give it a few seconds and try again.");
         } else if (data.status === "invalid") {
