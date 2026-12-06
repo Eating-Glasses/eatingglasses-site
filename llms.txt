@@ -1,6 +1,6 @@
 # Eating Glasses
 
-> Eating Glasses is a general-wellness glucose-pattern coach for insulin-using people with Type 1 diabetes. It reads the glucose data already on your iPhone (from a CGM through Apple Health), finds the patterns in it with no logging, matches what it finds to published clinical evidence, suggests one small wellness-safe thing to try, and then re-reads your own data to see whether it helped. It is not a medical device: it does not diagnose, predict glucose, or tell you anything about insulin or doses. All dosing decisions stay with you and your care team.
+> Eating Glasses is a general-wellness glucose-pattern coach for people with diabetes who use a continuous glucose monitor. It reads the glucose data already on your iPhone (from a CGM through Apple Health), finds the patterns in it with no logging, matches what it finds to published clinical evidence, suggests one small wellness-safe thing to try, and then re-reads your own data to see whether it helped. It is not a medical device: it does not diagnose, predict glucose, or tell you anything about insulin or doses. All dosing decisions stay with you and your care team.
 
 ## What makes it different
 - Zero-input safety insights: it surfaces patterns like an overnight low hiding under a good time-in-range, with no logging.
@@ -9,7 +9,7 @@
 - A clear, cited one-page summary you can bring to your care team.
 
 ## Who it is for
-Insulin-using people with type 1 diabetes. The founder has lived with type 1 for 23 years.
+People with diabetes who use a continuous glucose monitor. The founder has lived with type 1 for 23 years.
 
 ## Links
 - Home: https://eatingglasses.com/
