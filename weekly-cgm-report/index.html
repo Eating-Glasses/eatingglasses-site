@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" href="/favicon.png?v=4" />
 <link rel="apple-touch-icon" href="/favicon.png?v=4" />
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/site.css?v=4" />
+<link rel="stylesheet" href="/site.css?v=5" />
 <link rel="stylesheet" href="/landing.css?v=1" />
 </head>
 <body>
@@ -91,6 +91,17 @@
         <div class="card cta-card">
           <p>On iPhone, in private beta now. See <a href="/beta/">who can join</a> on the beta page.</p>
           <a class="btn btn-primary" href="/beta/?ref=lp02">Join the beta</a>
+          <form class="notify" data-notify-source="lp02" novalidate>
+          <p class="notify-line">Want a note when the app is in the App Store? Leave your email.</p>
+          <div class="notify-row">
+            <div class="notify-field"><label for="notify-email-lp02">Email</label><input type="email" id="notify-email-lp02" name="email" autocomplete="email" inputmode="email" /></div>
+            <button type="submit" class="btn btn-primary">Tell me</button>
+          </div>
+          <input type="text" class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="" />
+          <p class="notify-fine">You'll get a few emails about the release: pre-orders, the date if it moves, and launch day. Unsubscribe any time.</p>
+          <p class="notify-status" role="status" aria-live="polite"></p>
+        </form>
+        <script src="/notify.js" defer></script>
           <p class="small">The beta is free. Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Eating Glasses never suggests an insulin dose.</p>
         </div>
       </div>

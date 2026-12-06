@@ -107,3 +107,20 @@ button{ font:inherit; cursor:pointer; }
   .card,.card-ink,.say{ box-shadow:none !important; border:1px solid #999 !important; background:#fff !important; color:#000 !important; }
   .card-ink h2,.card-ink h3,.card-ink strong{ color:#000 !important; }
 }
+
+/* "Tell me when it's out" form (S91). Used on the home page and the three landing pages. */
+.notify{ margin:22px 0 0; max-width:560px; }
+.notify .notify-line{ font-size:17px; line-height:1.45; font-weight:600; color:var(--ink); margin:0 0 10px; }
+.notify .notify-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+.notify .notify-field{ flex:1 1 220px; min-width:0; }
+.notify label{ display:block; font-size:15px; font-weight:650; color:var(--ink); margin:0 0 6px; }
+.notify input[type="email"]{ width:100%; min-height:52px; box-sizing:border-box; font-family:var(--sans); font-size:17px; font-weight:500; color:var(--ink); padding:12px 14px; background:#fff; border:2px solid var(--edge); border-radius:14px; }
+.notify input[type="email"]:focus{ border-color:var(--ink); outline:3px solid var(--ink); outline-offset:2px; }
+.notify .btn{ flex:0 0 auto; width:auto; margin:0; }
+.notify .notify-fine{ font-size:14.5px; line-height:1.5; color:var(--body); margin:10px 0 0; }
+.notify .notify-status{ font-size:16px; line-height:1.45; font-weight:650; color:var(--ink); margin:10px 0 0; min-height:1.45em; }
+.notify .notify-status.is-error{ color:#991b1b; }
+.notify .hp-field{ position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden; }
+@media (max-width:480px){ .notify .btn{ width:100%; } }
+.cta-card .notify .btn{ width:auto; }
+@media (max-width:480px){ .cta-card .notify .btn{ width:100%; } }

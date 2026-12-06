@@ -46,12 +46,15 @@ for (const { slug, ref } of PAGES) {
   test(`${slug}: one call to action, counted by its own code`, () => {
     assert.match(ref, /^[a-z0-9]{2,8}$/);
     assert.ok(html.includes(`href="/beta/?ref=${ref}"`));
-    assert.equal((html.match(/class="btn /g) || []).length, 1);
-    assert.ok(!/<form|<input/i.test(html), "no form");
+    assert.equal((html.match(/<a class="btn /g) || []).length, 1);
+    // S91: the one approved exception is the "tell me when it's out" email form (tests/notify-form.test.mjs); any other form or input still fails
+    const withoutNotify = html.replace(/<form class="notify"[\s\S]*?<\/form>/, "");
+    assert.ok(!/<form|<input/i.test(withoutNotify), "no form");
   });
 
   test(`${slug}: plain and light`, () => {
-    assert.ok(!/<script[^>]+src=/i.test(html), "no script library");
+    // S91: the one approved script file is /notify.js (the email form); any other src still fails
+    assert.ok(!/<script[^>]+src=/i.test(html.replace('<script src="/notify.js" defer></script>', "")), "no script library");
     assert.ok(!/(googletagmanager|analytics|pixel|cookie)/i.test(html), "no tracker");
     assert.ok(!/[–—]/.test(html), "no dashes");
     assert.equal((html.match(/var SHOT_SRC = /g) || []).length, 1, "one screenshot constant");
