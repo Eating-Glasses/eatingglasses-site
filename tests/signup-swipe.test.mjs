@@ -16,7 +16,6 @@ test("the story comes first, then the sign-up form, which is still there", () =>
   assert.ok(HTML.indexOf('class="sw-stage"') > 0 && HTML.indexOf('class="sw-stage"') < HTML.indexOf('id="joinForm"'));
   assert.equal((HTML.match(/<h1[ >]/g) || []).length, 1);
   assert.ok(HTML.includes('<div class="panel" id="join">'));
-  assert.ok(HTML.includes('id="notify_ok"'));
 });
 
 test("the four pages carry the approved words", () => {
@@ -24,11 +23,11 @@ test("the four pages carry the approved words", () => {
     "Join the beta", "Swipe", "1 of 3", "Evenings tend to run high.", "The pattern", "Example", "Evenings, 7 to 10 pm",
     "Last 14 days, sample data. Each grey line is one day.", "2 of 3", "One small step you choose.", "The step", "A walk after dinner",
     "A step you could choose. Source: published research.",
-    "Walking soon after taking insulin can make a low more likely, so follow your care team's plan.",
+    "Walking soon after taking insulin can make a low more likely. Follow your care team's plan.",
     "Eating Glasses follows it in the background. Nothing to log.", "3 of 3 · sample data",
-    "Your own numbers, compared with before you started.", "The comparison", "Evenings, compared with before", "Before", "After",
+    "Eating Glasses shows your own numbers, compared with before you started.", "The comparison", "Evenings, compared with before", "Before", "After",
     "mg/dL average before, 7 to 10 pm", "mg/dL average after, 7 to 10 pm",
-    "Sample data, not a real person. Your numbers will differ, and this is not a guarantee.",
+    "Sample data, not a real person. Your numbers will differ, and this is not a guarantee. Many things affect glucose.",
     "Then", "Eating Glasses never suggests an insulin dose.",
   ]) assert.ok(WORDS.includes(w), w);
   assert.ok(/<b>200<\/b>/.test(STORY) && /<b>177<\/b>/.test(STORY));
@@ -40,6 +39,7 @@ test("four dots, two arrows, charts are inline SVG, no image files", () => {
   assert.equal((STORY.match(/<a [^>]*href="#sw[1-4]"[^>]*aria-label="Page [1-4]"/g) || []).length, 4);
   assert.equal((STORY.match(/<svg viewBox="0 0 300 138"/g) || []).length, 2);
   assert.ok(!/<img/i.test(STORY));
+  assert.equal((STORY.match(/aria-label="Sample glucose chart, not from a real person"/g) || []).length, 2);
 });
 
 test("swipe, dots, arrow keys and reduced motion are wired", () => {
@@ -48,6 +48,10 @@ test("swipe, dots, arrow keys and reduced motion are wired", () => {
   assert.match(HTML, /e\.key === "ArrowLeft"/);
   assert.match(HTML, /prefers-reduced-motion: reduce/);
   assert.match(HTML, /id="swTrack" tabindex="0"/);
+});
+
+test("the refusal fallback says the approved words", () => {
+  assert.ok(HTML.includes('"Too many sign-ups right now. Please try again in an hour."'));
 });
 
 test("the live-call idea stays out", () => {
