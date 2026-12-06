@@ -73,6 +73,7 @@ function run(fetchImpl, emailValue = "a@b.co") {
   const calls = [];
   const ctx = {
     document: { querySelectorAll: () => [form] },
+    AbortController, setTimeout, clearTimeout,
     fetch: (url, opts) => { calls.push({ url, opts }); return fetchImpl(); },
   };
   vm.runInNewContext(NOTIFY_JS, ctx);
@@ -106,6 +107,39 @@ for (const message of ["Enter a valid email address.", "Too many sign-ups right 
 test("notify.js: a network failure says the fallback words and re-enables the button", async () => {
   const r = run(() => Promise.reject(new Error("offline")));
   await r.submit();
+  assert.equal(r.status.textContent, "Something went wrong. Please try again in a moment.");
+  assert.equal(r.btn.disabled, false);
+});
+
+test("notify.js: a 15 second limit aborts a hung request and ends in the fallback words", () => {
+  assert.match(NOTIFY_JS, /var TIMEOUT_MS = 15000;/);
+  assert.ok(NOTIFY_JS.includes("new AbortController()"));
+  assert.ok(NOTIFY_JS.includes("signal: ctl ? ctl.signal : undefined"));
+  assert.ok(NOTIFY_JS.includes("setTimeout(function () { if (ctl) { ctl.abort(); } }, TIMEOUT_MS)"));
+  assert.ok(NOTIFY_JS.includes("clearTimeout(timer);"));
+});
+
+test("notify.js: a request that never answers is aborted by the timer", async () => {
+  const realSet = globalThis.setTimeout;
+  let abort;
+  const r = (() => {
+    const handlers = {}; const status = { textContent: "", className: "" }; const btn = { disabled: false };
+    const form = { getAttribute: () => "home", setAttribute() {}, removeAttribute() {}, addEventListener: (e, f) => { handlers[e] = f; },
+      querySelector: (sel) => (sel.includes("email") ? { value: "a@b.co" } : sel.includes("website") ? { value: "" } : sel === "button" ? btn : status) };
+    const ctx = {
+      document: { querySelectorAll: () => [form] },
+      AbortController,
+      setTimeout: (fn, ms) => { abort = { fn, ms }; return 1; }, clearTimeout() {},
+      fetch: (u, o) => new Promise((_, rej) => o.signal.addEventListener("abort", () => rej(new Error("aborted")))),
+    };
+    vm.runInNewContext(NOTIFY_JS, ctx);
+    return { handlers, status, btn };
+  })();
+  r.handlers.submit({ preventDefault() {} });
+  assert.equal(r.btn.disabled, true);
+  assert.equal(abort.ms, 15000);
+  abort.fn();
+  await new Promise((res) => realSet(res, 20));
   assert.equal(r.status.textContent, "Something went wrong. Please try again in a moment.");
   assert.equal(r.btn.disabled, false);
 });

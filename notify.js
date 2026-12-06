@@ -5,6 +5,7 @@
   var URL = "https://pnnqxzqpfjsliwymmecv.supabase.co/functions/v1/notify-join";
   var PUBLISHABLE_KEY = "sb_publishable_eI0ziX_WG6M2UepQG4lM7Q_i8IbS3Dk";
   var SUCCESS = "You're on the list.";
+  var TIMEOUT_MS = 15000;
   var FALLBACK = "Something went wrong. Please try again in a moment.";
 
   function wire(form) {
@@ -27,7 +28,11 @@
       status.textContent = "";
       status.className = "notify-status";
 
+      var ctl = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, TIMEOUT_MS);
+
       fetch(URL, {
+        signal: ctl ? ctl.signal : undefined,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -47,6 +52,7 @@
         })
         .catch(function () { say(FALLBACK, true); })
         .then(function () {
+          clearTimeout(timer);
           btn.disabled = false;
           form.removeAttribute("aria-busy");
         });
