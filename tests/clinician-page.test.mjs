@@ -49,7 +49,7 @@ test("the bright line is stated, and the data wording is the approved wording on
     "It never diagnoses a condition.",
     "It never predicts glucose or sends alarms. The CGM keeps that job.",
     "It never sells health data or shares it with advertisers.",
-    "Your CGM readings never leave your phone.",
+    "Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them.",
     "Glucose is analyzed on the phone by a rules-based engine and never sent to an AI.",
     "Optional food scans go to an Eating Glasses server and an AI service.",
     "The account and its diabetes profile settings are stored on an Eating Glasses server.",
