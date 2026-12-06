@@ -5,7 +5,7 @@
 ## What makes it different
 - Zero-input safety insights: it surfaces patterns like an overnight low hiding under a good time-in-range, with no logging.
 - The full-circle "did it work?" check: when you try one small thing, it watches your own data to see whether it helped.
-- On-device privacy: your glucose is analyzed on your phone and never leaves it, and it never goes to any AI.
+- On-device privacy: Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Your glucose never goes to any AI.
 - A clear, cited one-page summary you can bring to your care team.
 
 ## Who it is for
