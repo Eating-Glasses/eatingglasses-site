@@ -33,7 +33,7 @@
 }
 </script>
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/site.css?v=4" />
+<link rel="stylesheet" href="/site.css?v=5" />
 <style>
 /* home: orange hero band, ink step cards, orange safety band with white cards, cream about band */
   .hero{ padding:40px 0 56px; }
@@ -110,6 +110,17 @@
           afterward. No manual logging.
         </p>
         <p class="avail">On iPhone, in private beta now. <a href="/beta/">Join the beta.</a> Public launch planned for early 2027.</p>
+        <form class="notify" data-notify-source="home" novalidate>
+          <p class="notify-line">Want a note when the app is in the App Store? Leave your email.</p>
+          <div class="notify-row">
+            <div class="notify-field"><label for="notify-email-home">Email</label><input type="email" id="notify-email-home" name="email" autocomplete="email" inputmode="email" /></div>
+            <button type="submit" class="btn btn-primary">Tell me</button>
+          </div>
+          <input type="text" class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="" />
+          <p class="notify-fine">You'll get a few emails about the release: pre-orders, the date if it moves, and launch day. Unsubscribe any time.</p>
+          <p class="notify-status" role="status" aria-live="polite"></p>
+        </form>
+        <script src="/notify.js" defer></script>
         <div class="tester-quote">
           <p class="quote">“[Eating Glasses is] a great idea and it's something that I've always wished existed.”</p>
           <p class="who k">Kabir, beta tester</p>

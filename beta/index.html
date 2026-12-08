@@ -429,6 +429,10 @@
                 <input type="checkbox" id="contact_ok" name="contact_ok" required />
                 <label for="contact_ok">It's OK to email me about the beta. See the <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</label>
               </div>
+              <div class="checkrow">
+                <input type="checkbox" id="notify_ok" name="notify_ok" />
+                <label for="notify_ok">Also email me about the App Store release</label>
+              </div>
               <span class="errtext" id="err-checks" hidden></span>
 
               <div class="actions">
@@ -617,6 +621,7 @@
 
   // PRD Supabase project: the live /beta page (S74).
   var FUNCTION_URL = "https://pnnqxzqpfjsliwymmecv.supabase.co/functions/v1/beta-join";
+  var NOTIFY_URL = "https://pnnqxzqpfjsliwymmecv.supabase.co/functions/v1/notify-join";
   var PUBLISHABLE_KEY = "sb_publishable_eI0ziX_WG6M2UepQG4lM7Q_i8IbS3Dk";
 
   // ── S89 SLOTS: edit ONLY these three lines when the inputs arrive. ──────────
@@ -827,6 +832,24 @@
     box.hidden = false;
   })();
 
+  // S91: the optional App Store release list. Runs only after the sign-up itself succeeded; any failure here is swallowed
+  // and can never change what the visitor sees for the sign-up.
+  function sendNotifyOptIn(addr) {
+    try {
+      var box = document.getElementById("notify_ok");
+      if (!box || !box.checked) { return; }
+      fetch(NOTIFY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ email: addr, source: "beta_form", website: "" })
+      }).catch(function () {});
+    } catch (e) { /* never break the sign-up */ }
+  }
+
   function showSuccess(statusKind, position, message) {
     form.style.display = "none";
     clearBanner();
@@ -917,6 +940,7 @@
       .then(function (r) {
         var data = r.data;
         if (data.status === "waitlist" || data.status === "notify") {
+          sendNotifyOptIn(payload.email);
           showSuccess(data.status, data.position, data.message);
         } else if (data.status === "throttled") {
           showBanner("info", data.message || "Too many sign-ups right now. Please try again in an hour.");
