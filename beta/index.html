@@ -14,10 +14,6 @@
 /* /beta: orange field, white cards, ink cards below. The form markup itself is untouched; everything here is styling. */
   .beta-field{ padding:0 0 40px; }
   .field-grid{ display:grid; gap:16px; padding-top:30px; }
-  .hero{ padding:0 0 8px; }
-  .hero h1{ font-size:clamp(54px,17vw,96px); margin:0 0 18px; color:var(--ink); }
-  .hero p.lead{ font-size:18px; line-height:1.42; font-weight:560; color:var(--ink); max-width:34ch; margin:0 0 22px; letter-spacing:-.01em; }
-  .hero .btn{ min-width:200px; }
 
   /* S89: three app screenshots, then (only when filled in) one tester quote */
   .shots{ margin:0; }
@@ -152,8 +148,7 @@
   }
   @media (min-width:900px){
     .beta-field{ padding-bottom:64px; }
-    .field-grid{ grid-template-columns:minmax(0,1fr) minmax(0,540px); column-gap:56px; row-gap:18px; grid-template-areas:"hero panel" "shots panel" "who panel" "trust panel"; grid-template-rows:auto auto auto 1fr; align-items:start; padding-top:56px; }
-    .hero{ grid-area:hero; }
+    .field-grid{ grid-template-columns:minmax(0,1fr) minmax(0,540px); column-gap:56px; row-gap:18px; grid-template-areas:"shots panel" "who panel" "trust panel"; grid-template-rows:auto auto 1fr; align-items:start; padding-top:56px; }
     .shots{ grid-area:shots; }
     .who-can{ grid-area:who; }
     .panel{ grid-area:panel; }
@@ -166,6 +161,64 @@
     .actions{ flex-direction:column-reverse; }
     .actions .btn{ width:100%; }
   }
+  /* S91: the story at the top (drawing 3, "Swipe story"). Fixed light and dark values on purpose: the stage is dark in both schemes, and the white frames keep the light palette. */
+  .sw-stage{ --ink:#14110f; --body:#2a221c; --muted:#6b5f55; --oink:#c2410c; --line:#eadfd2; --sand:#fff1e6; --cream:#fbf3e8; --soft-ink:#efe6db; --glow:#fb923c; --orange:#f97316; --shadow:0 18px 40px -26px rgba(80,30,0,.55),0 1px 0 rgba(0,0,0,.04); color-scheme:light; }
+  /* app-style example frames */
+  .sw-frame{background:#fff;border:2px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;color:var(--body)}
+  .sw-frame-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0}
+  .sw-fk{font-family:var(--mono);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11.5px;color:var(--oink)}
+  .sw-ex{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--oink);border:1.5px solid var(--oink);border-radius:999px;padding:2px 9px;background:var(--sand)}
+  .sw-frame-body{padding:8px 16px 16px}
+  .sw-ft{font-size:21px;font-weight:700;letter-spacing:-.035em;line-height:1.1;color:var(--ink);margin:0 0 6px}
+  .sw-ff{font-size:13.5px;line-height:1.4;color:var(--muted);margin:6px 0 0}
+  .sw-chart{display:block;width:100%;height:auto}
+  .sw-svt{font-family:var(--mono);font-size:9.5px;font-weight:500}
+  .sw-stephead{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+  .sw-caution{display:flex;gap:10px;align-items:flex-start;background:var(--cream);border-radius:14px;padding:11px 12px;box-shadow:0 0 0 1px var(--line)}
+  .sw-caution p{font-size:14.5px;line-height:1.45;color:var(--body);margin:0}.sw-caution .chk{margin-top:2px}
+  .sw-legend{display:flex;gap:16px;font-size:13px;font-weight:600;color:var(--ink);margin:2px 0 8px}
+  .sw-lg{display:inline-block;width:22px;height:0;border-top:3px solid var(--oink);vertical-align:middle;margin-right:6px}.sw-lg.dash{border-top:3px dashed var(--muted)}
+  .sw-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sw-stats div{background:var(--sand);border-radius:12px;padding:8px 12px}
+  .sw-stats b{display:block;font-size:30px;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+  .sw-stats span{display:block;font-size:12.5px;line-height:1.3;color:var(--body)}
+  .sw-frame.mini .sw-ft{font-size:17px}.sw-frame.mini .sw-stats b{font-size:24px}.sw-frame.mini .sw-stephead svg{width:44px;height:44px}
+  .sw-frame.mini .sw-caution p{font-size:13.5px}
+  .sw-stage{background:#14110f;padding:0 0 28px}
+  .sw-story{max-width:460px;margin:0 auto;position:relative}
+  .sw-topline{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 6px;color:var(--soft-ink)}
+  .sw-topline h1{font-size:26px;color:#fff;letter-spacing:-.04em}
+  .sw-topline .sw-hint{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--glow)}
+  .sw-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;height:clamp(600px,calc(100vh - 150px),760px)}
+  @supports (height:100svh){.sw-track{height:clamp(600px,calc(100svh - 150px),760px)}}
+  .sw-track::-webkit-scrollbar{display:none}
+  .sw-slide{flex:0 0 100%;scroll-snap-align:start;padding:10px 20px 8px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
+  .sw-slide .sw-kk{font-family:var(--mono);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--glow);margin:0}
+  .sw-slide h2{font-size:clamp(34px,10.5vw,44px);letter-spacing:-.05em;line-height:.98;color:#fff;margin:0 0 4px}
+  .sw-slide .sw-frame{border-color:var(--glow);box-shadow:0 22px 50px -26px rgba(0,0,0,.9)}
+  #sw3 h2{font-size:clamp(26px,8vw,32px)}
+  .sw-slide{overflow-y:auto}
+  .sw-s4{justify-content:flex-start;align-items:flex-start;gap:24px}
+  .sw-s4 h2{font-size:clamp(34px,10.5vw,44px)}
+  .sw-s4 .btn{width:100%}
+  .sw-btn{background:#f97316;color:#14110f}
+  .sw-btn:hover{background:#fb923c;color:#14110f}
+  .sw-s4 .small{font-size:14px;color:#b9ac9e;margin:0}
+  .sw-dots{display:flex;justify-content:center;gap:2px;padding:0 0 4px}
+  .sw-dots a{display:block;width:44px;height:44px;position:relative}
+  .sw-dots a::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#5b4e43}
+  .sw-dots a.on::after{background:var(--glow);width:26px;margin-left:-13px;border-radius:5px}
+  .sw-arrow{display:none}
+  .sw-track:focus-visible{outline:3px solid #fb923c;outline-offset:-3px;border-radius:0}
+  .sw-dots a:focus-visible,.sw-arrow:focus-visible,.sw-btn:focus-visible{outline:3px solid #fb923c;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.sw-track{scroll-behavior:auto}}
+  @media (min-width:700px){
+    .sw-arrow{display:grid;place-items:center;position:absolute;top:50%;width:48px;height:48px;border-radius:50%;background:var(--orange);color:var(--ink);text-decoration:none;font-weight:700;font-size:22px;margin-top:-24px;z-index:2}
+    .sw-arrow.l{left:-70px}.sw-arrow.r{right:-70px}
+    .sw-track{height:700px}
+  }
+  
+
   /* S90: dark scheme (#1960 item 6). Scoped to /beta. The orange field, the cream logo band and the ink footer stay as they are
      (the logo only sits on cream); the white cards, the form and the cream band under the form go dark.
      --ink and friends flip to light text, so the text that sits straight on the orange field is pinned back to dark ink. */
@@ -184,7 +237,7 @@
     .eg-head .contact{ color:#14110f; }
 
     /* text straight on the orange field keeps the light-page dark ink */
-    .hero, .shots, .trust-wrap{ --ink:#14110f; --body:#2a221c; --oink:#c2410c; --btn-fg:#fbf3e8; --btn-hover-fg:#fff; }
+    .shots, .trust-wrap{ --ink:#14110f; --body:#2a221c; --oink:#c2410c; --btn-fg:#fbf3e8; --btn-hover-fg:#fff; }
     .shots .say{ --ink:#f5ede4; --body:#e3d8cc; }
 
     .card, .say, .panel{ background:var(--surface); }
@@ -226,14 +279,71 @@
   </header>
 
   <main>
+    <section class="sw-stage" aria-label="How Eating Glasses works, in four pages">
+      <div class="sw-story" id="swStory">
+        <div class="sw-topline"><h1 class="display">Join the beta</h1><span class="sw-hint">Swipe</span></div>
+        <a class="sw-arrow l" id="swPrev" href="#sw1" aria-label="Back to the pattern">&larr;</a><a class="sw-arrow r" id="swNext" href="#sw4" aria-label="Forward to join">&rarr;</a>
+        <div class="sw-track" id="swTrack" tabindex="0" role="region" aria-label="Story pages, swipe or use the arrow keys">
+<section class="sw-slide" id="sw1"><p class="sw-kk">1 of 3</p><h2>Evenings tend to run high.</h2><article class="sw-frame"  aria-label="Example: the pattern">
+    <div class="sw-frame-top"><span class="sw-fk">The pattern</span><span class="sw-ex">Example</span></div>
+    <div class="sw-frame-body"><h3 class="sw-ft">Evenings, 7 to 10 pm</h3>
+    <svg viewBox="0 0 300 138" role="img" aria-label="Sample glucose chart, not from a real person" class="sw-chart"><rect x="182.83333333333334" y="8" width="65.5" height="110" fill="#f97316" opacity=".16"/><text x="215.58333333333334" y="19" text-anchor="middle" class="sw-svt" fill="#c2410c">7 to 10 pm</text><line x1="30" x2="292" y1="111.52941176470588" y2="111.52941176470588" stroke="#eadfd2" stroke-width="1"/><text x="26" y="115.02941176470588" text-anchor="end" class="sw-svt" fill="#6b5f55">100</text><line x1="30" x2="292" y1="79.17647058823529" y2="79.17647058823529" stroke="#eadfd2" stroke-width="1"/><text x="26" y="82.67647058823529" text-anchor="end" class="sw-svt" fill="#6b5f55">150</text><line x1="30" x2="292" y1="46.8235294117647" y2="46.8235294117647" stroke="#eadfd2" stroke-width="1"/><text x="26" y="50.3235294117647" text-anchor="end" class="sw-svt" fill="#6b5f55">200</text><line x1="30" x2="292" y1="14.47058823529412" y2="14.47058823529412" stroke="#eadfd2" stroke-width="1"/><text x="26" y="17.97058823529412" text-anchor="end" class="sw-svt" fill="#6b5f55">250</text><text x="30" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">12 pm</text><text x="161" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">6 pm</text><text x="292" y="133" text-anchor="end" class="sw-svt" fill="#6b5f55">12 am</text><polyline points="30.0,99.5 34.4,97.1 38.7,94.9 43.1,93.2 47.5,92.1 51.8,91.8 56.2,92.1 60.6,93.0 64.9,94.4 69.3,95.9 73.7,97.3 78.0,98.5 82.4,99.3 86.8,99.7 91.1,99.7 95.5,99.4 99.9,99.0 104.2,98.7 108.6,98.7 113.0,99.1 117.3,99.8 121.7,100.8 126.1,102.0 130.4,102.9 134.8,103.5 139.2,103.5 143.5,102.6 147.9,100.8 152.3,98.2 156.6,94.7 161.0,90.6 165.4,86.0 169.7,81.3 174.1,76.6 178.5,72.1 182.8,67.8 187.2,64.0 191.6,60.4 195.9,57.2 200.3,54.2 204.7,51.4 209.0,49.0 213.4,46.9 217.8,45.4 222.1,44.5 226.5,44.5 230.9,45.6 235.2,47.8 239.6,51.2 244.0,55.7 248.3,61.0 252.7,66.9 257.1,73.1 261.4,79.0 265.8,84.5 270.2,89.2 274.5,92.9 278.9,95.5 283.3,97.2 287.6,98.1 292.0,98.4" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,92.9 34.4,93.0 38.7,93.8 43.1,95.0 47.5,96.1 51.8,96.8 56.2,96.9 60.6,96.4 64.9,95.7 69.3,95.2 73.7,95.2 78.0,95.9 82.4,97.5 86.8,99.6 91.1,102.0 95.5,104.1 99.9,105.5 104.2,105.8 108.6,105.0 113.0,103.3 117.3,101.2 121.7,98.9 126.1,97.1 130.4,95.8 134.8,95.0 139.2,94.4 143.5,93.5 147.9,91.7 152.3,88.8 156.6,84.3 161.0,78.5 165.4,71.6 169.7,64.4 174.1,57.3 178.5,51.0 182.8,45.8 187.2,42.0 191.6,39.3 195.9,37.6 200.3,36.5 204.7,35.8 209.0,35.4 213.4,35.5 217.8,36.4 222.1,38.3 226.5,41.7 230.9,46.6 235.2,52.8 239.6,59.9 244.0,67.3 248.3,74.4 252.7,80.6 257.1,85.4 261.4,88.7 265.8,90.9 270.2,92.2 274.5,93.2 278.9,94.5 283.3,96.1 287.6,98.4 292.0,100.9" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,102.9 34.4,102.9 38.7,101.4 43.1,98.8 47.5,95.5 51.8,92.7 56.2,91.2 60.6,91.2 64.9,92.7 69.3,94.8 73.7,96.6 78.0,97.6 82.4,97.5 86.8,96.6 91.1,95.7 95.5,95.5 99.9,96.6 104.2,98.7 108.6,101.5 113.0,104.0 117.3,105.4 121.7,105.3 126.1,103.7 130.4,101.4 134.8,99.2 139.2,97.8 143.5,97.4 147.9,97.9 152.3,98.3 156.6,97.7 161.0,95.5 165.4,91.5 169.7,86.0 174.1,79.8 178.5,73.9 182.8,68.9 187.2,64.9 191.6,61.7 195.9,58.5 200.3,54.7 204.7,50.0 209.0,44.9 213.4,40.1 217.8,36.6 222.1,35.3 226.5,36.4 230.9,39.8 235.2,44.7 239.6,49.9 244.0,54.7 248.3,58.7 252.7,62.0 257.1,65.2 261.4,69.0 265.8,73.8 270.2,79.6 274.5,85.7 278.9,91.3 283.3,95.5 287.6,97.9 292.0,98.6" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,98.4 34.4,94.8 38.7,92.0 43.1,91.0 47.5,92.1 51.8,94.3 56.2,96.4 60.6,97.2 64.9,96.4 69.3,94.9 73.7,94.1 78.0,94.9 82.4,97.5 86.8,100.9 91.1,103.7 95.5,104.8 99.9,103.8 104.2,101.7 108.6,99.8 113.0,99.2 117.3,100.4 121.7,102.3 126.1,103.5 130.4,102.9 134.8,100.1 139.2,95.8 143.5,91.3 147.9,87.9 152.3,85.7 156.6,84.0 161.0,81.4 165.4,76.8 169.7,69.9 174.1,61.5 178.5,53.2 182.8,46.5 187.2,42.0 191.6,39.1 195.9,36.9 200.3,34.1 204.7,30.7 209.0,27.4 213.4,25.7 217.8,26.7 222.1,30.7 226.5,37.1 230.9,44.3 235.2,50.6 239.6,55.5 244.0,59.3 248.3,63.2 252.7,68.2 257.1,74.6 261.4,81.8 265.8,88.4 270.2,93.0 274.5,95.2 278.9,95.5 283.3,95.3 287.6,96.0 292.0,98.2" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,95.4 34.4,95.2 38.7,96.7 43.1,98.0 47.5,97.5 51.8,94.8 56.2,91.7 60.6,90.2 64.9,91.5 69.3,94.8 73.7,98.1 78.0,99.4 82.4,98.5 86.8,96.8 91.1,96.4 95.5,98.3 99.9,101.8 104.2,104.7 108.6,105.3 113.0,103.5 117.3,100.8 121.7,99.3 126.1,100.0 130.4,102.2 134.8,103.7 139.2,102.9 143.5,99.5 147.9,95.0 152.3,91.6 156.6,90.2 161.0,89.9 165.4,88.8 169.7,85.1 174.1,78.8 178.5,71.7 182.8,65.8 187.2,62.4 191.6,60.8 195.9,59.0 200.3,55.7 204.7,50.9 209.0,46.3 213.4,44.1 217.8,45.4 222.1,49.2 226.5,53.4 230.9,56.3 235.2,57.7 239.6,59.0 244.0,62.2 248.3,67.9 252.7,75.2 257.1,81.8 261.4,85.8 265.8,87.4 270.2,87.9 274.5,89.6 278.9,93.3 283.3,98.0 287.6,101.8 292.0,103.0" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,98.1 34.4,96.9 38.7,95.8 43.1,94.8 47.5,94.1 51.8,93.6 56.2,93.4 60.6,93.6 64.9,94.1 69.3,94.8 73.7,95.8 78.0,96.9 82.4,98.0 86.8,99.1 91.1,100.1 95.5,100.9 99.9,101.6 104.2,102.1 108.6,102.4 113.0,102.5 117.3,102.4 121.7,102.2 126.1,101.7 130.4,101.0 134.8,99.9 139.2,98.6 143.5,96.8 147.9,94.7 152.3,92.0 156.6,88.8 161.0,85.1 165.4,80.8 169.7,76.1 174.1,71.0 178.5,65.7 182.8,60.2 187.2,54.9 191.6,49.9 195.9,45.4 200.3,41.6 204.7,38.8 209.0,37.1 213.4,36.5 217.8,37.1 222.1,38.8 226.5,41.6 230.9,45.4 235.2,49.9 239.6,54.9 244.0,60.2 248.3,65.7 252.7,71.0 257.1,76.1 261.4,80.8 265.8,85.1 270.2,88.8 274.5,92.0 278.9,94.7 283.3,96.9 287.6,98.6 292.0,100.0" fill="none" stroke="#c2410c" stroke-width="3"  opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="sw-ff">Last 14 days, sample data. Each grey line is one day.</p></div></article></section>
+<section class="sw-slide" id="sw2"><p class="sw-kk">2 of 3</p><h2>One small step you choose.</h2><article class="sw-frame"  aria-label="Example: the step">
+    <div class="sw-frame-top"><span class="sw-fk">The step</span><span class="sw-ex">Example</span></div>
+    <div class="sw-frame-body"><div class="sw-stephead"><svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="32" fill="#f97316"/><g fill="none" stroke="#14110f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="15" r="4.2" fill="#14110f"/><path d="M34 23l-3 14"/><path d="M34 26l7 6M34 26l-8 5 -2 7"/><path d="M31 37l8 8-2 11M31 37l-7 8-8 4"/></g></svg><div><h3 class="sw-ft">A walk after dinner</h3><p class="sw-ff" style="margin:4px 0 0">A step you could choose. Source: published research.</p></div></div>
+    <div class="sw-caution"><svg class="chk sm" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="#c2410c" stroke-width="2"/><path d="M12 11v5.5M12 7.6v.2" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/></svg><p>Walking soon after taking insulin can make a low more likely. Follow your care team's plan.</p></div>
+    <p class="sw-ff" style="margin-top:10px">Eating Glasses follows it in the background. Nothing to log.</p></div></article></section>
+<section class="sw-slide" id="sw3"><p class="sw-kk">3 of 3 · sample data</p><h2>Eating Glasses shows your own numbers, compared with before you started.</h2><article class="sw-frame"  aria-label="Example: compared with before">
+    <div class="sw-frame-top"><span class="sw-fk">The comparison</span><span class="sw-ex">Example</span></div>
+    <div class="sw-frame-body"><h3 class="sw-ft">Evenings, compared with before</h3>
+    <svg viewBox="0 0 300 138" role="img" aria-label="Sample glucose chart, not from a real person" class="sw-chart"><rect x="82.4" y="8" width="157.20000000000002" height="110" fill="#f97316" opacity=".16"/><text x="161" y="19" text-anchor="middle" class="sw-svt" fill="#c2410c">7 to 10 pm</text><line x1="30" x2="292" y1="111.52941176470588" y2="111.52941176470588" stroke="#eadfd2" stroke-width="1"/><text x="26" y="115.02941176470588" text-anchor="end" class="sw-svt" fill="#6b5f55">100</text><line x1="30" x2="292" y1="79.17647058823529" y2="79.17647058823529" stroke="#eadfd2" stroke-width="1"/><text x="26" y="82.67647058823529" text-anchor="end" class="sw-svt" fill="#6b5f55">150</text><line x1="30" x2="292" y1="46.8235294117647" y2="46.8235294117647" stroke="#eadfd2" stroke-width="1"/><text x="26" y="50.3235294117647" text-anchor="end" class="sw-svt" fill="#6b5f55">200</text><line x1="30" x2="292" y1="14.47058823529412" y2="14.47058823529412" stroke="#eadfd2" stroke-width="1"/><text x="26" y="17.97058823529412" text-anchor="end" class="sw-svt" fill="#6b5f55">250</text><text x="30" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">6 pm</text><text x="134.8" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">8 pm</text><text x="239.60000000000002" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">10 pm</text><polyline points="30.0,85.1 40.5,80.8 51.0,76.1 61.4,71.0 71.9,65.7 82.4,60.2 92.9,54.9 103.4,49.9 113.8,45.4 124.3,41.6 134.8,38.8 145.3,37.1 155.8,36.5 166.2,37.1 176.7,38.8 187.2,41.6 197.7,45.4 208.2,49.9 218.6,54.9 229.1,60.2 239.6,65.7 250.1,71.0 260.6,76.1 271.0,80.8 281.5,85.1 292.0,88.8" fill="none" stroke="#6b5f55" stroke-width="2.4" stroke-dasharray="5 4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,86.5 40.5,83.0 51.0,79.2 61.4,75.2 71.9,71.1 82.4,67.1 92.9,63.4 103.4,60.0 113.8,57.2 124.3,55.1 134.8,53.7 145.3,53.3 155.8,53.7 166.2,55.1 176.7,57.2 187.2,60.0 197.7,63.4 208.2,67.1 218.6,71.1 229.1,75.2 239.6,79.2 250.1,83.0 260.6,86.5 271.0,89.7 281.5,92.5 292.0,94.9" fill="none" stroke="#c2410c" stroke-width="3.2"  opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="sw-legend"><span><i class="sw-lg dash"></i>Before</span><span><i class="sw-lg solid"></i>After</span></div>
+    <div class="sw-stats"><div><b>200</b><span>mg/dL average before, 7 to 10 pm</span></div><div><b>177</b><span>mg/dL average after, 7 to 10 pm</span></div></div>
+    <p class="sw-ff" style="color:#14110f">Sample data, not a real person. Your numbers will differ, and this is not a guarantee. Many things affect glucose.</p></div></article></section>
+<section class="sw-slide sw-s4" id="sw4"><p class="sw-kk">Then</p><h2>Eating Glasses never suggests an insulin dose.</h2><a class="btn sw-btn" href="#join">Join the beta</a></section>
+</div>
+<nav class="sw-dots" id="swDots" aria-label="Story pages"><a class="on" href="#sw1" aria-label="Page 1"></a><a href="#sw2" aria-label="Page 2"></a><a href="#sw3" aria-label="Page 3"></a><a href="#sw4" aria-label="Page 4"></a></nav>
+      </div>
+    </section>
+    <script>
+(function () {
+  "use strict";
+  var track = document.getElementById("swTrack");
+  var dots = document.querySelectorAll("#swDots a");
+  var prev = document.getElementById("swPrev");
+  var next = document.getElementById("swNext");
+  var story = document.getElementById("swStory");
+  if (!track || !dots.length) { return; }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function current() { return Math.round(track.scrollLeft / (track.clientWidth || 1)); }
+  function go(i) {
+    i = Math.max(0, Math.min(dots.length - 1, i));
+    track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
+  }
+  function mark() {
+    var i = current();
+    for (var k = 0; k < dots.length; k++) {
+      dots[k].className = k === i ? "on" : "";
+      if (k === i) { dots[k].setAttribute("aria-current", "true"); } else { dots[k].removeAttribute("aria-current"); }
+    }
+  }
+  track.addEventListener("scroll", mark, { passive: true });
+  for (var d = 0; d < dots.length; d++) {
+    (function (i) { dots[i].addEventListener("click", function (e) { e.preventDefault(); go(i); }); })(d);
+  }
+  if (prev) { prev.addEventListener("click", function (e) { e.preventDefault(); go(current() - 1); }); }
+  if (next) { next.addEventListener("click", function (e) { e.preventDefault(); go(current() + 1); }); }
+  story.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) { return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
+  });
+  mark();
+})();
+    </script>
     <div class="beta-field band-or on-or">
       <div class="wrap field-grid">
-
-        <section class="hero">
-          <h1 class="display">Join the beta</h1>
-          <p class="lead">Help test Eating Glasses: it finds the patterns in your CGM data, suggests small steps drawn from published research to work on them, and tracks your progress, all with nothing to log.</p>
-          <p><a class="btn btn-primary jump" href="#join">Join the beta</a></p>
-        </section>
 
         <!-- S89: SLOTS. The three files in /beta/img/ are placeholders: replace each with the real screenshot at the same name and size (750 x 1624). -->
         <section class="shots" aria-label="Screenshots of the app">
@@ -833,7 +943,7 @@
           sendNotifyOptIn(payload.email);
           showSuccess(data.status, data.position, data.message);
         } else if (data.status === "throttled") {
-          showBanner("info", data.message || "You're going a little fast. Give it a few seconds and try again.");
+          showBanner("info", data.message || "Too many sign-ups right now. Please try again in an hour.");
         } else if (data.status === "invalid") {
           showBanner("err", "Please fix the highlighted fields and try again.");
           if (data.errors) {
