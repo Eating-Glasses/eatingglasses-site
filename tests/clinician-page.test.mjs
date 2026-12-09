@@ -8,7 +8,7 @@
 //     (no "your data stays on your phone", no HIPAA, no "free app", no first or only);
 //   - three actors only (no we, our, us, let's), no em or en dash, people-first language;
 //   - every link resolves: internal paths to a file in this repo, in-page anchors to an id, the beta link carries ?ref=cl01, the contact is mailto:support@eatingglasses.com;
-//   - the page is in sitemap.xml.
+//   - the page is out of sitemap.xml (its canonical is /clinicians.html).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
@@ -97,11 +97,12 @@ test("every link resolves: internal paths to a file, anchors to an id, mailto to
     const resolved = clean.endsWith("/") ? path.join(file, "index.html") : file;
     assert.ok(existsSync(resolved) && statSync(resolved).isFile(), `${h} does not resolve to a file (${resolved})`);
   }
-  assert.ok(HTML.includes('<link rel="canonical" href="https://eatingglasses.com/clinician/" />'));
+  assert.ok(HTML.includes('<link rel="canonical" href="https://eatingglasses.com/clinicians.html" />'));
 });
 
-test("the page is in the sitemap, once", () => {
-  assert.equal(SITEMAP.split("<loc>https://eatingglasses.com/clinician/</loc>").length - 1, 1);
+test("the page is out of the sitemap: its canonical is /clinicians.html, which is listed once", () => {
+  assert.equal(SITEMAP.split("<loc>https://eatingglasses.com/clinician/</loc>").length - 1, 0);
+  assert.equal(SITEMAP.split("<loc>https://eatingglasses.com/clinicians.html</loc>").length - 1, 1);
 });
 
 test("the page is a clean page: tags balance, a title and a description, and it is short", () => {
