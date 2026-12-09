@@ -1,15 +1,21 @@
 # Eating Glasses
 
-> Eating Glasses is a general-wellness glucose-pattern coach for people with diabetes who use a continuous glucose monitor. It reads the glucose data already on your iPhone (from a CGM through Apple Health), finds the patterns in it with no logging, matches what it finds to published clinical evidence, suggests one small wellness-safe thing to try, and then re-reads your own data to see whether it helped. It is not a medical device: it does not diagnose, predict glucose, or tell you anything about insulin or doses. All dosing decisions stay with you and your care team.
+> Eating Glasses is an iPhone app for people with diabetes who wear a CGM. It finds the patterns in your CGM data, suggests small steps drawn from published research to work on them, and tracks your progress, all with nothing to log. It is a general wellness app: it does not diagnose, and it never suggests an insulin dose. Questions about insulin or medication go to your care team.
 
-## What makes it different
-- Zero-input safety insights: it surfaces patterns like an overnight low hiding under a good time-in-range, with no logging.
-- The full-circle "did it work?" check: when you try one small thing, it watches your own data to see whether it helped.
-- On-device privacy: Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Your glucose never goes to any AI.
-- A clear, cited one-page summary you can bring to your care team.
+## What it does
+- Finds recurring patterns in your CGM data, such as an overnight low hiding under a good time in range, and explains each in plain language.
+- Matches each pattern to a short list of wellness steps that published research has studied for that kind of pattern, each shown with its source.
+- Shows what changed in your own numbers compared with before you started. This is your own data, not a guarantee.
+- Offers a clear one-page summary you can bring to your care team.
+
+## Privacy
+Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Your glucose is never sent to an AI service.
 
 ## Who it is for
-People with diabetes who use a continuous glucose monitor. The founder has lived with type 1 for 23 years.
+People with diabetes who wear a CGM: adults, or ages 13 to 17 with a parent's consent. United States and iPhone. Dexcom, Stelo, FreeStyle Libre, Medtronic or Eversense. The founder, Justin Silver, has lived with type 1 for 23 years.
+
+## Availability
+On iPhone, in private beta now. The beta is free. Public launch planned for early 2027.
 
 ## Links
 - Home: https://eatingglasses.com/
