@@ -250,7 +250,7 @@
       var block = el("div", { class: "fq", id: "fq-" + q.id, "data-q": q.id });
       block.appendChild(head);
       if (q.pre) block.appendChild(el("p", { class: "q-pre", text: q.pre }));
-      var err = el("span", { class: "errtext", id: "err-" + q.id, hidden: true });
+      var err = el("span", { class: "errtext", id: "err-" + q.id, role: "alert", hidden: true });
       var body = el("div", { class: "fq-body" });
       block.appendChild(body);
       var follow = null;

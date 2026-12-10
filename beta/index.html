@@ -23,11 +23,10 @@
 <link rel="icon" type="image/png" href="/favicon.png?v=4" />
 <link rel="apple-touch-icon" href="/favicon.png?v=4" />
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/site.css?v=4" />
+<link rel="stylesheet" href="/site.css?v=6" />
 <style>
-/* /beta: orange field, white cards, ink cards below. The form markup itself is untouched; everything here is styling. */
-  .beta-field{ padding:0 0 40px; }
-  .field-grid{ display:grid; gap:16px; padding-top:30px; }
+/* /beta (design 2): orange panels, outlined white cards below. The form markup itself is untouched; everything here is styling. */
+  .field-grid{ display:grid; gap:16px; }
 
   /* S89: three app screenshots, then (only when filled in) one tester quote */
   .shots{ margin:0; }
@@ -38,7 +37,7 @@
   .shots .fine{ font-size:14px; line-height:1.4; font-weight:560; color:var(--ink); margin:10px 0 0; }
   .tester-quote{ margin:16px 0 0; }
   .tester-quote .quote{ font-size:17.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
-  .tester-quote .who{ margin:0; text-transform:none; letter-spacing:.04em; font-size:13.5px; }
+  .tester-quote .who{ margin:0; font-size:13.5px; }
   .install{ background:var(--sand); border:2px solid var(--ink); border-radius:16px; padding:18px 18px 16px; margin:0 0 18px; }
   .install[hidden]{ display:none; }
   .install h3{ font-size:24px; letter-spacing:-.03em; line-height:1.1; color:var(--ink); margin:0 0 12px; }
@@ -83,7 +82,7 @@
 
   input[type="text"], input[type="email"], select{
     width:100%; min-height:56px; font-family:var(--sans); font-size:17px; font-weight:500; color:var(--ink);
-    padding:14px 16px; background:#fff; border:2px solid var(--edge); border-radius:14px; letter-spacing:-.005em;
+    padding:14px 16px; background:#fff; border:2px solid var(--ink); border-radius:14px; letter-spacing:-.005em;
     -webkit-appearance:none; appearance:none;
   }
   input::placeholder{ color:#7d7064; opacity:1; }
@@ -100,7 +99,7 @@
   .chip input{ position:absolute; opacity:0; width:1px; height:1px; }
   .chip label{
     display:flex; align-items:center; justify-content:center; min-height:52px; padding:10px 20px;
-    border:2px solid var(--edge); border-radius:999px; background:#fff; color:var(--ink);
+    border:2px solid var(--ink); border-radius:999px; background:#fff; color:var(--ink);
     font-size:16.5px; font-weight:600; letter-spacing:-.01em; cursor:pointer; text-align:center; user-select:none; -webkit-user-select:none;
   }
   .chip input:checked + label{ background:var(--orange); border-color:var(--ink); color:var(--ink); font-weight:700; }
@@ -112,7 +111,7 @@
   .chip input:focus-visible + label{ outline:3px solid var(--ink); outline-offset:3px; }
   .chip.wide label{ padding-left:22px; padding-right:22px; }
 
-  .checkrow{ position:relative; display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; padding:14px 16px; min-height:56px; border:2px solid var(--line); border-radius:14px; background:var(--cream); }
+  .checkrow{ position:relative; display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; padding:14px 16px; min-height:56px; border:2px solid var(--ink); border-radius:14px; background:var(--cream); }
   .checkrow:has(input:checked){ background:var(--sand); border-color:var(--ink); }
   .checkrow input[type="checkbox"]{ width:26px; height:26px; min-width:26px; margin:1px 0 0; accent-color:var(--ink); }
   .checkrow label{ font-size:15.5px; color:var(--body); line-height:1.45; flex:1; }
@@ -154,15 +153,14 @@
   .about p{ font-size:16.5px; line-height:1.55; color:var(--soft-ink); font-weight:450; }
   .founder{ margin-top:18px; padding:24px 24px 22px; }
   .founder .quote{ font-size:18.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 14px; }
-  .founder .who{ margin:0; text-transform:none; letter-spacing:.04em; font-size:13.5px; }
+  .founder .who{ margin:0; font-size:13.5px; }
 
   @media (min-width:600px){
     .panel{ padding:34px 34px 30px; }
     .who-can{ padding:26px 26px 24px; }
   }
   @media (min-width:900px){
-    .beta-field{ padding-bottom:64px; }
-    .field-grid{ grid-template-columns:minmax(0,1fr) minmax(0,540px); column-gap:56px; row-gap:18px; grid-template-areas:"shots panel" "who panel" "trust panel"; grid-template-rows:auto auto 1fr; align-items:start; padding-top:56px; }
+    .field-grid{ grid-template-columns:minmax(0,1fr) minmax(0,540px); column-gap:56px; row-gap:18px; grid-template-areas:"shots panel" "who panel" "trust panel"; grid-template-rows:auto auto 1fr; align-items:start; }
     .shots{ grid-area:shots; }
     .who-can{ grid-area:who; }
     .panel{ grid-area:panel; }
@@ -198,101 +196,53 @@
   .sw-stats span{display:block;font-size:12.5px;line-height:1.3;color:var(--body)}
   .sw-frame.mini .sw-ft{font-size:17px}.sw-frame.mini .sw-stats b{font-size:24px}.sw-frame.mini .sw-stephead svg{width:44px;height:44px}
   .sw-frame.mini .sw-caution p{font-size:13.5px}
-  .sw-stage{background:#14110f;padding:0 0 28px}
+  .sw-stage{background:var(--orange);border:2px solid var(--ink);border-radius:28px;margin:6px auto 28px;width:calc(100% - 24px);max-width:1120px;padding:0 0 28px}
+  @media (min-width:700px){.sw-stage{width:calc(100% - 40px)}}
   .sw-story{max-width:460px;margin:0 auto;position:relative}
-  .sw-topline{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 6px;color:var(--soft-ink)}
-  .sw-topline h1{font-size:26px;color:#fff;letter-spacing:-.04em}
-  .sw-topline .sw-hint{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--glow)}
-  .sw-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;height:clamp(600px,calc(100vh - 150px),760px)}
-  @supports (height:100svh){.sw-track{height:clamp(600px,calc(100svh - 150px),760px)}}
+  .sw-topline{display:flex;justify-content:space-between;align-items:baseline;padding:32px 20px 6px;color:var(--ink)}
+  .sw-topline h1{font-size:26px;color:var(--ink);letter-spacing:-.04em}
+  .sw-topline .sw-hint{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+  .sw-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .sw-track::-webkit-scrollbar{display:none}
   .sw-slide{flex:0 0 100%;scroll-snap-align:start;padding:10px 20px 8px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
-  .sw-slide .sw-kk{font-family:var(--mono);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--glow);margin:0}
-  .sw-slide h2{font-size:clamp(34px,10.5vw,44px);letter-spacing:-.05em;line-height:.98;color:#fff;margin:0 0 4px}
-  .sw-slide .sw-frame{border-color:var(--glow);box-shadow:0 22px 50px -26px rgba(0,0,0,.9)}
+  .sw-slide .sw-kk{font-family:var(--mono);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--ink);margin:0}
+  .sw-slide h2{font-size:clamp(34px,10.5vw,44px);letter-spacing:-.05em;line-height:.98;color:var(--ink);margin:0 0 4px}
+  .sw-slide .sw-frame{border-color:var(--ink);box-shadow:none}
   #sw3 h2{font-size:clamp(26px,8vw,32px)}
   .sw-slide{overflow-y:auto}
   .sw-s4{justify-content:flex-start;align-items:flex-start;gap:24px}
   .sw-s4 h2{font-size:clamp(34px,10.5vw,44px)}
   .sw-s4 .btn{width:100%}
-  .sw-btn{background:#f97316;color:#14110f}
-  .sw-btn:hover{background:#fb923c;color:#14110f}
-  .sw-s4 .small{font-size:14px;color:#b9ac9e;margin:0}
+  .sw-btn{background:var(--cream);color:#14110f}
+  .sw-btn:hover{background:var(--sand);color:#14110f}
+  .sw-s4 .small{font-size:14px;color:var(--ink);margin:0}
   .sw-dots{display:flex;justify-content:center;gap:2px;padding:0 0 4px}
   .sw-dots a{display:block;width:44px;height:44px;position:relative}
-  .sw-dots a::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#5b4e43}
-  .sw-dots a.on::after{background:var(--glow);width:26px;margin-left:-13px;border-radius:5px}
+  .sw-dots a::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink);opacity:1}
+  .sw-dots a.on::after{background:var(--ink);opacity:1;width:26px;margin-left:-13px;border-radius:5px}
   .sw-arrow{display:none}
-  .sw-track:focus-visible{outline:3px solid #fb923c;outline-offset:-3px;border-radius:0}
-  .sw-dots a:focus-visible,.sw-arrow:focus-visible,.sw-btn:focus-visible{outline:3px solid #fb923c;outline-offset:2px}
+  .sw-track:focus-visible{outline:3px solid #14110f;outline-offset:-3px;border-radius:0}
+  .sw-dots a:focus-visible,.sw-arrow:focus-visible,.sw-btn:focus-visible{outline:3px solid #14110f;outline-offset:2px}
   @media (prefers-reduced-motion:reduce){.sw-track{scroll-behavior:auto}}
   @media (min-width:700px){
-    .sw-arrow{display:grid;place-items:center;position:absolute;top:50%;width:48px;height:48px;border-radius:50%;background:var(--orange);color:var(--ink);text-decoration:none;font-weight:700;font-size:22px;margin-top:-24px;z-index:2}
+    .sw-arrow{display:grid;place-items:center;position:absolute;top:50%;width:48px;height:48px;border-radius:50%;background:var(--cream);border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700;font-size:22px;margin-top:-24px;z-index:2}
     .sw-arrow.l{left:-70px}.sw-arrow.r{right:-70px}
     .sw-track{height:700px}
   }
   
 
-  /* S90: dark scheme (#1960 item 6). Scoped to /beta. The orange field, the cream logo band and the ink footer stay as they are
-     (the logo only sits on cream); the white cards, the form and the cream band under the form go dark.
-     --ink and friends flip to light text, so the text that sits straight on the orange field is pinned back to dark ink. */
-  @media (prefers-color-scheme: dark){
-    :root{
-      color-scheme:dark;
-      --ink:#f5ede4; --body:#e3d8cc; --muted:#b9ac9e; --oink:#fb923c; --line:#40352b; --edge:#9a8b7c; --sand:#33261c;
-      --surface:#231c17; --field:#1a1511; --page:#14110f; --err:#fca5a5; --note:#fdba74;
-      --btn-fg:#1a1511; --btn-hover-fg:#14110f;
-    }
-    body{ background:var(--page); }
-    .eg-head{ background:#fbf3e8; }
-    .eg-foot{ background:#0e0c0a; color:#cfc3b7; }
-    .eg-foot a{ color:#fbf3e8; }
-    .eg-foot a:hover{ color:var(--glow); }
-    .eg-head .contact{ color:#14110f; }
-
-    /* text straight on the orange field keeps the light-page dark ink */
-    .shots, .trust-wrap{ --ink:#14110f; --body:#2a221c; --oink:#c2410c; --btn-fg:#fbf3e8; --btn-hover-fg:#fff; }
-    .shots .say{ --ink:#f5ede4; --body:#e3d8cc; }
-
-    .card, .say, .panel{ background:var(--surface); }
-    .card-ink{ background:var(--inkc); box-shadow:0 0 0 1px var(--line); }
-    .card-ink h2, .card-ink h3, .card-ink strong, .card-ink b{ color:#fff; }
-    .band-cr{ background:var(--field); }
-    .band-wh{ background:var(--surface); }
-    .note-row, .checkrow, .copybar input{ background:var(--field); }
-    .checkrow:has(input:checked){ background:var(--sand); }
-    .shot-row img{ background:var(--sand); }
-
-    .btn-primary{ color:var(--btn-fg); }
-    .btn-primary:hover{ color:var(--btn-hover-fg); }
-    .btn-primary:disabled{ background:var(--muted); color:var(--btn-fg); }
-    .btn-secondary{ background:var(--surface); color:var(--ink); border-color:var(--ink); }
-    .btn-secondary:hover{ background:var(--sand); color:var(--ink); }
-
-    input[type="text"], input[type="email"], select{ background:var(--field); color:var(--ink); }
-    input::placeholder{ color:#a89a8c; }
-    select{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23f5ede4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-    input.has-error, select.has-error{ border-color:#f87171; }
-    .chip label{ background:var(--field); color:var(--ink); }
-    .chip input:checked + label{ background:var(--orange); color:#14110f; border-color:#14110f; }
-    .chip input:checked + label::before{ background:#14110f; }
-    .progress .dot.done{ background:var(--oink); }
-
-    .errtext{ color:var(--err); }
-    .notify-note{ color:var(--note); }
-    .status-banner.err{ background:#3b1616; border-color:#f87171; color:var(--err); }
-    .status-banner.info{ color:var(--note); }
-  }
+  /* Design 2 is light only: the S90 dark scheme for /beta was removed (founder brief: black is an accent, never a large fill). */
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
   <header class="eg-head">
     <div class="wrap">
       <a class="home" href="/" aria-label="Eating Glasses home"><img src="/logo-light.png" alt="Eating Glasses" width="1248" height="832" /></a>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="sw-stage" aria-label="How Eating Glasses works, in four pages">
       <div class="sw-story" id="swStory">
         <div class="sw-topline"><h1 class="display">Join the beta</h1><span class="sw-hint">Swipe</span></div>
@@ -301,7 +251,7 @@
 <section class="sw-slide" id="sw1"><p class="sw-kk">1 of 3</p><h2>Evenings tend to run high.</h2><article class="sw-frame"  aria-label="Example: the pattern">
     <div class="sw-frame-top"><span class="sw-fk">The pattern</span><span class="sw-ex">Example</span></div>
     <div class="sw-frame-body"><h3 class="sw-ft">Evenings, 7 to 10 pm</h3>
-    <svg viewBox="0 0 300 138" role="img" aria-label="Sample glucose chart, not from a real person" class="sw-chart"><rect x="182.83333333333334" y="8" width="65.5" height="110" fill="#f97316" opacity=".16"/><text x="215.58333333333334" y="19" text-anchor="middle" class="sw-svt" fill="#c2410c">7 to 10 pm</text><line x1="30" x2="292" y1="111.52941176470588" y2="111.52941176470588" stroke="#eadfd2" stroke-width="1"/><text x="26" y="115.02941176470588" text-anchor="end" class="sw-svt" fill="#6b5f55">100</text><line x1="30" x2="292" y1="79.17647058823529" y2="79.17647058823529" stroke="#eadfd2" stroke-width="1"/><text x="26" y="82.67647058823529" text-anchor="end" class="sw-svt" fill="#6b5f55">150</text><line x1="30" x2="292" y1="46.8235294117647" y2="46.8235294117647" stroke="#eadfd2" stroke-width="1"/><text x="26" y="50.3235294117647" text-anchor="end" class="sw-svt" fill="#6b5f55">200</text><line x1="30" x2="292" y1="14.47058823529412" y2="14.47058823529412" stroke="#eadfd2" stroke-width="1"/><text x="26" y="17.97058823529412" text-anchor="end" class="sw-svt" fill="#6b5f55">250</text><text x="30" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">12 pm</text><text x="161" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">6 pm</text><text x="292" y="133" text-anchor="end" class="sw-svt" fill="#6b5f55">12 am</text><polyline points="30.0,99.5 34.4,97.1 38.7,94.9 43.1,93.2 47.5,92.1 51.8,91.8 56.2,92.1 60.6,93.0 64.9,94.4 69.3,95.9 73.7,97.3 78.0,98.5 82.4,99.3 86.8,99.7 91.1,99.7 95.5,99.4 99.9,99.0 104.2,98.7 108.6,98.7 113.0,99.1 117.3,99.8 121.7,100.8 126.1,102.0 130.4,102.9 134.8,103.5 139.2,103.5 143.5,102.6 147.9,100.8 152.3,98.2 156.6,94.7 161.0,90.6 165.4,86.0 169.7,81.3 174.1,76.6 178.5,72.1 182.8,67.8 187.2,64.0 191.6,60.4 195.9,57.2 200.3,54.2 204.7,51.4 209.0,49.0 213.4,46.9 217.8,45.4 222.1,44.5 226.5,44.5 230.9,45.6 235.2,47.8 239.6,51.2 244.0,55.7 248.3,61.0 252.7,66.9 257.1,73.1 261.4,79.0 265.8,84.5 270.2,89.2 274.5,92.9 278.9,95.5 283.3,97.2 287.6,98.1 292.0,98.4" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,92.9 34.4,93.0 38.7,93.8 43.1,95.0 47.5,96.1 51.8,96.8 56.2,96.9 60.6,96.4 64.9,95.7 69.3,95.2 73.7,95.2 78.0,95.9 82.4,97.5 86.8,99.6 91.1,102.0 95.5,104.1 99.9,105.5 104.2,105.8 108.6,105.0 113.0,103.3 117.3,101.2 121.7,98.9 126.1,97.1 130.4,95.8 134.8,95.0 139.2,94.4 143.5,93.5 147.9,91.7 152.3,88.8 156.6,84.3 161.0,78.5 165.4,71.6 169.7,64.4 174.1,57.3 178.5,51.0 182.8,45.8 187.2,42.0 191.6,39.3 195.9,37.6 200.3,36.5 204.7,35.8 209.0,35.4 213.4,35.5 217.8,36.4 222.1,38.3 226.5,41.7 230.9,46.6 235.2,52.8 239.6,59.9 244.0,67.3 248.3,74.4 252.7,80.6 257.1,85.4 261.4,88.7 265.8,90.9 270.2,92.2 274.5,93.2 278.9,94.5 283.3,96.1 287.6,98.4 292.0,100.9" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,102.9 34.4,102.9 38.7,101.4 43.1,98.8 47.5,95.5 51.8,92.7 56.2,91.2 60.6,91.2 64.9,92.7 69.3,94.8 73.7,96.6 78.0,97.6 82.4,97.5 86.8,96.6 91.1,95.7 95.5,95.5 99.9,96.6 104.2,98.7 108.6,101.5 113.0,104.0 117.3,105.4 121.7,105.3 126.1,103.7 130.4,101.4 134.8,99.2 139.2,97.8 143.5,97.4 147.9,97.9 152.3,98.3 156.6,97.7 161.0,95.5 165.4,91.5 169.7,86.0 174.1,79.8 178.5,73.9 182.8,68.9 187.2,64.9 191.6,61.7 195.9,58.5 200.3,54.7 204.7,50.0 209.0,44.9 213.4,40.1 217.8,36.6 222.1,35.3 226.5,36.4 230.9,39.8 235.2,44.7 239.6,49.9 244.0,54.7 248.3,58.7 252.7,62.0 257.1,65.2 261.4,69.0 265.8,73.8 270.2,79.6 274.5,85.7 278.9,91.3 283.3,95.5 287.6,97.9 292.0,98.6" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,98.4 34.4,94.8 38.7,92.0 43.1,91.0 47.5,92.1 51.8,94.3 56.2,96.4 60.6,97.2 64.9,96.4 69.3,94.9 73.7,94.1 78.0,94.9 82.4,97.5 86.8,100.9 91.1,103.7 95.5,104.8 99.9,103.8 104.2,101.7 108.6,99.8 113.0,99.2 117.3,100.4 121.7,102.3 126.1,103.5 130.4,102.9 134.8,100.1 139.2,95.8 143.5,91.3 147.9,87.9 152.3,85.7 156.6,84.0 161.0,81.4 165.4,76.8 169.7,69.9 174.1,61.5 178.5,53.2 182.8,46.5 187.2,42.0 191.6,39.1 195.9,36.9 200.3,34.1 204.7,30.7 209.0,27.4 213.4,25.7 217.8,26.7 222.1,30.7 226.5,37.1 230.9,44.3 235.2,50.6 239.6,55.5 244.0,59.3 248.3,63.2 252.7,68.2 257.1,74.6 261.4,81.8 265.8,88.4 270.2,93.0 274.5,95.2 278.9,95.5 283.3,95.3 287.6,96.0 292.0,98.2" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,95.4 34.4,95.2 38.7,96.7 43.1,98.0 47.5,97.5 51.8,94.8 56.2,91.7 60.6,90.2 64.9,91.5 69.3,94.8 73.7,98.1 78.0,99.4 82.4,98.5 86.8,96.8 91.1,96.4 95.5,98.3 99.9,101.8 104.2,104.7 108.6,105.3 113.0,103.5 117.3,100.8 121.7,99.3 126.1,100.0 130.4,102.2 134.8,103.7 139.2,102.9 143.5,99.5 147.9,95.0 152.3,91.6 156.6,90.2 161.0,89.9 165.4,88.8 169.7,85.1 174.1,78.8 178.5,71.7 182.8,65.8 187.2,62.4 191.6,60.8 195.9,59.0 200.3,55.7 204.7,50.9 209.0,46.3 213.4,44.1 217.8,45.4 222.1,49.2 226.5,53.4 230.9,56.3 235.2,57.7 239.6,59.0 244.0,62.2 248.3,67.9 252.7,75.2 257.1,81.8 261.4,85.8 265.8,87.4 270.2,87.9 274.5,89.6 278.9,93.3 283.3,98.0 287.6,101.8 292.0,103.0" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,98.1 34.4,96.9 38.7,95.8 43.1,94.8 47.5,94.1 51.8,93.6 56.2,93.4 60.6,93.6 64.9,94.1 69.3,94.8 73.7,95.8 78.0,96.9 82.4,98.0 86.8,99.1 91.1,100.1 95.5,100.9 99.9,101.6 104.2,102.1 108.6,102.4 113.0,102.5 117.3,102.4 121.7,102.2 126.1,101.7 130.4,101.0 134.8,99.9 139.2,98.6 143.5,96.8 147.9,94.7 152.3,92.0 156.6,88.8 161.0,85.1 165.4,80.8 169.7,76.1 174.1,71.0 178.5,65.7 182.8,60.2 187.2,54.9 191.6,49.9 195.9,45.4 200.3,41.6 204.7,38.8 209.0,37.1 213.4,36.5 217.8,37.1 222.1,38.8 226.5,41.6 230.9,45.4 235.2,49.9 239.6,54.9 244.0,60.2 248.3,65.7 252.7,71.0 257.1,76.1 261.4,80.8 265.8,85.1 270.2,88.8 274.5,92.0 278.9,94.7 283.3,96.9 287.6,98.6 292.0,100.0" fill="none" stroke="#c2410c" stroke-width="3"  opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 300 138" role="img" aria-label="Sample glucose chart, not from a real person" class="sw-chart"><rect x="182.83333333333334" y="8" width="65.5" height="110" fill="#f97316" opacity=".16"/><text x="215.58333333333334" y="19" text-anchor="middle" class="sw-svt" fill="#9a3412">7 to 10 pm</text><line x1="30" x2="292" y1="111.52941176470588" y2="111.52941176470588" stroke="#eadfd2" stroke-width="1"/><text x="26" y="115.02941176470588" text-anchor="end" class="sw-svt" fill="#6b5f55">100</text><line x1="30" x2="292" y1="79.17647058823529" y2="79.17647058823529" stroke="#eadfd2" stroke-width="1"/><text x="26" y="82.67647058823529" text-anchor="end" class="sw-svt" fill="#6b5f55">150</text><line x1="30" x2="292" y1="46.8235294117647" y2="46.8235294117647" stroke="#eadfd2" stroke-width="1"/><text x="26" y="50.3235294117647" text-anchor="end" class="sw-svt" fill="#6b5f55">200</text><line x1="30" x2="292" y1="14.47058823529412" y2="14.47058823529412" stroke="#eadfd2" stroke-width="1"/><text x="26" y="17.97058823529412" text-anchor="end" class="sw-svt" fill="#6b5f55">250</text><text x="30" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">12 pm</text><text x="161" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">6 pm</text><text x="292" y="133" text-anchor="end" class="sw-svt" fill="#6b5f55">12 am</text><polyline points="30.0,99.5 34.4,97.1 38.7,94.9 43.1,93.2 47.5,92.1 51.8,91.8 56.2,92.1 60.6,93.0 64.9,94.4 69.3,95.9 73.7,97.3 78.0,98.5 82.4,99.3 86.8,99.7 91.1,99.7 95.5,99.4 99.9,99.0 104.2,98.7 108.6,98.7 113.0,99.1 117.3,99.8 121.7,100.8 126.1,102.0 130.4,102.9 134.8,103.5 139.2,103.5 143.5,102.6 147.9,100.8 152.3,98.2 156.6,94.7 161.0,90.6 165.4,86.0 169.7,81.3 174.1,76.6 178.5,72.1 182.8,67.8 187.2,64.0 191.6,60.4 195.9,57.2 200.3,54.2 204.7,51.4 209.0,49.0 213.4,46.9 217.8,45.4 222.1,44.5 226.5,44.5 230.9,45.6 235.2,47.8 239.6,51.2 244.0,55.7 248.3,61.0 252.7,66.9 257.1,73.1 261.4,79.0 265.8,84.5 270.2,89.2 274.5,92.9 278.9,95.5 283.3,97.2 287.6,98.1 292.0,98.4" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,92.9 34.4,93.0 38.7,93.8 43.1,95.0 47.5,96.1 51.8,96.8 56.2,96.9 60.6,96.4 64.9,95.7 69.3,95.2 73.7,95.2 78.0,95.9 82.4,97.5 86.8,99.6 91.1,102.0 95.5,104.1 99.9,105.5 104.2,105.8 108.6,105.0 113.0,103.3 117.3,101.2 121.7,98.9 126.1,97.1 130.4,95.8 134.8,95.0 139.2,94.4 143.5,93.5 147.9,91.7 152.3,88.8 156.6,84.3 161.0,78.5 165.4,71.6 169.7,64.4 174.1,57.3 178.5,51.0 182.8,45.8 187.2,42.0 191.6,39.3 195.9,37.6 200.3,36.5 204.7,35.8 209.0,35.4 213.4,35.5 217.8,36.4 222.1,38.3 226.5,41.7 230.9,46.6 235.2,52.8 239.6,59.9 244.0,67.3 248.3,74.4 252.7,80.6 257.1,85.4 261.4,88.7 265.8,90.9 270.2,92.2 274.5,93.2 278.9,94.5 283.3,96.1 287.6,98.4 292.0,100.9" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,102.9 34.4,102.9 38.7,101.4 43.1,98.8 47.5,95.5 51.8,92.7 56.2,91.2 60.6,91.2 64.9,92.7 69.3,94.8 73.7,96.6 78.0,97.6 82.4,97.5 86.8,96.6 91.1,95.7 95.5,95.5 99.9,96.6 104.2,98.7 108.6,101.5 113.0,104.0 117.3,105.4 121.7,105.3 126.1,103.7 130.4,101.4 134.8,99.2 139.2,97.8 143.5,97.4 147.9,97.9 152.3,98.3 156.6,97.7 161.0,95.5 165.4,91.5 169.7,86.0 174.1,79.8 178.5,73.9 182.8,68.9 187.2,64.9 191.6,61.7 195.9,58.5 200.3,54.7 204.7,50.0 209.0,44.9 213.4,40.1 217.8,36.6 222.1,35.3 226.5,36.4 230.9,39.8 235.2,44.7 239.6,49.9 244.0,54.7 248.3,58.7 252.7,62.0 257.1,65.2 261.4,69.0 265.8,73.8 270.2,79.6 274.5,85.7 278.9,91.3 283.3,95.5 287.6,97.9 292.0,98.6" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,98.4 34.4,94.8 38.7,92.0 43.1,91.0 47.5,92.1 51.8,94.3 56.2,96.4 60.6,97.2 64.9,96.4 69.3,94.9 73.7,94.1 78.0,94.9 82.4,97.5 86.8,100.9 91.1,103.7 95.5,104.8 99.9,103.8 104.2,101.7 108.6,99.8 113.0,99.2 117.3,100.4 121.7,102.3 126.1,103.5 130.4,102.9 134.8,100.1 139.2,95.8 143.5,91.3 147.9,87.9 152.3,85.7 156.6,84.0 161.0,81.4 165.4,76.8 169.7,69.9 174.1,61.5 178.5,53.2 182.8,46.5 187.2,42.0 191.6,39.1 195.9,36.9 200.3,34.1 204.7,30.7 209.0,27.4 213.4,25.7 217.8,26.7 222.1,30.7 226.5,37.1 230.9,44.3 235.2,50.6 239.6,55.5 244.0,59.3 248.3,63.2 252.7,68.2 257.1,74.6 261.4,81.8 265.8,88.4 270.2,93.0 274.5,95.2 278.9,95.5 283.3,95.3 287.6,96.0 292.0,98.2" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,95.4 34.4,95.2 38.7,96.7 43.1,98.0 47.5,97.5 51.8,94.8 56.2,91.7 60.6,90.2 64.9,91.5 69.3,94.8 73.7,98.1 78.0,99.4 82.4,98.5 86.8,96.8 91.1,96.4 95.5,98.3 99.9,101.8 104.2,104.7 108.6,105.3 113.0,103.5 117.3,100.8 121.7,99.3 126.1,100.0 130.4,102.2 134.8,103.7 139.2,102.9 143.5,99.5 147.9,95.0 152.3,91.6 156.6,90.2 161.0,89.9 165.4,88.8 169.7,85.1 174.1,78.8 178.5,71.7 182.8,65.8 187.2,62.4 191.6,60.8 195.9,59.0 200.3,55.7 204.7,50.9 209.0,46.3 213.4,44.1 217.8,45.4 222.1,49.2 226.5,53.4 230.9,56.3 235.2,57.7 239.6,59.0 244.0,62.2 248.3,67.9 252.7,75.2 257.1,81.8 261.4,85.8 265.8,87.4 270.2,87.9 274.5,89.6 278.9,93.3 283.3,98.0 287.6,101.8 292.0,103.0" fill="none" stroke="#8c7d70" stroke-width="1.3"  opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,98.1 34.4,96.9 38.7,95.8 43.1,94.8 47.5,94.1 51.8,93.6 56.2,93.4 60.6,93.6 64.9,94.1 69.3,94.8 73.7,95.8 78.0,96.9 82.4,98.0 86.8,99.1 91.1,100.1 95.5,100.9 99.9,101.6 104.2,102.1 108.6,102.4 113.0,102.5 117.3,102.4 121.7,102.2 126.1,101.7 130.4,101.0 134.8,99.9 139.2,98.6 143.5,96.8 147.9,94.7 152.3,92.0 156.6,88.8 161.0,85.1 165.4,80.8 169.7,76.1 174.1,71.0 178.5,65.7 182.8,60.2 187.2,54.9 191.6,49.9 195.9,45.4 200.3,41.6 204.7,38.8 209.0,37.1 213.4,36.5 217.8,37.1 222.1,38.8 226.5,41.6 230.9,45.4 235.2,49.9 239.6,54.9 244.0,60.2 248.3,65.7 252.7,71.0 257.1,76.1 261.4,80.8 265.8,85.1 270.2,88.8 274.5,92.0 278.9,94.7 283.3,96.9 287.6,98.6 292.0,100.0" fill="none" stroke="#c2410c" stroke-width="3"  opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <p class="sw-ff">Last 14 days, sample data. Each grey line is one day.</p></div></article></section>
 <section class="sw-slide" id="sw2"><p class="sw-kk">2 of 3</p><h2>One small step you choose.</h2><article class="sw-frame"  aria-label="Example: the step">
     <div class="sw-frame-top"><span class="sw-fk">The step</span><span class="sw-ex">Example</span></div>
@@ -311,7 +261,7 @@
 <section class="sw-slide" id="sw3"><p class="sw-kk">3 of 3 · sample data</p><h2>Eating Glasses shows your own numbers, compared with before you started.</h2><article class="sw-frame"  aria-label="Example: compared with before">
     <div class="sw-frame-top"><span class="sw-fk">The comparison</span><span class="sw-ex">Example</span></div>
     <div class="sw-frame-body"><h3 class="sw-ft">Evenings, compared with before</h3>
-    <svg viewBox="0 0 300 138" role="img" aria-label="Sample glucose chart, not from a real person" class="sw-chart"><rect x="82.4" y="8" width="157.20000000000002" height="110" fill="#f97316" opacity=".16"/><text x="161" y="19" text-anchor="middle" class="sw-svt" fill="#c2410c">7 to 10 pm</text><line x1="30" x2="292" y1="111.52941176470588" y2="111.52941176470588" stroke="#eadfd2" stroke-width="1"/><text x="26" y="115.02941176470588" text-anchor="end" class="sw-svt" fill="#6b5f55">100</text><line x1="30" x2="292" y1="79.17647058823529" y2="79.17647058823529" stroke="#eadfd2" stroke-width="1"/><text x="26" y="82.67647058823529" text-anchor="end" class="sw-svt" fill="#6b5f55">150</text><line x1="30" x2="292" y1="46.8235294117647" y2="46.8235294117647" stroke="#eadfd2" stroke-width="1"/><text x="26" y="50.3235294117647" text-anchor="end" class="sw-svt" fill="#6b5f55">200</text><line x1="30" x2="292" y1="14.47058823529412" y2="14.47058823529412" stroke="#eadfd2" stroke-width="1"/><text x="26" y="17.97058823529412" text-anchor="end" class="sw-svt" fill="#6b5f55">250</text><text x="30" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">6 pm</text><text x="134.8" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">8 pm</text><text x="239.60000000000002" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">10 pm</text><polyline points="30.0,85.1 40.5,80.8 51.0,76.1 61.4,71.0 71.9,65.7 82.4,60.2 92.9,54.9 103.4,49.9 113.8,45.4 124.3,41.6 134.8,38.8 145.3,37.1 155.8,36.5 166.2,37.1 176.7,38.8 187.2,41.6 197.7,45.4 208.2,49.9 218.6,54.9 229.1,60.2 239.6,65.7 250.1,71.0 260.6,76.1 271.0,80.8 281.5,85.1 292.0,88.8" fill="none" stroke="#6b5f55" stroke-width="2.4" stroke-dasharray="5 4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,86.5 40.5,83.0 51.0,79.2 61.4,75.2 71.9,71.1 82.4,67.1 92.9,63.4 103.4,60.0 113.8,57.2 124.3,55.1 134.8,53.7 145.3,53.3 155.8,53.7 166.2,55.1 176.7,57.2 187.2,60.0 197.7,63.4 208.2,67.1 218.6,71.1 229.1,75.2 239.6,79.2 250.1,83.0 260.6,86.5 271.0,89.7 281.5,92.5 292.0,94.9" fill="none" stroke="#c2410c" stroke-width="3.2"  opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 300 138" role="img" aria-label="Sample glucose chart, not from a real person" class="sw-chart"><rect x="82.4" y="8" width="157.20000000000002" height="110" fill="#f97316" opacity=".16"/><text x="161" y="19" text-anchor="middle" class="sw-svt" fill="#9a3412">7 to 10 pm</text><line x1="30" x2="292" y1="111.52941176470588" y2="111.52941176470588" stroke="#eadfd2" stroke-width="1"/><text x="26" y="115.02941176470588" text-anchor="end" class="sw-svt" fill="#6b5f55">100</text><line x1="30" x2="292" y1="79.17647058823529" y2="79.17647058823529" stroke="#eadfd2" stroke-width="1"/><text x="26" y="82.67647058823529" text-anchor="end" class="sw-svt" fill="#6b5f55">150</text><line x1="30" x2="292" y1="46.8235294117647" y2="46.8235294117647" stroke="#eadfd2" stroke-width="1"/><text x="26" y="50.3235294117647" text-anchor="end" class="sw-svt" fill="#6b5f55">200</text><line x1="30" x2="292" y1="14.47058823529412" y2="14.47058823529412" stroke="#eadfd2" stroke-width="1"/><text x="26" y="17.97058823529412" text-anchor="end" class="sw-svt" fill="#6b5f55">250</text><text x="30" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">6 pm</text><text x="134.8" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">8 pm</text><text x="239.60000000000002" y="133" text-anchor="middle" class="sw-svt" fill="#6b5f55">10 pm</text><polyline points="30.0,85.1 40.5,80.8 51.0,76.1 61.4,71.0 71.9,65.7 82.4,60.2 92.9,54.9 103.4,49.9 113.8,45.4 124.3,41.6 134.8,38.8 145.3,37.1 155.8,36.5 166.2,37.1 176.7,38.8 187.2,41.6 197.7,45.4 208.2,49.9 218.6,54.9 229.1,60.2 239.6,65.7 250.1,71.0 260.6,76.1 271.0,80.8 281.5,85.1 292.0,88.8" fill="none" stroke="#6b5f55" stroke-width="2.4" stroke-dasharray="5 4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/><polyline points="30.0,86.5 40.5,83.0 51.0,79.2 61.4,75.2 71.9,71.1 82.4,67.1 92.9,63.4 103.4,60.0 113.8,57.2 124.3,55.1 134.8,53.7 145.3,53.3 155.8,53.7 166.2,55.1 176.7,57.2 187.2,60.0 197.7,63.4 208.2,67.1 218.6,71.1 229.1,75.2 239.6,79.2 250.1,83.0 260.6,86.5 271.0,89.7 281.5,92.5 292.0,94.9" fill="none" stroke="#c2410c" stroke-width="3.2"  opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="sw-legend"><span><i class="sw-lg dash"></i>Before</span><span><i class="sw-lg solid"></i>After</span></div>
     <div class="sw-stats"><div><b>200</b><span>mg/dL average before, 7 to 10 pm</span></div><div><b>177</b><span>mg/dL average after, 7 to 10 pm</span></div></div>
     <p class="sw-ff" style="color:#14110f">Sample data, not a real person. Your numbers will differ, and this is not a guarantee. Many things affect glucose.</p></div></article></section>
@@ -623,7 +573,7 @@
   <footer class="eg-foot">
     <div class="wrap">
       <span class="who">Eating Glasses LLC · © 2026</span>
-      <nav>
+      <nav aria-label="Footer">
         <a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>
       </nav>
       <nav class="soc" aria-label="Follow Eating Glasses"><a href="https://www.instagram.com/eatingglasses/" target="_blank" rel="noopener" aria-label="Eating Glasses on Instagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a><a href="https://www.threads.com/@eatingglasses" target="_blank" rel="noopener" aria-label="Eating Glasses on Threads"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg></a><a href="https://www.tiktok.com/@eating.glasses" target="_blank" rel="noopener" aria-label="Eating Glasses on TikTok"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="https://www.youtube.com/@Eating_Glasses" target="_blank" rel="noopener" aria-label="Eating Glasses on YouTube"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="https://x.com/eating_glasses" target="_blank" rel="noopener" aria-label="Eating Glasses on X"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a><a href="https://bsky.app/profile/eatingglasses.bsky.social" target="_blank" rel="noopener" aria-label="Eating Glasses on Bluesky"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></a><a href="https://www.facebook.com/profile.php?id=61596653739234" target="_blank" rel="noopener" aria-label="Eating Glasses on Facebook"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a><a href="https://www.linkedin.com/company/eatingglasses/" target="_blank" rel="noopener" aria-label="Eating Glasses on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></nav>
@@ -718,6 +668,10 @@
     if (el) { el.textContent = msg || ""; el.hidden = !msg; }
     if (input && msg) input.classList.add("has-error");
     if (input && !msg) input.classList.remove("has-error");
+    if (input && el) {
+      if (msg) { input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", el.id); }
+      else { input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); }
+    }
   }
 
   function clearStep1Errors() {
