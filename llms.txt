@@ -4,8 +4,8 @@
 
 ## What it does
 - Finds recurring patterns in your CGM data, such as an overnight low hiding under a good time in range, and explains each in plain language.
-- Matches each pattern to a short list of wellness steps that published research has studied for that kind of pattern, each shown with its source.
-- Shows what changed in your own numbers compared with before you started. This is your own data, not a guarantee.
+- Matches patterns to wellness steps that published research has studied for that kind of pattern, each shown with its source.
+- Tells you in plain words whether your numbers moved beyond their usual ups and downs, and what changed compared with before you started. This is your own data, not a guarantee.
 - Offers a clear one-page summary you can bring to your care team.
 
 ## Privacy
@@ -22,6 +22,9 @@ On iPhone, in private beta now. The beta is free. Public launch planned for earl
 - Overnight lows, seeing when they happen: https://eatingglasses.com/overnight-lows/
 - Beyond the weekly CGM report: https://eatingglasses.com/weekly-cgm-report/
 - Stop pasting CGM data into a chatbot: https://eatingglasses.com/cgm-data-chatbot/
+- Set up your CGM: https://eatingglasses.com/setup/
+- The studies and guidelines behind the steps: https://eatingglasses.com/sources/
+- Support: https://eatingglasses.com/support.html
 - For clinicians: https://eatingglasses.com/clinicians.html
 - Privacy Policy: https://eatingglasses.com/privacy.html
 - Consumer Health Data Privacy (Washington MHMDA): https://eatingglasses.com/chd.html
