@@ -1,6 +1,6 @@
 # Eating Glasses
 
-> Eating Glasses is an iPhone app for people with diabetes who wear a CGM. It finds the patterns in your CGM data, suggests small steps drawn from published research to work on them, and tracks your progress, all with nothing to log. It is a general wellness app: it does not diagnose, and it never suggests an insulin dose. Questions about insulin or medication go to your care team.
+> Eating Glasses is an iPhone app for people with diabetes who wear a CGM. It finds the patterns in your CGM data, suggests small steps drawn from published research to work on them, and shows what changed compared with before you started, with no manual logging. It is a general wellness app: it does not diagnose, and it never suggests an insulin dose. Questions about insulin or medication go to your care team.
 
 ## What it does
 - Finds recurring patterns in your CGM data, such as an overnight low hiding under a good time in range, and explains each in plain language.

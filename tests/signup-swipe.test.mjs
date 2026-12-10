@@ -24,7 +24,7 @@ test("the four pages carry the approved words", () => {
     "Last 14 days, sample data. Each grey line is one day.", "2 of 3", "One small step you choose.", "The step", "A walk after dinner",
     "A step you could choose. Source: published research.",
     "Walking soon after taking insulin can make a low more likely. Follow your care team's plan.",
-    "Eating Glasses follows it in the background. Nothing to log.", "3 of 3 · sample data",
+    "Eating Glasses follows it in the background. No manual logging.", "3 of 3 · sample data",
     "Eating Glasses shows your own numbers, compared with before you started.", "The comparison", "Evenings, compared with before", "Before", "After",
     "mg/dL average before, 7 to 10 pm", "mg/dL average after, 7 to 10 pm",
     "Sample data, not a real person. Your numbers will differ, and this is not a guarantee. Many things affect glucose.",

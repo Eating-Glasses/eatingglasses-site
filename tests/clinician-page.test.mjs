@@ -39,7 +39,7 @@ test("the page has the six sections, in order, and the approved 10-second pitch 
     "How a patient joins the beta",
     "Contact",
   ]);
-  assert.match(textOf(MAIN.slice(0, MAIN.indexOf("</section>"))), /^For clinicians Eating Glasses finds the patterns in your CGM data, suggests small steps drawn from published research to work on them, and tracks your progress, all with nothing to log\./);
+  assert.match(textOf(MAIN.slice(0, MAIN.indexOf("</section>"))), /^For clinicians Eating Glasses finds the patterns in your CGM data, matches them to wellness steps with their sources, and shows what changed compared with before you started. No manual logging\./);
   assert.ok(/<h1[^>]*>For clinicians<\/h1>/.test(MAIN), "one h1");
 });
 
