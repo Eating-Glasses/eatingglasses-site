@@ -9,7 +9,7 @@
 - Offers a clear one-page summary you can bring to your care team.
 
 ## Privacy
-Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Your glucose is never sent to an AI service.
+Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.
 
 ## Who it is for
 People with diabetes who wear a CGM: adults, or ages 13 to 17 with a parent's consent. United States and iPhone. Dexcom, Stelo, FreeStyle Libre, Medtronic or Eversense. The founder, Justin Silver, has lived with type 1 for 23 years.
