@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" href="/favicon.png?v=4" />
 <link rel="apple-touch-icon" href="/favicon.png?v=4" />
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/site.css?v=4" />
+<link rel="stylesheet" href="/site.css?v=6" />
 <style>
-/* /approve: orange field, one white card, the same look as /feedback. One sign-up, three buttons. */
+/* /approve: orange panel, one outlined white card, the same look as /feedback. One sign-up, three buttons. */
   body{ min-height:100vh; display:flex; flex-direction:column; } /* a short state (a plain message) keeps the footer at the bottom of the screen */
   main{ flex:1; display:flex; }
-  .fb-field{ flex:1; width:100%; padding:26px 0 48px; }
-  .panel{ background:#fff; border-radius:24px; box-shadow:var(--shadow); padding:26px 18px 24px; color:var(--body); }
+  .fb-field{ flex:1; width:100%; }
+  .panel{ background:#fff; border-radius:20px; box-shadow:var(--shadow); padding:26px 18px 24px; color:var(--body); }
   .fb-title{ font-size:clamp(28px,7.6vw,40px); letter-spacing:-.045em; line-height:1.06; margin:0 0 12px; }
   .fb-title:focus{ outline:none; }
   .step-sub{ font-size:17px; line-height:1.5; color:var(--body); margin:0 0 6px; }
@@ -33,7 +33,6 @@
   .status-banner.show{ display:block; }
   .status-banner.err{ background:#fef2f2; border:2px solid #b91c1c; color:#991b1b; }
   @media (min-width:600px){
-    .fb-field{ padding:44px 0 72px; }
     .panel{ padding:38px 36px 34px; }
     .ap-actions{ grid-template-columns:1fr; }
   }

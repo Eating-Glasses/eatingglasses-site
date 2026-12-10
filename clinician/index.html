@@ -23,15 +23,14 @@
 <link rel="icon" type="image/png" href="/favicon.png?v=4" />
 <link rel="apple-touch-icon" href="/favicon.png?v=4" />
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/site.css?v=4" />
+<link rel="stylesheet" href="/site.css?v=6" />
 <style>
 /* clinician: orange hero with the pitch, then one card per question a clinician asks */
-  .hero{ padding:34px 0 40px; }
   .hero h1{ font-size:clamp(46px,13vw,84px); margin:0 0 20px; }
   .hero p.lead{ font-size:clamp(18px,2.2vw,21px); line-height:1.45; font-weight:560; color:var(--ink); max-width:44ch; margin:0 0 6px; letter-spacing:-.012em; }
   .jumps{ display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 0; padding:0; list-style:none; }
   .jumps a{ display:inline-flex; align-items:center; min-height:46px; padding:8px 18px; border:2px solid var(--ink); border-radius:999px; background:#fff; font-size:15.5px; font-weight:650; letter-spacing:-.01em; text-decoration:none; color:var(--ink); }
-  .jumps a:hover{ background:var(--ink); color:var(--cream); }
+  .jumps a:hover{ background:var(--sand); color:var(--ink); }
 
   .cards{ display:grid; gap:16px; }
   .card{ padding:24px 22px 26px; scroll-margin-top:16px; }
@@ -41,13 +40,11 @@
   .card ul{ margin:0 0 14px; padding:0 0 0 20px; }
   .card li{ margin:0 0 9px; font-size:16.5px; line-height:1.52; color:var(--ink); font-weight:480; }
   .card .small, .small{ font-size:14.5px; line-height:1.55; color:var(--muted); }
-  .card-ink p, .card-ink .small, .card-ink li{ color:var(--soft-ink); }
-  .card-ink h2{ color:#fff; font-size:24px; }
+  .card-ink h2{ font-size:24px; }
   .cta{ margin:18px 0 0; }
   .tailband{ padding:44px 0 56px; }
 
   @media (min-width:700px){
-    .hero{ padding:56px 0 56px; }
     .card{ padding:30px 34px 32px; }
     .tailband{ padding:64px 0 72px; }
   }
@@ -56,10 +53,11 @@
 </head>
 <body>
   <header class="eg-head">
-    <div class="wrap">
-      <a class="home" href="/" aria-label="Eating Glasses home"><img src="/logo-light.png" alt="Eating Glasses" width="1248" height="832" /></a>
-    </div>
-  </header>
+  <div class="wrap">
+    <a class="home" href="/" aria-label="Eating Glasses home"><img src="/logo-light.png" alt="Eating Glasses" width="1248" height="832" /></a>
+    <nav aria-label="Main"><a href="/clinicians.html">For clinicians</a><a href="/sources/">References</a></nav>
+  </div>
+</header>
 
   <main>
     <section class="band band-or on-or hero">

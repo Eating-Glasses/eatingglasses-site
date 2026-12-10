@@ -1,5 +1,5 @@
-/* Landing pages (/overnight-lows/, /weekly-cgm-report/, /cgm-data-chatbot/).
-   Same system as the home page: orange hero, cream band with one screenshot slot, ink step cards, orange call-to-action band.
+/* Design 2 (Outline). Landing pages (/overnight-lows/, /weekly-cgm-report/, /cgm-data-chatbot/).
+   Same system as the home page: orange panel hero, one screenshot slot, outlined step cards, orange call-to-action panel.
    Tokens come from site.css. No script, no web font beyond the site's own Geist. */
 .hero{ padding:34px 0 44px; }
 .hero h1{ font-size:clamp(40px,11.4vw,76px); max-width:16ch; margin:0 0 24px; }
@@ -31,7 +31,7 @@ h2.label{ font-size:clamp(32px,8vw,52px); letter-spacing:-.05em; line-height:1; 
 .feat{ padding:26px 24px 28px; }
 .feat .step{ margin:0 0 14px; }
 .feat h3{ font-size:24px; letter-spacing:-.04em; line-height:1.1; margin:0 0 12px; }
-.feat p{ font-size:16.5px; line-height:1.55; color:var(--soft-ink); }
+.feat p{ font-size:16.5px; line-height:1.55; color:var(--body); }
 .feat p a{ font-weight:650; }
 
 /* who it is for + the one call to action */
@@ -45,8 +45,8 @@ h2.label{ font-size:clamp(32px,8vw,52px); letter-spacing:-.05em; line-height:1; 
 .more .k{ margin-bottom:12px; }
 .jumps{ display:flex; flex-wrap:wrap; gap:10px; margin:0; padding:0; list-style:none; }
 .jumps a{ display:inline-flex; align-items:center; min-height:46px; padding:8px 18px; border:2px solid var(--ink); border-radius:999px; background:#fff; font-size:15.5px; font-weight:650; letter-spacing:-.01em; text-decoration:none; color:var(--ink); }
-.jumps a:hover{ background:var(--ink); color:var(--cream); }
-.disclaimer{ font-size:14.5px; line-height:1.6; color:var(--muted); background:var(--cream); border:1px solid var(--line); border-radius:16px; padding:20px 22px; max-width:820px; }
+.jumps a:hover{ background:var(--sand); color:var(--ink); }
+.disclaimer{ font-size:14.5px; line-height:1.6; color:var(--body); background:#fff; border:2px solid var(--ink); border-radius:16px; padding:20px 22px; max-width:820px; }
 
 @media (min-width:700px){
   .hero{ padding:56px 0 64px; }

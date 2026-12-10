@@ -13,185 +13,29 @@
 <meta name="twitter:title" content="For Clinicians | Eating Glasses" />
 <meta name="twitter:description" content="Eating Glasses finds patterns in CGM data, matches them to wellness steps with sources, and shows what changed. Where the line is, and how to verify the methodology." />
 <meta name="twitter:image" content="https://eatingglasses.com/og-image.png" /><meta name="theme-color" content="#f97316" /><link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/site.css?v=4" />
-<style>
-/* clinicians: the same system as the handouts. Orange hero with the figure on a white card, kicker + heading rails, ink cards. */
-  .eg-head .for{ display:none; font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--oink); }
-  @media (min-width:700px){ .eg-head .for{ display:block; } }
-
-  .eyebrow{ font-family:var(--mono); font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:12px; line-height:1.4; color:var(--oink); margin:0 0 14px; }
-  .eyebrow::after{ content:""; display:block; width:34px; height:3px; background:var(--orange); margin-top:10px; }
-  .on-or .eyebrow{ color:var(--ink); }
-  .on-or .eyebrow::after{ background:var(--ink); }
-  .card-ink .eyebrow{ color:var(--glow); }
-  .card-ink .eyebrow::after{ background:var(--glow); }
-
-  .hero{ padding:0 0 28px; }
-  .hero h1{ font-size:clamp(34px,8.8vw,64px); line-height:1; max-width:22ch; margin:0 0 22px; }
-  .hero .lead{ font-size:clamp(18px,2.2vw,22px); line-height:1.45; font-weight:540; letter-spacing:-.012em; color:var(--ink); max-width:60ch; margin:0 0 16px; }
-  .hero .sub{ font-size:16px; line-height:1.55; font-weight:480; color:var(--ink); max-width:62ch; margin:0; }
-  .hero + .fig{ padding-bottom:50px; }
-  .fig{ padding-top:10px; }
-
-  .figure{ background:#fff; border-radius:22px; box-shadow:var(--shadow); padding:20px 18px 16px; }
-  .figure .cap{ font-size:13.5px; color:var(--muted); margin:10px 2px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
-  .figure svg{ width:100%; height:auto; display:block; }
-  .figure svg text{ font-family:var(--sans); }
-  .legend{ display:flex; gap:8px 18px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); margin:8px 2px 0; }
-  .legend i{ display:inline-block; width:14px; height:10px; border-radius:2px; margin-right:6px; vertical-align:middle; }
-  .tagline{ font-family:var(--mono); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:var(--oink); }
-
-  /* a section = a rail (kicker + heading) and a body; side by side on a wide screen */
-  .sec{ display:grid; gap:18px; padding:0; }
-  .sec + .sec{ margin-top:48px; padding-top:44px; border-top:1px solid var(--line); }
-  .band-cr .sec + .sec{ border-top-color:#e2d4c3; }
-  .sec-head h2{ font-size:clamp(28px,6.2vw,40px); letter-spacing:-.05em; line-height:1.02; }
-  .sec-body p{ font-size:17px; line-height:1.66; color:var(--body); margin:0 0 16px; }
-  .sec-body p:last-child{ margin-bottom:0; }
-  .sec-body .sub{ font-size:15.5px; color:var(--muted); }
-  .sec-body strong{ color:var(--ink); }
-  .sec-body a{ font-weight:600; }
-  .tight{ margin-top:6px; }
-  .band-or .sec-head h2{ color:var(--ink); }
-  .card-ink .sec-head h2{ color:#fff; }
-  .card-ink .sec-body p{ color:var(--soft-ink); }
-  .card-ink .sec-body .sub{ color:#cfc3b7; }
-  .card-ink .sec-body strong{ color:#fff; }
-  .card-ink .sec-body a{ color:#fdba74; }
-  .card-ink .sec-body a:hover{ color:#fff; }
-  .privacy-card{ padding:30px 24px 32px; }
-
-  .mono{ font-family:var(--mono); font-size:14px; font-weight:500; background:var(--sand); padding:2px 7px; border-radius:6px; color:var(--ink); white-space:nowrap; }
-  em{ font-style:italic; }
-
-  .twocol{ display:grid; gap:14px; margin:20px 0 0; }
-  .twocol > div{ border-radius:20px; padding:22px 22px 20px; }
-  .twocol .does{ background:var(--cream); box-shadow:0 0 0 1px var(--line); }
-  .twocol .never{ background:#fff; box-shadow:inset 0 0 0 2px var(--ink); }
-  .twocol h3{ font-family:var(--mono); font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; margin:0 0 14px; }
-  .twocol .does h3{ color:var(--oink); }
-  .twocol .never h3{ color:var(--ink); }
-  .twocol ul{ margin:0; }
-  .twocol li{ font-size:16px; line-height:1.5; color:var(--ink); font-weight:480; }
-
-  .report{ background:#fff; border-radius:22px; box-shadow:var(--shadow); padding:22px 18px 22px; font-size:15px; color:var(--body); }
-  .report .rh{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; align-items:baseline; border-bottom:3px solid var(--orange); padding-bottom:12px; margin-bottom:16px; }
-  .report .rh b{ font-size:21px; letter-spacing:-.035em; color:var(--ink); }
-  .report .rh span{ font-size:13px; color:var(--muted); }
-  table.metrics{ width:100%; border-collapse:collapse; margin:6px 0; font-size:15px; }
-  table.metrics th, table.metrics td{ text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  table.metrics thead th{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--oink); font-weight:600; }
-  table.metrics td.v{ font-variant-numeric:tabular-nums; font-weight:650; color:var(--ink); }
-  table.metrics td.t{ color:var(--muted); font-variant-numeric:tabular-nums; }
-  table.metrics tr.sub td:first-child{ padding-left:22px; color:var(--muted); }
-  .report .fine{ font-size:12.5px; line-height:1.5; color:var(--muted); margin:8px 2px 0; }
-  .report .obs-h{ margin:20px 0 6px; font-weight:650; color:var(--ink); font-size:16px; }
-  .report .obs{ margin:8px 0; padding-left:20px; } .report .obs li{ margin:7px 0; line-height:1.5; }
-  .report .q{ background:var(--sand); border-left:5px solid var(--orange); border-radius:6px 14px 14px 6px; padding:14px 16px; margin:16px 0 6px; font-size:15px; line-height:1.5; color:var(--ink); }
-  .report .foot{ font-size:12.5px; line-height:1.55; color:var(--muted); border-top:1px solid var(--line); margin-top:16px; padding-top:12px; }
-
-  .say-quote{ background:#fff; border-left:6px solid var(--orange); border-radius:8px 20px 20px 8px; box-shadow:var(--shadow); padding:20px 22px !important; font-style:italic; font-size:18px !important; line-height:1.55 !important; color:var(--ink) !important; margin:6px 0 22px !important; }
-  .closing{ font-size:15.5px; line-height:1.6; color:var(--soft-ink); padding:24px 24px; }
-
-  @media (max-width:680px){
-    .figure svg text{ font-size:18px; }
-    .figure svg text[font-weight="700"]{ font-size:14px; }
-    table.metrics{ font-size:14px; }
-  }
-  @media (min-width:700px){
-    .hero{ padding:0 0 36px; }
-    .hero + .fig{ padding-bottom:72px; }
-    .figure{ padding:28px 30px 22px; }
-    .band{ padding:68px 0; }
-    .report{ padding:34px 40px 32px; }
-    .privacy-card{ padding:44px 48px 46px; }
-    .twocol{ grid-template-columns:1fr 1fr; gap:16px; }
-  }
-  @media (min-width:960px){
-    .sec{ grid-template-columns:300px minmax(0,1fr); gap:60px; }
-    .sec.stack{ display:block; }
-    .sec-head{ position:sticky; top:24px; align-self:start; }
-    .sec.stack .sec-head{ position:static; margin-bottom:26px; }
-    .privacy-card .sec-head{ position:static; }
-  }
-  @media print{
-    body{ font-size:12pt; color:#000; }
-    .band{ padding:18px 0 !important; }
-    .sec{ display:block !important; }
-    .sec-head{ position:static !important; margin-bottom:8px; }
-    .sec + .sec{ margin-top:18px; padding-top:14px; }
-    .figure,.report,.say-quote{ box-shadow:none !important; border:1px solid #999; break-inside:avoid; }
-    .card-ink .sec-head h2,.card-ink .sec-body p,.card-ink .sec-body strong,.card-ink .sec-body .sub,.closing,.card-ink .sec-body a,.card-ink .eyebrow{ color:#000 !important; }
-    .twocol .never{ box-shadow:none; border:2px solid #000; }
-    a{ color:#000; }
-  }
-  .tail{ padding:0 0 48px; }
-</style><link rel="icon" type="image/png" href="/favicon.png?v=4" /><link rel="apple-touch-icon" href="/favicon.png?v=4" /></head>
+<link rel="stylesheet" href="/site.css?v=6" />
+<link rel="icon" type="image/png" href="/favicon.png?v=4" /><link rel="apple-touch-icon" href="/favicon.png?v=4" /></head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="eg-head">
   <div class="wrap">
-    <a class="home" href="/"><img src="logo-light.png" alt="Eating Glasses" width="1248" height="832" /></a><span class="for">For clinicians</span>
+    <a class="home" href="/" aria-label="Eating Glasses home"><img src="/logo-light.png" alt="Eating Glasses" width="1248" height="832" /></a>
+    <nav aria-label="Main"><a href="/clinicians.html" aria-current="page">For clinicians</a><a href="/sources/">References</a><a href="mailto:hello@eatingglasses.com">Contact</a></nav>
   </div>
 </header>
-<main>
-
-<div class="band band-or on-or">
-  <div class="wrap">
-    <section class="hero">
-<p class="eyebrow">For the clinician a patient hands a report to</p>
-<h1 class="display">A summary of your patient's own CGM data, and nothing you didn't already decide.</h1>
+<main id="main">
+<section class="band band-or chero"><div class="wrap">
+<p class="k">For the clinician a patient hands a report to</p>
+<h1>A summary of your patient's own CGM data, and nothing you didn't already decide.</h1>
 <p class="lead">Eating Glasses turns a patient's continuous glucose history into a clear, cited, observations-only summary for their visit with you. It surfaces patterns, matches them to wellness steps that published research has studied (each shown with its source), and shows what changed compared with before the patient started. It does not recommend a dose, diagnose a condition, or predict glucose. Those stay with you.</p>
 <p class="sub">A general-wellness tool operating in the FDA general-wellness enforcement-discretion lane, not a medical device. If you're reading this after a patient's appointment, this page exists so you can verify it in a few minutes.</p>
-    </section>
-  </div>
-  <div class="wrap mid fig">
-<div class="figure">
-<svg viewBox="0 0 760 286" role="img" aria-label="Illustrative ambulatory glucose profile showing the median glucose with interquartile and 5 to 95 percentile bands across a 24-hour day, against the 70 to 180 target range.">
-<!-- target range band 70-180 -->
-<rect x="64" y="123.2" width="648" height="96.5" fill="#e9f6ee"/>
-<!-- 5-95 IDR band -->
-<path d="M64,156.6 L91,160.9 L118,169.5 L145,178.3 L172,178.5 L199,173.2 L226,157.6 L253,136.9 L280,128.1 L307,141.8 L334,152.2 L361,147.1 L388,138.5 L415,145.3 L442,153.9 L469,148.8 L496,142 L523,135.3 L550,119.2 L577,98 L604,85.2 L631,92.7 L658,114.8 L685,138.7 L712,152.3 L712,202.9 L685,195.5 L658,184.3 L631,174.8 L604,173.6 L577,180.1 L550,188.6 L523,195.3 L496,195.7 L469,199.3 L442,201.3 L415,195.8 L388,192.2 L361,197.6 L334,199.5 L307,192.3 L280,185 L253,193.7 L226,208.1 L199,220.6 L172,225.8 L145,222.5 L118,213.7 L91,208.3 L64,203.9 Z" fill="#d8e6f2"/>
-<!-- 25-75 IQR band -->
-<path d="M64,167.1 L91,171.5 L118,179.4 L145,188.1 L172,189 L199,183.7 L226,168.8 L253,149.5 L280,140.8 L307,153 L334,162.7 L361,158.3 L388,150.4 L415,156.6 L442,164.4 L469,160.1 L496,153.9 L523,148.7 L550,134.6 L577,116.2 L604,104.8 L631,111 L658,130.2 L685,151.3 L712,163.6 L712,191.6 L685,182.9 L658,168.8 L631,156.6 L604,153.9 L577,161.8 L550,173.2 L523,182 L496,183.7 L469,188.1 L442,190.8 L415,184.6 L388,180.2 L361,186.4 L334,189 L307,181.1 L280,172.3 L253,181.1 L226,196.9 L199,210 L172,215.3 L145,212.7 L118,203.9 L91,197.8 L64,193.4 Z" fill="#aac6e0" stroke="#5d83af" stroke-width="0.75"/>
-<!-- target edges -->
-<line x1="64" y1="123.2" x2="712" y2="123.2" stroke="#7cc59a" stroke-width="1" stroke-dasharray="2 3"/>
-<line x1="64" y1="219.7" x2="712" y2="219.7" stroke="#7cc59a" stroke-width="1" stroke-dasharray="2 3"/>
-<!-- median -->
-<polyline points="64,180.2 91,184.6 118,191.6 145,200.4 172,202.2 199,196.9 226,182.9 253,165.3 280,156.6 307,167.1 334,175.8 361,172.3 388,165.3 415,170.6 442,177.6 469,174.1 496,168.8 523,165.3 550,153.9 577,139 604,129.4 631,133.8 658,149.5 685,167.1 712,177.6" fill="none" stroke="#103d5c" stroke-width="2.4" stroke-linejoin="round"/>
-<!-- y axis labels -->
-<g font-size="11" fill="#6b7888" font-family="-apple-system,Segoe UI,sans-serif">
-<text x="58" y="65.8" text-anchor="end">250</text>
-<text x="58" y="127" text-anchor="end">180</text>
-<text x="58" y="162.1" text-anchor="end">140</text>
-<text x="58" y="223.5" text-anchor="end">70</text>
-<text x="58" y="237.5" text-anchor="end">54</text>
-<text x="20" y="135" text-anchor="middle" transform="rotate(-90 20 135)" fill="#8a96a4">mg/dL</text>
-</g>
-<!-- x ticks -->
-<g font-size="11" fill="#6b7888" font-family="-apple-system,Segoe UI,sans-serif" text-anchor="middle">
-<line x1="64" y1="246" x2="712" y2="246" stroke="#d3dbe4" stroke-width="1"/>
-<text x="64" y="262">12a</text><text x="145" y="262">3a</text><text x="226" y="262">6a</text><text x="307" y="262">9a</text><text x="388" y="262">12p</text><text x="469" y="262">3p</text><text x="550" y="262">6p</text><text x="631" y="262">9p</text><text x="712" y="262">12a</text>
-<text x="388" y="280" fill="#8a96a4">Time of day</text>
-</g>
-<text x="708" y="138" text-anchor="end" font-size="10.5" fill="#2f7d54" font-family="-apple-system,Segoe UI,sans-serif" font-weight="700">TARGET 70-180</text>
-</svg>
-<div class="legend">
-<span><i style="background:#103d5c"></i>Median</span>
-<span><i style="background:#aac6e0"></i>25-75% (IQR)</span>
-<span><i style="background:#d8e6f2"></i>5-95%</span>
-<span><i style="background:#e9f6ee;border:1px solid #bfe3cd"></i>Target range</span>
-</div>
-<div class="cap"><span>Ambulatory glucose profile: the same view you read in a clinic report.</span><span class="tagline">Illustrative · synthetic</span></div>
-</div>
-  </div>
-</div>
+<p class="btns"><a class="btn btn-secondary" href="#report">See the sample report</a><a class="btn btn-secondary" href="/sources/">Open the references page</a></p>
+</div></section>
+<div class="m layout"><nav class="toc" aria-label="On this page"><span class="toc-h">On this page</span><a href="#line">Where the line is</a><a href="#method">Methodology</a><a href="#evidence">Evidence</a><a href="#report">The artifact</a><a href="#practice">In practice</a><a href="#data">Data, privacy &amp; security</a><a href="#behind">Accountability</a><a href="#useful">If it's useful to your patients</a><a class="ref" href="/sources/">References page</a></nav>
+<div class="main-col">
+<ul class="glance" aria-label="At a glance"><li><a href="#data"><span class="gl">How data is handled</span><span class="gt">Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.</span></a></li><li><a href="#report"><span class="gl">The care-team report</span><span class="gt">Every report is observations only, suggests no insulin or medication changes, and is not a diagnosis.</span></a></li><li><a href="#method"><span class="gl">Methodology</span><span class="gt">Patterns are computed by a fixed, rules-based engine that runs on the patient's phone. The same data always produces the same report.</span></a></li><li><a href="#evidence"><span class="gl">Evidence</span><span class="gt">Each reference point is tied to a primary citation with the population noted (type 1 vs. general).</span></a></li></ul>
 
-<div class="band band-wh">
-  <div class="wrap">
-    <section>
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">Where the line is</p><h2>What it does, and what it never does</h2></div>
-          <div class="sec-body">
+<section class="csec" id="line"><span class="tag">Where the line is</span><h2>What it does, and what it never does</h2>
 <p>The distinction is the whole design, so it leads, not the fine print. Every PDF report carries a footer stating that it is observations only, contains no treatment recommendations, and is not a diagnosis.</p>
 <div class="twocol">
 <div class="never"><h3>Never</h3><ul class="ticks x">
@@ -201,146 +45,105 @@
 <li>Tells a patient to change their therapy</li>
 </ul></div>
 <div class="does"><h3>Does</h3><ul class="ticks">
-<li>Computes the consensus CGM metrics</li>
+<li>Computes the <a href="/sources/#pmid-31177185">consensus CGM metrics</a></li>
 <li>Surfaces ranked, time-stamped past patterns</li>
-<li>Matches patterns to wellness steps that published research has studied, each shown with its source</li>
+<li>Matches patterns to wellness steps that published research has studied, each shown with its source (<a href="/sources/">all 66 references</a>)</li>
 <li>Writes a plain-language question the patient brings to you</li>
 <li>Re-measures the same metric after a wellness change the patient chose to try</li>
 </ul></div>
-</div>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+</div></section>
 
-<div class="band band-cr">
-  <div class="wrap">
-    <section>
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">Methodology</p><h2>Deterministic, on-device, auditable</h2></div>
-          <div class="sec-body">
+<section class="csec" id="method"><span class="tag">Methodology</span><h2>Deterministic, on-device, auditable</h2>
 <p>Patterns are computed by a fixed, rules-based engine that runs on the patient's phone. The same data always produces the same report. Glucose is never sent to a large-language model or any third party. There is no generative step in the analysis, and so nothing to hallucinate.</p>
-<p>The metrics follow the standard consensus definitions, with the Glucose Management Indicator computed as <span class="mono">GMI = 3.31 + 0.02392 × mean&nbsp;mg/dL</span> and <span class="mono">CV = SD / mean × 100%</span>. The cutpoints and the GMI constant are pinned as unit-tested constants, so the app and the PDF use the same definitions.</p>
-<p class="tight"><strong>What it cannot see:</strong> it has no insulin, pump, or meal data unless the patient supplies it, and it does not infer dosing. When CGM coverage is too sparse to summarize, it says so rather than guessing.</p>
-          </div>
-        </div>
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">Evidence</p><h2>Clinical reference points cite a primary source</h2></div>
-          <div class="sec-body">
-<p>Each reference point is tied to a primary citation with the population noted (type 1 vs. general). The consensus targets and the GMI definition follow the international CGM consensus (<a href="https://pubmed.ncbi.nlm.nih.gov/31177185/" rel="noopener" target="_blank">Battelino et al., <em>Diabetes Care</em>, 2019</a>) and the Glucose Management Indicator (<a href="https://pubmed.ncbi.nlm.nih.gov/30224348/" rel="noopener" target="_blank">Bergenstal et al., <em>Diabetes Care</em>, 2018</a>), alongside the current <a href="https://diabetesjournals.org/care/issue/49/Supplement_1" rel="noopener" target="_blank">ADA <em>Standards of Care</em></a>.</p>
-<p class="sub">Population and edition are noted on each so you can confirm the source supports the exact claim.</p>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+<p>The metrics follow the standard <a href="/sources/#pmid-31177185">consensus definitions</a>, with the Glucose Management Indicator computed as <span class="formula">GMI = 3.31 + 0.02392 × mean&nbsp;mg/dL</span> and <span class="formula">CV = SD / mean × 100%</span>. The cutpoints and the GMI constant are pinned as unit-tested constants, so the app and the PDF use the same definitions.</p>
+<p><strong>What it cannot see:</strong> it has no insulin, pump, or meal data unless the patient supplies it, and it does not infer dosing. When CGM coverage is too sparse to summarize, it says so rather than guessing.</p></section>
 
-<div class="band band-or on-or">
-  <div class="wrap mid">
-    <section>
-        <div class="sec stack">
-          <div class="sec-head"><p class="eyebrow">The artifact</p><h2>The one-pager your patient brings</h2></div>
-          <div class="sec-body">
+<section class="csec" id="evidence"><span class="tag">Evidence</span><h2>Clinical reference points cite a primary source</h2>
+<p>Each reference point is tied to a primary citation with the population noted (type 1 vs. general). The consensus targets and the GMI definition follow the international CGM consensus (<a href="/sources/#pmid-31177185">Battelino et al., <em>Diabetes Care</em>, 2019</a>) and the Glucose Management Indicator (<a href="https://pubmed.ncbi.nlm.nih.gov/30224348/" rel="noopener">Bergenstal et al., <em>Diabetes Care</em>, 2018</a>), alongside the current <a href="/sources/#ada-soc-2026">ADA <em>Standards of Care</em></a>.</p>
+<p>The 66 published studies and guidelines behind the steps Eating Glasses suggests are on the <a href="/sources/">references page</a>.</p>
+<p class="small">Population and edition are noted on each so you can confirm the source supports the exact claim.</p>
+<p style="margin-top:18px"><a class="btn btn-secondary" href="/sources/">Open the references page</a></p></section>
+
+<section class="csec" id="report"><span class="tag">The artifact</span><h2>The one-pager your patient brings</h2>
+<figure class="figure" tabindex="0" role="region" aria-label="Illustrative ambulatory glucose profile, scrolls sideways on small screens">
+<svg class="agp" viewBox="0 0 760 286" role="img" aria-label="Illustrative ambulatory glucose profile showing the median glucose with interquartile and 5 to 95 percentile bands across a 24-hour day, against the 70 to 180 target range.">
+<rect x="64" y="123.2" width="648" height="96.5" fill="#e9f6ee"/>
+<path d="M64,156.6 L91,160.9 L118,169.5 L145,178.3 L172,178.5 L199,173.2 L226,157.6 L253,136.9 L280,128.1 L307,141.8 L334,152.2 L361,147.1 L388,138.5 L415,145.3 L442,153.9 L469,148.8 L496,142 L523,135.3 L550,119.2 L577,98 L604,85.2 L631,92.7 L658,114.8 L685,138.7 L712,152.3 L712,202.9 L685,195.5 L658,184.3 L631,174.8 L604,173.6 L577,180.1 L550,188.6 L523,195.3 L496,195.7 L469,199.3 L442,201.3 L415,195.8 L388,192.2 L361,197.6 L334,199.5 L307,192.3 L280,185 L253,193.7 L226,208.1 L199,220.6 L172,225.8 L145,222.5 L118,213.7 L91,208.3 L64,203.9 Z" fill="#fde3cf"/>
+<path d="M64,167.1 L91,171.5 L118,179.4 L145,188.1 L172,189 L199,183.7 L226,168.8 L253,149.5 L280,140.8 L307,153 L334,162.7 L361,158.3 L388,150.4 L415,156.6 L442,164.4 L469,160.1 L496,153.9 L523,148.7 L550,134.6 L577,116.2 L604,104.8 L631,111 L658,130.2 L685,151.3 L712,163.6 L712,191.6 L685,182.9 L658,168.8 L631,156.6 L604,153.9 L577,161.8 L550,173.2 L523,182 L496,183.7 L469,188.1 L442,190.8 L415,184.6 L388,180.2 L361,186.4 L334,189 L307,181.1 L280,172.3 L253,181.1 L226,196.9 L199,210 L172,215.3 L145,212.7 L118,203.9 L91,197.8 L64,193.4 Z" fill="#fdba74" stroke="#c2410c" stroke-width="0.75"/>
+<line x1="64" y1="123.2" x2="712" y2="123.2" stroke="#7cc59a" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="64" y1="219.7" x2="712" y2="219.7" stroke="#7cc59a" stroke-width="1" stroke-dasharray="2 3"/>
+<polyline points="64,180.2 91,184.6 118,191.6 145,200.4 172,202.2 199,196.9 226,182.9 253,165.3 280,156.6 307,167.1 334,175.8 361,172.3 388,165.3 415,170.6 442,177.6 469,174.1 496,168.8 523,165.3 550,153.9 577,139 604,129.4 631,133.8 658,149.5 685,167.1 712,177.6" fill="none" stroke="#14110f" stroke-width="2.4" stroke-linejoin="round"/>
+<g font-size="13" fill="#6b5f55" font-family="Geist,system-ui,sans-serif">
+<text x="58" y="65.8" text-anchor="end">250</text>
+<text x="58" y="127" text-anchor="end">180</text>
+<text x="58" y="162.1" text-anchor="end">140</text>
+<text x="58" y="223.5" text-anchor="end">70</text>
+<text x="58" y="237.5" text-anchor="end">54</text>
+<text x="20" y="135" text-anchor="middle" transform="rotate(-90 20 135)" fill="#6b5f55">mg/dL</text>
+</g>
+<g font-size="13" fill="#6b5f55" font-family="Geist,system-ui,sans-serif" text-anchor="middle">
+<line x1="64" y1="246" x2="712" y2="246" stroke="#eadfd2" stroke-width="1"/>
+<text x="64" y="262">12a</text><text x="145" y="262">3a</text><text x="226" y="262">6a</text><text x="307" y="262">9a</text><text x="388" y="262">12p</text><text x="469" y="262">3p</text><text x="550" y="262">6p</text><text x="631" y="262">9p</text><text x="712" y="262">12a</text>
+<text x="388" y="280" fill="#6b5f55">Time of day</text>
+</g>
+<text x="72" y="139" text-anchor="start" font-size="13" fill="#2f7d54" font-family="Geist,system-ui,sans-serif" font-weight="700">TARGET 70-180</text>
+</svg>
+<div class="legend"><span><i style="background:#14110f"></i>Median</span><span><i style="background:#fdba74"></i>25-75% (IQR)</span><span><i style="background:#fde3cf"></i>5-95%</span><span><i style="background:#e9f6ee;border:1px solid #bfe3cd"></i>Target range</span></div>
+<figcaption>Ambulatory glucose profile: the same view you read in a clinic report. <span class="chip-label">Illustrative · synthetic</span></figcaption>
+</figure>
 <div class="report">
-<div class="rh"><b>Glucose Pattern Summary</b><span>Dexcom G7 via Apple Health · 90 days · <span class="tagline">illustrative · synthetic</span></span></div>
-<table class="metrics"><thead><tr><th>Metric</th><th>Value</th><th>Consensus target</th></tr></thead><tbody>
-<tr><td>Time in Range <span style="white-space:nowrap">(70 to 180)</span></td><td class="v">88%</td><td class="t">&gt;70%</td></tr>
-<tr class="sub"><td>Tight range <span style="white-space:nowrap">(70 to 140)</span></td><td class="v">71%</td><td class="t">n/a</td></tr>
-<tr><td>Time Below Range <span style="white-space:nowrap">(&lt;70)</span></td><td class="v">2.2%</td><td class="t">&lt;4%</td></tr>
-<tr class="sub"><td>&lt;54</td><td class="v">0.3%</td><td class="t">&lt;1%</td></tr>
-<tr><td>Time Above Range <span style="white-space:nowrap">(&gt;180)</span></td><td class="v">9.8%</td><td class="t">&lt;25%</td></tr>
-<tr class="sub"><td>&gt;250</td><td class="v">2%</td><td class="t">&lt;5%</td></tr>
-<tr><td>Mean glucose</td><td class="v">128 mg/dL</td><td class="t">n/a</td></tr>
-<tr><td>GMI</td><td class="v">6.4%</td><td class="t">n/a</td></tr>
-<tr><td>Variability</td><td class="v">32%</td><td class="t">≤36%</td></tr>
-</tbody></table>
-<p class="fine">Tight range (70 to 140) is shown as a measurement and is not graded: the consensus paper cited above sets no adult target for that range, so its target cell reads n/a, not a missing value.</p>
-<p class="obs-h">Observations, ranked and time-stamped</p>
+<div class="rh"><b>Glucose Pattern Summary</b><span>Dexcom G7 via Apple Health · 90 days · <span class="chip-label">illustrative · synthetic</span></span></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample metrics table, scrolls sideways on small screens">
+<table class="metrics"><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col"><a href="/sources/#pmid-31177185">Consensus target</a></th></tr></thead><tbody>
+<tr><th scope="row">Time in Range (70 to 180)</th><td class="v">88%</td><td>&gt;70%</td></tr>
+<tr class="sub"><th scope="row">Tight range (70 to 140)</th><td class="v">71%</td><td>n/a</td></tr>
+<tr><th scope="row">Time Below Range (&lt;70)</th><td class="v">2.2%</td><td>&lt;4%</td></tr>
+<tr class="sub"><th scope="row">&lt;54</th><td class="v">0.3%</td><td>&lt;1%</td></tr>
+<tr><th scope="row">Time Above Range (&gt;180)</th><td class="v">9.8%</td><td>&lt;25%</td></tr>
+<tr class="sub"><th scope="row">&gt;250</th><td class="v">2%</td><td>&lt;5%</td></tr>
+<tr><th scope="row">Mean glucose</th><td class="v">128 mg/dL</td><td>n/a</td></tr>
+<tr><th scope="row">GMI</th><td class="v">6.4%</td><td>n/a</td></tr>
+<tr><th scope="row">Variability</th><td class="v">32%</td><td><a href="/sources/#pmid-31177185">≤36%</a></td></tr>
+</tbody></table></div>
+<p class="fine">Tight range (70 to 140) is shown as a measurement and is not graded: the <a href="/sources/#pmid-31177185">consensus paper</a> cited above sets no adult target for that range, so its target cell reads n/a, not a missing value.</p>
+<h4 class="obs-h">Observations, ranked and time-stamped</h4>
 <ul class="obs">
 <li>Readings below 70 on 24 of 90 nights, onset clustered around 03:00; three sustained below 54.</li>
 <li>Evening runs higher: a median near 173 mg/dL around 8pm versus about 120 mg/dL across the day, with the widest day-to-day spread in that window.</li>
 <li>A pre-wake rise of roughly 35 mg/dL on about half of mornings.</li>
 </ul>
 <div class="q"><strong>A question to raise:</strong> "My overnight lows cluster around 3am. Is there anything on the overnight side worth looking at?"</div>
-<div class="foot">Deterministic from CGM data · observations only · contains no treatment recommendations. Not a diagnosis. Illustrative example using synthetic data; a real report uses the patient's own data and carries their name only if they choose to add it. Sustained or Level-2 lows are shown as an observation that routes to the care team, never paired with a lifestyle suggestion.</div>
-</div>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+<p class="foot">Deterministic from CGM data · observations only · contains no treatment recommendations. Not a diagnosis. Illustrative example using synthetic data; a real report uses the patient's own data and carries their name only if they choose to add it. Sustained or Level-2 lows are shown as an observation that routes to the care team, never paired with a lifestyle suggestion.</p>
+</div></section>
 
-<div class="band band-wh">
-  <div class="wrap">
-    <section>
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">In practice</p><h2>How your patients use it</h2></div>
-          <div class="sec-body">
+<section class="csec" id="practice"><span class="tag">In practice</span><h2>How your patients use it</h2>
 <p>It reads CGM glucose from Apple Health (Dexcom G6 and G7, Eversense, Stelo) or from a file export (FreeStyle Libre 2 and 3 from LibreView, Medtronic from CareLink, Stelo from Dexcom Clarity), with no logging, and turns it into the profile above plus one focused question and this one-pager. The intent is narrow: the 15-minute visit can start at the decision, not the data review.</p>
-<p>When a patient tries a general wellness change, the app shows the same metric before and after. It is an association, n-of-1, not adjusted for confounders; it describes what <em>changed</em> or <em>differed</em>, never what "worked," and it never contradicts your plan.</p>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+<p>When a patient tries a general wellness change, the app shows the same metric before and after. It is an association, n-of-1, not adjusted for confounders; it describes what <em>changed</em> or <em>differed</em>, never what "worked," and it never contradicts your plan.</p></section>
 
-<div class="band band-or on-or">
-  <div class="wrap">
-    <section class="card card-ink privacy-card">
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">Data, privacy & security</p><h2>The liability question, answered plainly</h2></div>
-          <div class="sec-body">
-<p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). The app's line to patients: "Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them." Glucose is never sent to an AI service. Data in transit and at rest is encrypted, records are row-level isolated per account, the patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo, voice note or typed description goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
-<p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. Eating Glasses is built to meet the requirements of the FTC Health Breach Notification Rule and the Washington My Health My Data Act. See the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+<section class="csec" id="data"><span class="tag">Data, privacy &amp; security</span><h2>The liability question, answered plainly</h2>
+<p class="say">Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.</p>
+<p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). Glucose is never sent to an AI service. Data in transit and at rest is encrypted, records are row-level isolated per account, the patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo, voice note or typed description goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
+<p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. Eating Glasses is built to meet the requirements of the FTC Health Breach Notification Rule and the Washington My Health My Data Act. See the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p></section>
 
-<div class="band band-wh">
-  <div class="wrap">
-    <section>
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">Accountability</p><h2>Who's behind it</h2></div>
-          <div class="sec-body">
+<section class="csec" id="behind"><span class="tag">Accountability</span><h2>Who's behind it</h2>
 <p>Eating Glasses LLC is an independent company in Washington, DC. Its founder, Justin Silver, has lived with type 1 diabetes for 23 years (Dexcom G7, Omnipod 5) and has spent his career building the clinical systems that hospitals and digital-health companies run on. Eating Glasses shows the source beside each step, runs a fixed rules-based engine, and is clear about its limits.</p>
-<p class="sub">Methodology authored by the founder. A formal clinical review has not happened yet, and clinician feedback is how one is starting. Decades of living with type 1, and a career building clinical software, are not a substitute for clinical authority, and Eating Glasses does not present them as one. Contact: <a href="mailto:hello@eatingglasses.com">hello@eatingglasses.com</a>.</p>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+<p>Methodology authored by the founder. A formal clinical review has not happened yet, and clinician feedback is how one is starting. Decades of living with type 1, and a career building clinical software, are not a substitute for clinical authority, and Eating Glasses does not present them as one. Contact: <a href="mailto:hello@eatingglasses.com">hello@eatingglasses.com</a>.</p></section>
 
-<div class="band band-cr">
-  <div class="wrap">
-    <section>
-        <div class="sec">
-          <div class="sec-head"><p class="eyebrow">If it's useful to your patients</p><h2>There's nothing to sign up for</h2></div>
-          <div class="sec-body">
+<section class="csec" id="useful"><span class="tag">If it's useful to your patients</span><h2>There's nothing to sign up for</h2>
 <p><strong>Status:</strong> private beta in the US for people with diabetes who have an iPhone and a CGM from Dexcom, Stelo, FreeStyle Libre, Medtronic or Eversense (adults, or ages 13 to 17 with a parent or guardian's OK).</p>
 <p>No clinician account, no portal, no referral program, and no incentive of any kind. The report belongs to the patient and is shared at their discretion. If you'd like to point patients to it, a line that works:</p>
-<p class="say-quote">"There's a wellness app called Eating Glasses, in private beta for iPhone, that finds the patterns in your CGM data, matches them to wellness steps with their sources, and shows what changed after you try one. It also writes a plain-language summary you can bring to a visit. It never suggests an insulin dose. Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Patients can ask for a spot at <a href="/beta/">eatingglasses.com/beta</a>."</p>
-<p class="sub">You're welcome to print this page for the exam room. To flag an inaccuracy or ask a question, email <a href="mailto:hello@eatingglasses.com">hello@eatingglasses.com</a> and please leave out any patient-identifiable detail.</p>
-          </div>
-        </div>
-    </section>
-  </div>
-</div>
+<blockquote class="say-quote">"There's a wellness app called Eating Glasses, in private beta for iPhone, that finds the patterns in your CGM data, matches them to wellness steps with their sources, and shows what changed after you try one. It also writes a plain-language summary you can bring to a visit. It never suggests an insulin dose. Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Patients can ask for a spot at <a href="/beta/">eatingglasses.com/beta</a>."</blockquote>
+<p>You're welcome to print this page for the exam room. To flag an inaccuracy or ask a question, email <a href="mailto:hello@eatingglasses.com">hello@eatingglasses.com</a> and please leave out any patient-identifiable detail.</p></section>
 
-<div class="band band-wh tail">
-  <div class="wrap">
-    <div class="closing card card-ink">General wellness; not a medical device; not a substitute for clinical judgment. Patients share their own reports at their own discretion. Eating Glasses summarizes the patient's own data and the question to ask. The clinical decision is entirely yours.</div>
-  </div>
-</div>
-
-</main>
+<p class="closing">General wellness; not a medical device; not a substitute for clinical judgment. Patients share their own reports at their own discretion. Eating Glasses summarizes the patient's own data and the question to ask. The clinical decision is entirely yours.</p>
+</div></div></main>
 <footer class="eg-foot">
     <div class="wrap">
       <span class="who">Eating Glasses LLC · 1717 N St NW #1, Washington, DC 20036 · © 2026</span>
-      <nav><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/chd.html">Health Data</a><a href="mailto:hello@eatingglasses.com">Contact</a></nav>
+      <nav><a href="/">Home</a><a href="/clinicians.html">For clinicians</a><a href="/sources/">References</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/chd.html">Health Data</a><a href="mailto:hello@eatingglasses.com">Contact</a></nav>
       <nav class="soc" aria-label="Follow Eating Glasses"><a href="https://www.instagram.com/eatingglasses/" target="_blank" rel="noopener" aria-label="Eating Glasses on Instagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a><a href="https://www.threads.com/@eatingglasses" target="_blank" rel="noopener" aria-label="Eating Glasses on Threads"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg></a><a href="https://www.tiktok.com/@eating.glasses" target="_blank" rel="noopener" aria-label="Eating Glasses on TikTok"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="https://www.youtube.com/@Eating_Glasses" target="_blank" rel="noopener" aria-label="Eating Glasses on YouTube"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="https://x.com/eating_glasses" target="_blank" rel="noopener" aria-label="Eating Glasses on X"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a><a href="https://bsky.app/profile/eatingglasses.bsky.social" target="_blank" rel="noopener" aria-label="Eating Glasses on Bluesky"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/></svg></a><a href="https://www.facebook.com/profile.php?id=61596653739234" target="_blank" rel="noopener" aria-label="Eating Glasses on Facebook"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a><a href="https://www.linkedin.com/company/eatingglasses/" target="_blank" rel="noopener" aria-label="Eating Glasses on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></nav>
     </div>
   </footer>
-</body></html>
+<script>(function(){document.querySelectorAll('.scroll,.figure').forEach(function(e){if(e.scrollWidth<=e.clientWidth+1){e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}})})();</script>
+</body>
+</html>
