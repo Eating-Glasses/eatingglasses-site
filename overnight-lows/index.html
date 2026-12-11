@@ -25,6 +25,12 @@
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css?v=6" />
 <link rel="stylesheet" href="/landing.css?v=2" />
+<style>
+  .long .card p{ font-size:17px; line-height:1.55; color:var(--ink); font-weight:480; letter-spacing:-.006em; margin:0 0 12px; max-width:68ch; }
+  .long .card p:last-child{ margin-bottom:0; }
+  .long .card p.small{ font-size:14.5px; line-height:1.55; color:var(--muted); font-weight:450; }
+  .long .card p.small a{ color:inherit; }
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -100,6 +106,28 @@
       </div>
     </section>
 
+    <section class="band band-wh long" aria-labelledby="look-h">
+      <div class="wrap">
+        <h2 class="label" id="look-h">What an overnight low looks like in CGM data</h2>
+        <div class="card">
+          <p>On a CGM graph, an overnight low is a dip below your low threshold that happens while you sleep. It can be brief, or it can last a while. Lows during sleep are often not felt, so a person may not know about one until they see the graph the next day. A published review of nocturnal hypoglycemia describes it as common in type 1 diabetes and usually without symptoms (Allen and Frier, 2003).</p>
+          <p>That is why the time of night matters. Seeing that a low happened is one fact. Seeing whether lows tend to cluster in the same hours across several nights is a different fact, and it is the one worth bringing to your care team.</p>
+          <p>A single night can look like a one-off. A pattern appears when you line up many nights, which is hard to do by scrolling a graph one day at a time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-cr long" aria-labelledby="hide-h">
+      <div class="wrap">
+        <h2 class="label" id="hide-h">Why a good time in range can hide it</h2>
+        <div class="card">
+          <p>Time in range is the share of your readings between 70 and 180 mg/dL, the range used in the international consensus on CGM targets (Battelino et al., 2019). It is one number for a whole stretch of days.</p>
+          <p>Because it is one number, a short low overnight is a small part of the total. A person can have a good time in range and still have lows that cluster in a few hours of the night. An average works the same way: it says how much, and it does not say when.</p>
+          <p>So a summary can look fine while the graph, read night by night, shows something worth a closer look. Eating Glasses is built to look at that closer level for you.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="band band-wh" aria-labelledby="how-h">
       <div class="wrap">
         <h2 class="label" id="how-h">How it works</h2>
@@ -120,6 +148,18 @@
             <p>The care-team report lists your patterns with their timing. Anything about insulin or settings goes to your care team.</p>
             <p>A basic care-team report stays free.</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-cr long" aria-labelledby="team-h">
+      <div class="wrap">
+        <h2 class="label" id="team-h">What to bring to your care team</h2>
+        <div class="card">
+          <p>The care-team report lists your patterns with their timing, so a visit can start from your own data. A few questions you could bring: Do the lows fall in the same hours? Do they happen on many nights or a few?</p>
+          <p>This page does not say what to do about a low. That, and anything about insulin or medication, is a question for your care team.</p>
+          <p>Eating Glasses shows what your CGM data holds. It does not diagnose.</p>
+          <p class="small">Written by Justin Silver, who has lived with type 1 for 23 years. Sources: <a href="https://doi.org/10.4158/EP.9.6.530">Allen and Frier, Nocturnal hypoglycemia, Endocr Pract 2003</a> and <a href="https://doi.org/10.2337/dci19-0028">Battelino et al., International Consensus on Time in Range, Diabetes Care 2019</a>. Both are on the <a href="/sources/">references page</a>.</p>
         </div>
       </div>
     </section>
