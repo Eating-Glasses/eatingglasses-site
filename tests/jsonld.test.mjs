@@ -58,3 +58,15 @@ for (const slug of ["overnight-lows", "weekly-cgm-report", "cgm-data-chatbot"]) 
     ]);
   });
 }
+
+test("home FAQPage restates the visible Questions block exactly", () => {
+  const html = read("index.html");
+  const faq = blocks(html).map((b) => JSON.parse(b)).find((n) => n["@type"] === "FAQPage");
+  assert.ok(faq, "FAQPage present");
+  const sec = html.slice(html.indexOf('id="what-is-h"'));
+  const panel = sec.slice(sec.indexOf('<div class="panel">'), sec.indexOf("</section>"));
+  const visible = [...panel.matchAll(/<h3>([^<]*)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [m[1], m[2].replace(/<a [^>]*>([^<]*)<\/a>/g, "$1").replace(/\s+/g, " ").trim()]);
+  assert.equal(visible.length, 10);
+  assert.deepEqual(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), visible);
+  assert.match(html, /<h2 class="label" id="what-is-h">Questions<\/h2>/);
+});
