@@ -19,6 +19,7 @@ On iPhone, in private beta now. The beta is free. Public launch planned for earl
 
 ## Links
 - Home: https://eatingglasses.com/
+- Join the beta: https://eatingglasses.com/beta/ ("Join the Eating Glasses beta for iPhone. It finds the patterns in your CGM data, matches them to wellness steps with sources, and shows what changed. No manual logging.")
 - Overnight lows, seeing when they happen: https://eatingglasses.com/overnight-lows/
 - Beyond the weekly CGM report: https://eatingglasses.com/weekly-cgm-report/
 - Stop pasting CGM data into a chatbot: https://eatingglasses.com/cgm-data-chatbot/
