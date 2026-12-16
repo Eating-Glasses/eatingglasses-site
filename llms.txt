@@ -28,5 +28,6 @@ On iPhone, in private beta now. The beta is free. Public launch planned for earl
 - Support: https://eatingglasses.com/support.html
 - For clinicians: https://eatingglasses.com/clinicians.html
 - Privacy Policy: https://eatingglasses.com/privacy.html
+- Your data in plain words: https://eatingglasses.com/your-data/
 - Consumer Health Data Privacy (Washington MHMDA): https://eatingglasses.com/chd.html
 - Terms of Service: https://eatingglasses.com/terms.html
