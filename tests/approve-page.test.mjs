@@ -301,3 +301,10 @@ test("copy rules on everything the page says: no em or en dash, no 'we', 'our' o
     assert.ok(!/\b(we|we're|we'll|our|ours|us|let's)\b/i.test(s), `we-voice in: ${s}`);
   }
 });
+
+test("S96: a tap on an old Approve link that the server refuses with open_entry says nothing was sent, and promises no later run", () => {
+  assert.equal(EG.QUEUED.open_entry, "Nothing was sent: every sign-up now gets the install link by email at once.");
+  const t = EG.resultText({ kind: "approved", signup: { first_name: "Sam", number: 12 }, invited: false, queued: "open_entry" });
+  assert.match(t.body, /^Sam is approved\. Nothing was sent: every sign-up now gets the install link by email at once\.$/);
+  assert.ok(!/daily run|later/i.test(t.body));
+});

@@ -129,19 +129,15 @@ test("the page is still a clean page: tags balance, no em or en dash, no 'we' or
   assert.ok(words <= 850, `${words} words (683 before S84; the new No readings card and the lag lines are the growth; 893 before the E2 round)`);
 });
 
-test("/beta success: a person who just joined is told to install the TestFlight app now; the other two answers and the form are untouched", () => {
-  // the string is a JS literal in double quotes, so the quotes around Apple's subject are escaped in the source
+test("/beta success (S96, no approval step): the invite-by-Apple story is gone; the install button, the Android answer and the form are what the page says", () => {
+  // S96: the old success text ("inviting people in small groups ... Your invite comes from Apple ... Install the TestFlight app from the App Store now") told a person an
+  // Apple invite email was coming. There is no Apple invite for a new sign-up now, so those sentences are gone and the approved ones (W3 of the S96 sign-up sheet) replace them.
+  // The "install the TestFlight app first" step lives in the welcome email, which is sent by the beta-join function, not on this page.
   const lit = (start) => new RegExp(`body\\.textContent = "(${start}(?:[^"\\\\]|\\\\.)*)";`).exec(BETA)?.[1]?.replace(/\\"/g, '"');
-  const body = lit("Eating Glasses is inviting people in small groups");
-  assert.ok(body, "the waitlist success text is there");
-  assert.ok(body.includes("When it's your turn, you'll get a personal email from Justin. A confirmation email is on its way if this is your first sign-up. If you signed up before, your place stays as it is and no second email is sent."), "the existing lines stay, with the repeat sign-up sentence (S87 decision 8a)");
-  assert.ok(!/Check your inbox/.test(BETA), "the old sentence is gone from the page");
-  assert.ok(lit("The first round is US and iPhone only").includes("A confirmation email is on its way if this is your first sign-up. If you signed up before, your place stays as it is and no second email is sent."), "the notify answer carries it too");
-  // the real invite (Justin 11-03, verbatim): sender "Justin Silver via TestFlight", subject "Justin Silver has invited you to test Eating Glasses."
-  assert.ok(body.includes('Your invite comes from Apple: look for an email from Justin Silver via TestFlight called "Justin Silver has invited you to test Eating Glasses." Check Spam, Junk and Promotions too.'), body);
-  assert.ok(body.includes("Install the TestFlight app from the App Store now, so it opens in one tap."), body);
-  assert.ok(!/check spam and promotions|Apple's TestFlight\./.test(body), "the vaguer old sentences are gone");
-  assert.ok(!/–|—/.test(body), "no dash");
-  assert.ok(!/TestFlight app/.test(lit("The first round is US and iPhone only")), "a person who is not getting an invite is not told to install it");
+  assert.equal(lit("Eating Glasses is inviting people in small groups"), undefined, "the old waitlist text is gone");
+  assert.ok(!/Your invite comes from Apple|has invited you to test Eating Glasses|Check your inbox|spot in line|place stays as it is/.test(BETA), "no promise of an Apple invite or a place in line");
+  assert.ok(BETA.includes('body.textContent = "The button above works on its own. Eating Glasses also emails you this link; if it has not arrived in a few minutes, use the button.";'));
+  assert.ok(BETA.includes('body.textContent = "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up. Nothing else to do.";'));
+  assert.ok(!/TestFlight app/.test(lit("The beta is US and iPhone only")), "a person who is not getting a link is not told to install the app");
   assert.ok(BETA.includes('<label class="q" for="cgm_model">CGM model</label>') && BETA.includes('id="lbl-apple_health"'), "the form still asks the CGM and the Apple Health question");
 });

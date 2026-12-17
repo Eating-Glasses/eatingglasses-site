@@ -50,7 +50,8 @@
     revoked: "Apple says this person stopped testing or was removed, so the sign-up was put on hold instead.",
     already_in_group: "Apple already lists this person in the TestFlight group, so nobody was invited again.",
     not_approved: "A hold or another change landed first, so nobody was invited.",
-    unreadable: "The invite could not be started just now, so the daily run tries again."
+    unreadable: "The invite could not be started just now, so the daily run tries again.",
+    open_entry: "Nothing was sent: every sign-up now gets the install link by email at once."
   };
 
   // ── the link ──────────────────────────────────────────────────────────────────────────────────────────────────
