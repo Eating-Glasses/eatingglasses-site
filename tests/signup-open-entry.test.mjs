@@ -15,6 +15,7 @@ const HOME = read("index.html");
 const SCRIPT = [...BETA.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
 const TF = "https://testflight.apple.com/join/yFRJ9hD2";
 
+const RADIO_GROUPS = new Set(["iphone", "in_us", "heard_from", "diabetes_type", "insulin"]);
 const ANSWERS = { iphone: "yes", in_us: "yes", diabetes_type: "type1", insulin: "yes", cgm_model: "dexcom_g7", heard_from: "friend" };
 
 // Fills in the form like a visitor and presses Submit; resolves with the stub page once the answer has been handled.
@@ -33,6 +34,7 @@ async function submit({ answers = {}, reply = { status: "waitlist", position: 7,
   form.addEventListener = (ev, fn) => { handlers[ev] = fn; };
   form.querySelector = (sel) => {
     const name = (sel.match(/name="([a-z_]+)"/) || [])[1];
+    if (/^input\[name="[a-z_]+"\]$/.test(sel)) return getEl("radio-" + name); // the first chip of a radio group (focus target)
     if (!name || !(name in ans) || ans[name] === null) return null;
     return /^select/.test(sel) ? (name === "cgm_model" ? { value: ans[name] } : null) : name === "cgm_model" ? null : { value: ans[name] };
   };
@@ -44,7 +46,8 @@ async function submit({ answers = {}, reply = { status: "waitlist", position: 7,
   getEl("step1").classList.remove("show");
   const fetched = [];
   const ctx = {
-    document: { getElementById: getEl, querySelectorAll: () => [], createElement: () => mk("new") },
+    document: { getElementById: (id) => (RADIO_GROUPS.has(id) ? null : getEl(id)), // a radio question has no element of its own with that id, as on the real page
+      querySelectorAll: () => [], createElement: () => mk("new") },
     window: { matchMedia: () => ({ matches: false }) },
     location: { search: "" }, URLSearchParams, sessionStorage: { getItem: () => null, setItem() {} }, setTimeout, navigator: {},
     fetch: (url, opts) => { fetched.push(JSON.parse(opts.body)); return reject ? Promise.reject(new TypeError("x")) : Promise.resolve({ json: () => Promise.resolve(reply) }); },
@@ -228,4 +231,25 @@ test("copy rules on the new strings: no dash, no 'we', 'our' or 'us' as a word, 
     assert.ok(!/[–—]/.test(s), s);
     assert.ok(!/\b(we|our|us|safe|diabetics|free|first|only)\b/.test(s.replace(/\bfirst two boxes\b/, "").replace(/US and iPhone only for now/g, "")), s);
   }
+});
+
+// -- S96 finish: no "round" line, "beta" not "private beta", and focus plus announcement on a form error --
+
+test("the setup step no longer says anything about rounds, and keeps its heading", () => {
+  assert.ok(!BETA.includes("right round"));
+  assert.match(BETA, /<legend>Your setup<\/legend>/);
+});
+
+test("no member-facing page says private beta", () => {
+  for (const f of ["index.html", "beta/index.html", "cgm-data-chatbot/index.html", "overnight-lows/index.html", "weekly-cgm-report/index.html", "clinicians.html", "llms.txt"]) {
+    assert.ok(!/private beta/i.test(read(f)), f);
+  }
+});
+
+test("every error message is announced (role alert) and a radio question's error moves focus to its first chip", async () => {
+  for (const m of BETA.matchAll(/<span class="errtext" id="err-[a-z_]+"[^>]*>/g)) assert.match(m[0], /role="alert"/);
+  const r = await submit({ answers: { iphone: null } });
+  assert.equal(r.fetched.length, 0);
+  assert.equal(r.text("err-iphone"), "Choose one.");
+  assert.equal(r.els["radio-iphone"].focused, true, "keyboard and VoiceOver focus land on the first chip of the question with the error");
 });

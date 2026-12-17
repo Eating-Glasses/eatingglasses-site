@@ -358,7 +358,7 @@
                   <span class="chip"><input type="radio" name="iphone" id="ph-iphone" value="yes"><label for="ph-iphone">iPhone</label></span>
                   <span class="chip"><input type="radio" name="iphone" id="ph-android" value="no"><label for="ph-android">Android</label></span>
                 </div>
-                <span class="errtext" id="err-iphone" hidden></span>
+                <span class="errtext" id="err-iphone" role="alert" hidden></span>
               </div>
 
               <div class="field">
@@ -367,7 +367,7 @@
                   <span class="chip"><input type="radio" name="in_us" id="us-yes" value="yes"><label for="us-yes">Yes</label></span>
                   <span class="chip"><input type="radio" name="in_us" id="us-no" value="no"><label for="us-no">No</label></span>
                 </div>
-                <span class="errtext" id="err-in_us" hidden></span>
+                <span class="errtext" id="err-in_us" role="alert" hidden></span>
               </div>
 
               <div class="notify-note" id="notifyNote" role="status" aria-live="polite" hidden>
@@ -377,13 +377,13 @@
               <div class="field">
                 <label class="q" for="first_name">Name</label>
                 <input type="text" id="first_name" name="first_name" autocomplete="name" maxlength="40" required />
-                <span class="errtext" id="err-first_name" hidden></span>
+                <span class="errtext" id="err-first_name" role="alert" hidden></span>
               </div>
 
               <div class="field">
                 <label class="q" for="email">Email</label>
                 <input type="email" id="email" name="email" autocomplete="email" maxlength="200" required />
-                <span class="errtext" id="err-email" hidden></span>
+                <span class="errtext" id="err-email" role="alert" hidden></span>
               </div>
 
               <div class="field">
@@ -399,7 +399,7 @@
                        looks exactly as it did before. -->
                   <span class="chip" id="chip-flyer" hidden><input type="radio" name="heard_from" id="hf-flyer" value="flyer"><label for="hf-flyer">A flyer</label></span>
                 </div>
-                <span class="errtext" id="err-heard_from" hidden></span>
+                <span class="errtext" id="err-heard_from" role="alert" hidden></span>
               </div>
 
               <div class="field" id="heardDetailWrap" hidden>
@@ -419,7 +419,7 @@
                 <input type="checkbox" id="notify_ok" name="notify_ok" />
                 <label for="notify_ok">Also email me about the App Store release (optional)</label>
               </div>
-              <span class="errtext" id="err-checks" hidden></span>
+              <span class="errtext" id="err-checks" role="alert" hidden></span>
 
               <div class="actions">
                 <button type="button" class="btn btn-primary" id="toStep2">Next: your setup</button>
@@ -432,7 +432,6 @@
             <div class="progress"><span class="dot done"></span><span class="dot active"></span> Step 2 of 2: Your setup</div>
             <fieldset>
               <legend>Your setup</legend>
-              <p class="step-sub">This helps match you to the right round.</p>
 
               <div class="field">
                 <label class="q" id="lbl-diabetes_type">Diabetes type</label>
@@ -443,7 +442,7 @@
                   <span class="chip"><input type="radio" name="diabetes_type" id="dt-caregiver" value="caregiver"><label for="dt-caregiver">Caregiver</label></span>
                   <span class="chip"><input type="radio" name="diabetes_type" id="dt-other" value="other"><label for="dt-other">Other</label></span>
                 </div>
-                <span class="errtext" id="err-diabetes_type" hidden></span>
+                <span class="errtext" id="err-diabetes_type" role="alert" hidden></span>
               </div>
 
               <div class="field">
@@ -452,7 +451,7 @@
                   <span class="chip"><input type="radio" name="insulin" id="ins-yes" value="yes"><label for="ins-yes">Yes</label></span>
                   <span class="chip"><input type="radio" name="insulin" id="ins-no" value="no"><label for="ins-no">No</label></span>
                 </div>
-                <span class="errtext" id="err-insulin" hidden></span>
+                <span class="errtext" id="err-insulin" role="alert" hidden></span>
               </div>
 
               <div class="field">
@@ -485,7 +484,7 @@
                   <option value="other">Other</option>
                   <option value="none">None yet</option>
                 </select>
-                <span class="errtext" id="err-cgm_model" hidden></span>
+                <span class="errtext" id="err-cgm_model" role="alert" hidden></span>
               </div>
 
               <!-- Opens only when the CGM is Other. Optional, 80 characters max, sent as cgm_other. -->
@@ -722,7 +721,8 @@
         scrollToEl(errs[k]);
         // Keyboard and screen reader users are taken to the field itself, not only the message.
         var key = String(errs[k].id || "").replace(/^err-/, "");
-        var target = key === "checks" ? (document.getElementById("is_adult").checked ? document.getElementById("contact_ok") : document.getElementById("is_adult")) : document.getElementById(key);
+        var target = key === "checks" ? (document.getElementById("is_adult").checked ? document.getElementById("contact_ok") : document.getElementById("is_adult")) : (document.getElementById(key) || form.querySelector('input[name="' + key + '"]'));
+        try { if (target && errs[k].id && typeof target.setAttribute === "function") target.setAttribute("aria-describedby", errs[k].id); } catch (e) { /* a nicety */ }
         try { if (target && typeof target.focus === "function") target.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety, never a failure */ }
         return;
       }
