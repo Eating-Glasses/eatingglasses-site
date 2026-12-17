@@ -708,7 +708,7 @@
     if (!heard) { setError("heard_from", "Choose one."); ok = false; }
     if (!adult || !contactOk) {
       var chk = document.getElementById("err-checks");
-      chk.textContent = "Tick the first two boxes to continue.";
+      chk.textContent = "Check the first two boxes to continue.";
       chk.hidden = false;
       ok = false;
     }
@@ -717,7 +717,16 @@
 
   function scrollToFirstError() {
     var errs = form.querySelectorAll ? form.querySelectorAll(".errtext") : [];
-    for (var k = 0; k < errs.length; k++) { if (!errs[k].hidden) { scrollToEl(errs[k]); return; } }
+    for (var k = 0; k < errs.length; k++) {
+      if (!errs[k].hidden) {
+        scrollToEl(errs[k]);
+        // Keyboard and screen reader users are taken to the field itself, not only the message.
+        var key = String(errs[k].id || "").replace(/^err-/, "");
+        var target = key === "checks" ? (document.getElementById("is_adult").checked ? document.getElementById("contact_ok") : document.getElementById("is_adult")) : document.getElementById(key);
+        try { if (target && typeof target.focus === "function") target.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety, never a failure */ }
+        return;
+      }
+    }
   }
 
   function validateStep2() {

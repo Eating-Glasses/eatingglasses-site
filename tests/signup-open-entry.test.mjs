@@ -164,10 +164,15 @@ test("the first two boxes are required, the third is marked optional and never r
   for (const checks of [{ is_adult: false }, { contact_ok: false }, { is_adult: false, contact_ok: false }]) {
     const r = await submit({ checks });
     assert.equal(r.fetched.length, 0);
-    assert.equal(r.text("err-checks"), "Tick the first two boxes to continue.");
+    assert.equal(r.text("err-checks"), "Check the first two boxes to continue.");
     assert.equal(r.els["err-checks"].hidden, false);
   }
   assert.ok(!BETA.includes("Both boxes above are required"));
+  const adultOnly = await submit({ checks: { is_adult: false } });
+  assert.equal(adultOnly.els.is_adult.focused, true, "S96 fix: the first unticked required box takes focus, so a keyboard or screen reader user is taken to it");
+  const contactOnly = await submit({ checks: { contact_ok: false } });
+  assert.equal(contactOnly.els.contact_ok.focused, true);
+  assert.notEqual(contactOnly.els.is_adult.focused, true);
 });
 
 test("an error scrolls into view: the banner for a server answer, the first message for a form problem", async () => {
@@ -217,7 +222,7 @@ test("copy rules on the new strings: no dash, no 'we', 'our' or 'us' as a word, 
     "The button above works on its own. Eating Glasses also emails you this link; if it has not arrived in a few minutes, use the button.",
     "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up. Nothing else to do.",
     "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up.",
-    "Tick the first two boxes to continue.", "Also email me about the App Store release (optional)", "Join the beta on iPhone", "On iPhone, in beta now. Public launch planned for early 2027.",
+    "Check the first two boxes to continue.", "Also email me about the App Store release (optional)", "Join the beta on iPhone", "On iPhone, in beta now. Public launch planned for early 2027.",
   ];
   for (const s of strings) {
     assert.ok(!/[–—]/.test(s), s);
