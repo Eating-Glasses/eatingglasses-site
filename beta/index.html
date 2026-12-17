@@ -387,7 +387,7 @@
               </div>
 
               <div class="field">
-                <label class="q" id="lbl-heard_from">How did you hear about Eating Glasses?</label>
+                <label class="q" id="lbl-heard_from">How did you hear about Eating Glasses? (optional)</label>
                 <div class="chips" role="radiogroup" aria-labelledby="lbl-heard_from">
                   <span class="chip"><input type="radio" name="heard_from" id="hf-support_group" value="support_group"><label for="hf-support_group">A support group</label></span>
                   <span class="chip"><input type="radio" name="heard_from" id="hf-event" value="event"><label for="hf-event">An event</label></span>
@@ -408,12 +408,8 @@
               </div>
 
               <div class="checkrow">
-                <input type="checkbox" id="is_adult" name="is_adult" required />
-                <label for="is_adult">I'm 18 or older. (Signing up a teen? This is you, their parent or guardian.)</label>
-              </div>
-              <div class="checkrow">
                 <input type="checkbox" id="contact_ok" name="contact_ok" required />
-                <label for="contact_ok">It's OK to email me about the beta. See the <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</label>
+                <label for="contact_ok">I'm 18 or older. (Signing up a teen? This is you, their parent or guardian.) It's OK to email me about the beta. See the <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</label>
               </div>
               <div class="checkrow">
                 <input type="checkbox" id="notify_ok" name="notify_ok" />
@@ -697,17 +693,15 @@
     if (!fieldValue("in_us")) { setError("in_us", "Choose one."); ok = false; }
     var firstName = document.getElementById("first_name").value.trim();
     var email = document.getElementById("email").value.trim();
-    var heard = fieldValue("heard_from");
-    var adult = document.getElementById("is_adult").checked;
     var contactOk = document.getElementById("contact_ok").checked;
 
     if (!firstName) { setError("first_name", "Enter your name."); ok = false; }
     else if (!/^[\p{L}\p{M}][\p{L}\p{M}' ’.-]{0,39}$/u.test(firstName)) { setError("first_name", "Just your name, please (letters only)."); ok = false; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("email", "Enter a valid email address."); ok = false; }
-    if (!heard) { setError("heard_from", "Choose one."); ok = false; }
-    if (!adult || !contactOk) {
+    // S96 step 2: "How did you hear" is optional (blank is sent as null), and one box carries the age and the email OK.
+    if (!contactOk) {
       var chk = document.getElementById("err-checks");
-      chk.textContent = "Check the first two boxes to continue.";
+      chk.textContent = "Check the box to continue.";
       chk.hidden = false;
       ok = false;
     }
@@ -721,7 +715,7 @@
         scrollToEl(errs[k]);
         // Keyboard and screen reader users are taken to the field itself, not only the message.
         var key = String(errs[k].id || "").replace(/^err-/, "");
-        var target = key === "checks" ? (document.getElementById("is_adult").checked ? document.getElementById("contact_ok") : document.getElementById("is_adult")) : (document.getElementById(key) || form.querySelector('input[name="' + key + '"]'));
+        var target = key === "checks" ? document.getElementById("contact_ok") : (document.getElementById(key) || form.querySelector('input[name="' + key + '"]'));
         try { if (target && errs[k].id && typeof target.setAttribute === "function") target.setAttribute("aria-describedby", errs[k].id); } catch (e) { /* a nicety */ }
         try { if (target && typeof target.focus === "function") target.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety, never a failure */ }
         return;
@@ -847,7 +841,9 @@
   // The page after Submit (S96: no approval step, so nothing here is a place in a list or a wait).
   // US and iPhone (a new sign-up, or a repeat one: the server answers both the same way): "You're in!" with the install button.
   // Android or outside the US ("notify"): "Thanks, you're signed up." and no link. The server's own message and position are never shown.
-  function showSuccess(statusKind, position, message) {
+  // A caregiver (the server says so with caregiver:true; an older server does not, so the visitor's own answer counts too) gets no install button:
+  // the beta agreement comes first.
+  function showSuccess(statusKind, position, message, caregiver) {
     form.style.display = "none";
     clearBanner();
     var headline = document.getElementById("successHeadline");
@@ -858,6 +854,9 @@
     if (statusKind === "notify") {
       headline.textContent = "Thanks, you're signed up.";
       body.textContent = "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up. Nothing else to do.";
+    } else if (caregiver) {
+      headline.textContent = "Thanks, you're signed up.";
+      body.textContent = "Eating Glasses will email you the beta agreement to accept for them. The install link comes after you accept.";
     } else {
       headline.textContent = "You're in!";
       if (install && testflightOk()) {
@@ -916,9 +915,10 @@
       apple_health: fieldValue("apple_health"),
       iphone: fieldValue("iphone") === "yes",
       in_us: fieldValue("in_us") === "yes",
-      heard_from: fieldValue("heard_from"),
+      heard_from: fieldValue("heard_from") || null, // optional: a blank answer goes as null
       heard_detail: document.getElementById("heard_detail").value.trim() || null,
-      is_adult: document.getElementById("is_adult").checked,
+      // One box carries both answers; the server keeps both checks.
+      is_adult: document.getElementById("contact_ok").checked,
       contact_ok: document.getElementById("contact_ok").checked,
       ref: flyerRef
     };
@@ -937,7 +937,7 @@
         var data = r.data;
         if (data.status === "waitlist" || data.status === "notify") {
           sendNotifyOptIn(payload.email);
-          showSuccess(data.status, data.position, data.message);
+          showSuccess(data.status, data.position, data.message, data.status === "waitlist" && (data.caregiver === true || payload.diabetes_type === "caregiver"));
         } else if (data.status === "throttled") {
           showBanner("info", data.message || "Too many sign-ups right now. Please try again in an hour.");
         } else if (data.status === "invalid") {

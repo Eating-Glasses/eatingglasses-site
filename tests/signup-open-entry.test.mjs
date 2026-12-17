@@ -41,8 +41,7 @@ async function submit({ answers = {}, reply = { status: "waitlist", position: 7,
   form.querySelectorAll = (sel) => (sel === ".errtext" ? Object.values(els).filter((e) => e.id.startsWith("err-")) : []);
   getEl("first_name").value = "Sam";
   getEl("email").value = "sam@example.com";
-  getEl("is_adult").checked = checks.is_adult !== false;
-  getEl("contact_ok").checked = checks.contact_ok !== false;
+  getEl("contact_ok").checked = checks.contact_ok !== false; // S96 step 2: the one box (there is no is_adult element any more)
   getEl("step1").classList.remove("show");
   const fetched = [];
   const ctx = {
@@ -159,23 +158,87 @@ test("the server's own errors for iphone and in_us bring the visitor back to ste
 
 // ── W5.4: error handling and the boxes ────────────────────────────────────────────────────────
 
-test("the first two boxes are required, the third is marked optional and never required", async () => {
+test("one box is required (age and email OK together), the second is marked optional and never required", async () => {
   assert.match(BETA, /<label for="notify_ok">Also email me about the App Store release \(optional\)<\/label>/);
   assert.ok(!/id="notify_ok"[^>]*required/.test(BETA));
-  assert.match(BETA, /id="is_adult" name="is_adult" required/);
   assert.match(BETA, /id="contact_ok" name="contact_ok" required/);
-  for (const checks of [{ is_adult: false }, { contact_ok: false }, { is_adult: false, contact_ok: false }]) {
-    const r = await submit({ checks });
-    assert.equal(r.fetched.length, 0);
-    assert.equal(r.text("err-checks"), "Check the first two boxes to continue.");
-    assert.equal(r.els["err-checks"].hidden, false);
-  }
-  assert.ok(!BETA.includes("Both boxes above are required"));
-  const adultOnly = await submit({ checks: { is_adult: false } });
-  assert.equal(adultOnly.els.is_adult.focused, true, "S96 fix: the first unticked required box takes focus, so a keyboard or screen reader user is taken to it");
-  const contactOnly = await submit({ checks: { contact_ok: false } });
-  assert.equal(contactOnly.els.contact_ok.focused, true);
-  assert.notEqual(contactOnly.els.is_adult.focused, true);
+  assert.ok(!/id="is_adult"|name="is_adult"/.test(BETA), "the second required box is gone");
+  const r = await submit({ checks: { contact_ok: false } });
+  assert.equal(r.fetched.length, 0, "nothing is sent");
+  assert.equal(r.text("err-checks"), "Check the box to continue.");
+  assert.equal(r.els["err-checks"].hidden, false);
+  assert.equal(r.els.contact_ok.focused, true, "the box takes focus, so a keyboard or screen reader user is taken to it");
+  assert.ok(!BETA.includes("first two boxes") && !BETA.includes("Both boxes above are required"));
+});
+
+test("the one box's label is the two approved labels, whole and in order, with the privacy link inside it", () => {
+  const m = BETA.match(/<label for="contact_ok">([\s\S]*?)<\/label>/);
+  assert.ok(m, "label");
+  assert.equal(
+    m[1],
+    'I\'m 18 or older. (Signing up a teen? This is you, their parent or guardian.) It\'s OK to email me about the beta. See the <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.'
+  );
+  assert.equal(m[1].replace(/<[^>]+>/g, ""), "I'm 18 or older. (Signing up a teen? This is you, their parent or guardian.) It's OK to email me about the beta. See the privacy policy.");
+});
+
+test("a checked box sends both answers as yes, because the server keeps both checks", async () => {
+  const r = await submit();
+  assert.equal(r.fetched.length, 1);
+  assert.equal(r.fetched[0].is_adult, true);
+  assert.equal(r.fetched[0].contact_ok, true);
+});
+
+// ── S96 step 2: "How did you hear" is optional ──────────────────────────────────────────────────
+
+test("'How did you hear' says (optional), is never required, and a blank answer is sent as null", async () => {
+  assert.match(BETA, /<label class="q" id="lbl-heard_from">How did you hear about Eating Glasses\? \(optional\)<\/label>/);
+  const blank = await submit({ answers: { heard_from: null } });
+  assert.equal(blank.fetched.length, 1, "the form goes through with no answer");
+  assert.equal(blank.fetched[0].heard_from, null);
+  assert.equal(blank.text("err-heard_from"), "");
+  const chosen = await submit();
+  assert.equal(chosen.fetched[0].heard_from, "friend", "a chosen answer is sent as before");
+});
+
+test("the server's own error for heard_from (a value it does not know) still shows, and brings the visitor to step 1", async () => {
+  const r = await submit({ reply: { status: "invalid", errors: { heard_from: "Choose one." } } });
+  assert.equal(r.text("err-heard_from"), "Choose one.");
+  assert.equal(r.els.step1._set.has("show"), true);
+});
+
+// ── S96 step 2: the caregiver page ──────────────────────────────────────────────────────────────
+
+const CG_BODY = "Eating Glasses will email you the beta agreement to accept for them. The install link comes after you accept.";
+
+test("caregiver by the server's flag: the approved headline and body, no install button, no TestFlight link anywhere", async () => {
+  const r = await submit({ reply: { status: "waitlist", position: 4, message: "x", caregiver: true } });
+  assert.equal(r.success, true);
+  assert.equal(r.text("successHeadline"), "Thanks, you're signed up.");
+  assert.equal(r.text("successBody"), CG_BODY);
+  assert.equal(r.els.installNow.hidden, true);
+  assert.ok(!r.els.installBtn || r.els.installBtn.href === "#", "the TestFlight link is never put on the button");
+  assert.ok(!Object.values(r.els).some((e) => String(e.href) === TF || String(e.textContent).includes("testflight")));
+  assert.equal(r.els.successHeadline.focused, true);
+});
+
+test("caregiver by the visitor's own answer (an older server sends no flag): the same page", async () => {
+  const r = await submit({ answers: { diabetes_type: "caregiver" }, reply: { status: "waitlist", position: 4, message: "x" } });
+  assert.equal(r.text("successHeadline"), "Thanks, you're signed up.");
+  assert.equal(r.text("successBody"), CG_BODY);
+  assert.equal(r.els.installNow.hidden, true);
+  assert.equal(r.fetched[0].diabetes_type, "caregiver");
+});
+
+test("a caregiver who is not eligible (Android or outside the US) keeps the Android words, not the caregiver ones", async () => {
+  const r = await submit({ answers: { diabetes_type: "caregiver", iphone: "no" }, reply: { status: "notify", position: 2, message: "x" } });
+  assert.equal(r.text("successBody"), "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up. Nothing else to do.");
+});
+
+test("a non caregiver is unchanged: 'You're in!' and the install button, even if the server sent a stray caregiver false", async () => {
+  const r = await submit({ reply: { status: "waitlist", position: 4, message: "x", caregiver: false } });
+  assert.equal(r.text("successHeadline"), "You're in!");
+  assert.equal(r.els.installNow.hidden, false);
+  assert.equal(r.els.installBtn.href, TF);
 });
 
 test("an error scrolls into view: the banner for a server answer, the first message for a form problem", async () => {
@@ -185,7 +248,7 @@ test("an error scrolls into view: the banner for a server answer, the first mess
   const net = await submit({ reject: true });
   assert.equal(net.text("statusBanner"), "Couldn't reach the server. Check your connection and try again.");
   assert.ok(net.els.statusBanner.scrolled >= 1);
-  const bad = await submit({ checks: { is_adult: false } });
+  const bad = await submit({ checks: { contact_ok: false } });
   assert.ok(bad.els["err-checks"].scrolled >= 1, "the form problem is brought into view");
   assert.match(BETA, /id="statusBanner" class="status-banner" role="alert"/);
 });
@@ -225,7 +288,8 @@ test("copy rules on the new strings: no dash, no 'we', 'our' or 'us' as a word, 
     "The button above works on its own. Eating Glasses also emails you this link; if it has not arrived in a few minutes, use the button.",
     "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up. Nothing else to do.",
     "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up.",
-    "Check the first two boxes to continue.", "Also email me about the App Store release (optional)", "Join the beta on iPhone", "On iPhone, in beta now. Public launch planned for early 2027.",
+    "Check the box to continue.", CG_BODY, "How did you hear about Eating Glasses? (optional)",
+    "I'm 18 or older. (Signing up a teen? This is you, their parent or guardian.) It's OK to email me about the beta. See the privacy policy.", "Also email me about the App Store release (optional)", "Join the beta on iPhone", "On iPhone, in beta now. Public launch planned for early 2027.",
   ];
   for (const s of strings) {
     assert.ok(!/[–—]/.test(s), s);
