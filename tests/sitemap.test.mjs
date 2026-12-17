@@ -36,7 +36,7 @@ test("no lastmod is older than its file's last commit date", () => {
 });
 
 test("no noindex page is listed", () => {
-  for (const dir of ["feedback", "approve"]) {
+  for (const dir of ["feedback", "approve", "confirm"]) {
     const html = readFileSync(path.join(ROOT, dir, "index.html"), "utf8");
     assert.match(html, /<meta name="robots" content="[^"]*noindex/i, `${dir}/ should be noindex`);
     assert.ok(!entries.some((e) => e.file.startsWith(dir + "/")), `${dir}/ is listed in the sitemap`);
@@ -45,6 +45,11 @@ test("no noindex page is listed", () => {
     const html = readFileSync(path.join(ROOT, e.file), "utf8");
     assert.ok(!/<meta name="robots"[^>]*noindex/i.test(html), `${e.loc} is noindex but listed`);
   }
+});
+
+test("the stop page /confirm/ is in neither sitemap.xml nor llms.txt nor a robots Disallow (noindex needs it crawlable)", () => {
+  for (const f of ["sitemap.xml", "llms.txt"]) assert.ok(!/\/confirm\b/.test(readFileSync(path.join(ROOT, f), "utf8")), f + " must not list /confirm/");
+  assert.ok(!/Disallow/i.test(readFileSync(path.join(ROOT, "robots.txt"), "utf8")), "robots.txt blocks nothing: the page's own noindex is what keeps it out");
 });
 
 test("llms.txt links every sitemap page", () => {
