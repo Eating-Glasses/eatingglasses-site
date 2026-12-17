@@ -49,7 +49,7 @@ test("beta page: an UNTICKED optional checkbox with the exact words, and a secon
   const html = read("beta/index.html");
   const m = html.match(/<input type="checkbox" id="notify_ok" name="notify_ok" \/>\s*<label for="notify_ok">([^<]*)<\/label>/);
   assert.ok(m, "checkbox present");
-  assert.equal(m[1], "Also email me about the App Store release");
+  assert.equal(m[1], "Also email me about the App Store release (optional)");
   assert.ok(!/id="notify_ok"[^>]*(checked|required)/.test(html));
   assert.ok(html.includes(`"${ENDPOINT}"`));
   assert.ok(html.includes('source: "beta_form", website: ""'));
