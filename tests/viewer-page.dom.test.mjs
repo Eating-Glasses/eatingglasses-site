@@ -1,0 +1,99 @@
+// DOM tests for the care team summary viewer at eatingglasses.com/r/ (b1, S97): the real page, the real r.js and the real fflate in a real DOM (jsdom)
+//
+//   npm i --no-save --ignore-scripts --prefix <dir> jsdom        (the prefix needs its own package.json)
+//   JSDOM_DIR=<dir> node --test tests/viewer-page.dom.test.mjs
+// Without JSDOM_DIR (or an installed jsdom) every test here is SKIPPED with "NO VERDICT": it never reports a pass it did not earn. The same logic runs without a DOM in
+// viewer-page.test.mjs, which always runs.
+//
+// WHAT RUNS. r/index.html and its two scripts, in a jsdom window at https://eatingglasses.com/r/#v1.<payload>, with every network door replaced by a SPY.
+// HELD HERE: the page makes ZERO requests for a link; the fragment is gone from the address bar afterwards; a forged payload adds no script, link or image to the page;
+// a reload says to open the link again; Print calls the browser's print.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
+const HTML = read("r/index.html"), FFLATE = read("r/fflate.min.js"), JS = read("r/r.js");
+const FROZEN = read("tests/fixtures/viewer-v1-frozen.txt").trim();
+const fflate = createRequire(import.meta.url)("../r/fflate.min.js");
+
+let JSDOM = null;
+try {
+  const base = process.env.JSDOM_DIR ? path.join(path.resolve(process.env.JSDOM_DIR), "noop.js") : import.meta.url;
+  const mod = await import(pathToFileURL(createRequire(base).resolve("jsdom")).href);
+  JSDOM = mod.JSDOM ?? mod.default?.JSDOM ?? null;
+} catch { /* every test below is skipped, loudly */ }
+const skip = JSDOM ? false : "NO VERDICT: jsdom is not installed (see the install line at the top of this file)";
+
+const encode = (obj) => "#v1." + Buffer.from(fflate.deflateSync(new TextEncoder().encode(JSON.stringify(obj)), { level: 9 })).toString("base64url");
+
+function open(hash, state) {
+  const html = HTML.replace(/<script[\s\S]*?<\/script>/g, "");
+  const dom = new JSDOM(html, { url: "https://eatingglasses.com/r/" + hash, runScripts: "outside-only" });
+  const win = dom.window, spy = { requests: [], prints: 0 };
+  const door = (name) => () => { spy.requests.push(name); throw new Error("a request was made: " + name); };
+  win.fetch = door("fetch"); win.XMLHttpRequest = function () { door("xhr")(); }; win.WebSocket = function () { door("websocket")(); };
+  win.EventSource = function () { door("eventsource")(); }; win.Image = function () { door("image")(); };
+  Object.defineProperty(win.navigator, "sendBeacon", { value: door("beacon"), configurable: true });
+  win.print = () => { spy.prints++; };
+  if (state) win.history.replaceState(state, "");
+  const scriptsBefore = win.document.querySelectorAll("script").length;
+  win.eval(FFLATE);
+  win.eval(JS); // boots itself, as the page's script tag does
+  return { win, doc: win.document, spy, app: win.document.getElementById("app"), scriptsBefore };
+}
+
+test("a real v1 link opens in a real page, makes ZERO requests, and the fragment leaves the address bar", { skip }, () => {
+  const p = open(FROZEN.slice(FROZEN.indexOf("#")));
+  assert.equal(p.app.querySelector("h1").textContent, "Care team summary");
+  assert.match(p.app.textContent, /Overnight lows/);
+  assert.match(p.app.textContent, /Is the overnight pattern worth a closer look together\?/);
+  assert.deepEqual(p.spy.requests, []);
+  assert.equal(p.win.location.hash, "", "no # left in the address");
+  assert.equal(p.win.location.href, "https://eatingglasses.com/r/");
+  assert.equal(p.win.history.state.egOpened, true);
+  assert.equal(p.doc.activeElement, p.app.querySelector("h1"), "focus on the heading");
+});
+
+test("Print calls the browser's print, and print hides the header, the footer and the button", { skip }, () => {
+  const p = open(FROZEN.slice(FROZEN.indexOf("#")));
+  p.app.querySelector("button").click();
+  assert.equal(p.spy.prints, 1);
+  assert.match(read("r/r.css"), /@media print\{[^}]*\.eg-head[^}]*\.r-noprint[^}]*display:none/);
+});
+
+test("a forged payload adds no script, link, image or frame to the page, and its markup shows as text", { skip }, () => {
+  const bad = `<img src=x onerror=pwned()><script>pwned()</script><a href=//e>x</a>`;
+  const p = open(encode({ v: 1, date: "2026-12-20", name: "<b>x</b><script>1</script>", tiles: [{ label: bad, value: bad, note: bad }], observations: [{ title: bad, text: bad }], questions: [{ text: bad }], sections: [{ heading: bad, rows: [{ label: bad, text: bad }] }] }));
+  assert.equal(typeof p.win.pwned, "undefined");
+  for (const tag of ["script", "img", "a", "iframe", "object", "embed", "form", "input", "svg"]) assert.equal(p.app.querySelectorAll(tag).length, 0, tag);
+  assert.equal(p.doc.querySelectorAll("script").length, p.scriptsBefore);
+  assert.ok(p.app.textContent.includes(bad));
+  assert.deepEqual(p.spy.requests, []);
+});
+
+test("no fragment, and a reload after viewing, each say what to do", { skip }, () => {
+  const a = open("");
+  assert.match(a.app.textContent, /This link is incomplete/);
+  assert.match(a.app.textContent, /Ask for the PDF\./);
+  const b = open("", { egOpened: true });
+  assert.match(b.app.textContent, /This summary is closed/);
+  assert.match(b.app.textContent, /Open the link again to see it\./);
+  assert.deepEqual([...a.spy.requests, ...b.spy.requests], []);
+});
+
+test("broken, cut, wrong-version and oversized links each draw their own plain state in the real page", { skip }, () => {
+  const h = FROZEN.slice(FROZEN.indexOf("#"));
+  const cases = [[h.slice(0, 60), /could not be opened/], ["#v2.AAAA", /needs a newer page/], ["#v1." + "A".repeat(13000), /too large/], ["#nonsense", /could not be opened/]];
+  for (const [hash, re] of cases) {
+    const p = open(hash);
+    assert.match(p.app.textContent, re, hash.slice(0, 20));
+    assert.ok(p.app.querySelector("h1").textContent.length > 0);
+    assert.equal(p.win.location.hash, "");
+    assert.deepEqual(p.spy.requests, []);
+  }
+});

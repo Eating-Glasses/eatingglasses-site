@@ -1,0 +1,232 @@
+/* The care team summary viewer at eatingglasses.com/r/ (b1: the report travels inside the link, after the #).
+ *
+ * The part of a link after the # is never sent to any server, so this page reads it, opens it here, and draws it. Format: docs/care-link-format-v1.md.
+ * HELD HERE: the page makes NO request of any kind (no fetch, no XHR, no beacon, no image, no font from elsewhere); every word from the link is drawn with
+ * textContent, never as markup and never as a link; a link that cannot be opened says so in plain words (never a blank page); version 1 links open FOREVER
+ * (later versions are additive, tests/fixtures/viewer-v1-frozen.txt must keep opening); the decoded report lives in memory only.
+ *
+ * One file with no build step, loadable in Node for tests (module.exports) as well as in the browser (window.EGViewer). Inflate comes from the vendored fflate.min.js.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./fflate.min.js"));
+  else root.EGViewer = factory(root.fflate);
+})(typeof self !== "undefined" ? self : this, function (fflate) {
+  "use strict";
+
+  var MAX_PAYLOAD_CHARS = 12000; // the link's text after "#v1."; the app's own ceiling is about 2,300 bytes
+  var MAX_INFLATED_BYTES = 65536; // a compressed link can claim far more than it holds; stop reading at this size
+
+  // Every word a person reads on this page that the page itself wrote (not the report's words). Copied into the PR for the founder's reading.
+  var WORDS = {
+    pageTitle: "Care team summary",
+    banner: "Made on the patient's phone with Eating Glasses. Eating Glasses did not check this summary and cannot confirm who sent it. It is observations only, not advice.",
+    madeOn: "Summary made on ",
+    patient: "Patient: ",
+    measures: "Measures",
+    observations: "Observations",
+    questions: "Questions for the visit",
+    print: "Print this page",
+    states: {
+      empty: { title: "This link is incomplete", body: "Ask for the PDF.", hint: "If this page is empty, ask for the PDF." },
+      closed: { title: "This summary is closed", body: "Open the link again to see it." },
+      broken: { title: "This link could not be opened", body: "Part of the link may have been cut off or changed on the way. Ask for the PDF." },
+      newer: { title: "This link needs a newer page", body: "This page cannot read this link. Ask for the PDF." },
+      big: { title: "This link is too large to open", body: "Ask for the PDF." }
+    }
+  };
+
+  // ---- decode -----------------------------------------------------------------------------------------------------------------------------------------
+
+  var CLEAN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFEFF]/g; // controls and the characters that reverse reading order
+  function clean(s) { return s.replace(CLEAN, "").replace(/\r\n?/g, "\n"); }
+  function isStr(s, max) { return typeof s === "string" && s.length <= max; }
+  function isObj(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }
+
+  // Returns { ok: true, report } or { ok: false, state } where state is a key of WORDS.states.
+  // hash is location.hash (with or without the #).
+  function decodeFragment(hash) {
+    var h = String(hash || "").replace(/^#/, "").replace(/\s+/g, ""); // a mail client may wrap a long link: whitespace is not part of it
+    if (!h) return { ok: false, state: "empty" };
+    var m = /^v(\d{1,3})\.(.*)$/.exec(h);
+    if (!m) return { ok: false, state: "broken" };
+    if (m[1] !== "1") return { ok: false, state: Number(m[1]) > 1 ? "newer" : "broken" };
+    var payload = m[2];
+    if (!payload) return { ok: false, state: "empty" };
+    if (payload.length > MAX_PAYLOAD_CHARS) return { ok: false, state: "big" };
+    if (!/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1) return { ok: false, state: "broken" };
+    var bin;
+    try { bin = atob(payload.replace(/-/g, "+").replace(/_/g, "/")); } catch (e) { return { ok: false, state: "broken" }; }
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var parts = [], total = 0, tooBig = false;
+    try {
+      var inf = new fflate.Inflate(function (chunk) {
+        total += chunk.length;
+        if (total > MAX_INFLATED_BYTES) { tooBig = true; throw new Error("big"); }
+        parts.push(chunk);
+      });
+      inf.push(bytes, true);
+    } catch (e) { return { ok: false, state: tooBig ? "big" : "broken" }; }
+    var all = new Uint8Array(total), at = 0;
+    for (var j = 0; j < parts.length; j++) { all.set(parts[j], at); at += parts[j].length; }
+    var text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(all); } catch (e) { return { ok: false, state: "broken" }; }
+    var raw;
+    try { raw = JSON.parse(text); } catch (e) { return { ok: false, state: "broken" }; }
+    var report = validate(raw);
+    return report ? { ok: true, report: report } : { ok: false, state: "broken" };
+  }
+
+  function list(a, maxN, each) {
+    if (a === undefined) return [];
+    if (!Array.isArray(a) || a.length > maxN) return null;
+    var out = [];
+    for (var i = 0; i < a.length; i++) { var v = each(a[i]); if (!v) return null; out.push(v); }
+    return out;
+  }
+
+  // The strict v1 shape. Unknown extra fields are ignored (later versions only add). Returns the cleaned report or null.
+  function validate(r) {
+    if (!isObj(r) || r.v !== 1) return null;
+    if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return null;
+    var out = { v: 1, date: r.date };
+    if (r.name !== undefined) { if (!isStr(r.name, 80)) return null; out.name = clean(r.name).trim(); }
+    var tiles = list(r.tiles, 24, function (t) {
+      if (!isObj(t) || !isStr(t.label, 120) || !isStr(t.value, 80)) return null;
+      if (t.note !== undefined && !isStr(t.note, 240)) return null;
+      return { label: clean(t.label), value: clean(t.value), note: t.note === undefined ? "" : clean(t.note) };
+    });
+    var obs = list(r.observations, 12, function (o) {
+      if (!isObj(o) || !isStr(o.title, 160) || !isStr(o.text, 900)) return null;
+      return { title: clean(o.title), text: clean(o.text) };
+    });
+    var qs = list(r.questions, 12, function (q) {
+      if (!isObj(q) || !isStr(q.text, 400)) return null;
+      return { text: clean(q.text) };
+    });
+    if (!tiles || !obs || !qs) return null;
+    out.tiles = tiles; out.observations = obs; out.questions = qs;
+    out.sections = list(r.sections, 6, function (s) {
+      if (!isObj(s) || !isStr(s.heading, 120)) return null;
+      var rows = list(s.rows, 40, function (w) {
+        if (!isObj(w) || !isStr(w.label, 120) || !isStr(w.text, 400)) return null;
+        return { label: clean(w.label), text: clean(w.text) };
+      });
+      return rows ? { heading: clean(s.heading), rows: rows } : null;
+    });
+    if (!out.sections) return null;
+    if (!out.tiles.length && !out.observations.length && !out.questions.length && !out.sections.length) return null; // nothing to show is "incomplete", not an empty report
+    return out;
+  }
+
+  // ---- draw (textContent only) ------------------------------------------------------------------------------------------------------------------------
+
+  function el(doc, tag, text, cls) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  function drawState(doc, app, key) {
+    clear(app);
+    var s = WORDS.states[key];
+    var wrap = el(doc, "div", undefined, "fb-msg");
+    var h = el(doc, "h1", s.title, "fb-title");
+    h.setAttribute("tabindex", "-1");
+    wrap.appendChild(h);
+    wrap.appendChild(el(doc, "p", s.body));
+    if (s.hint) wrap.appendChild(el(doc, "p", s.hint, "hint"));
+    app.appendChild(wrap);
+    return h;
+  }
+
+  function section(doc, app, title) {
+    var s = el(doc, "section", undefined, "r-sec");
+    s.appendChild(el(doc, "h2", title, "r-h2"));
+    app.appendChild(s);
+    return s;
+  }
+
+  function drawReport(doc, app, report, onPrint) {
+    clear(app);
+    var h = el(doc, "h1", WORDS.pageTitle, "fb-title");
+    h.setAttribute("tabindex", "-1");
+    app.appendChild(h);
+    app.appendChild(el(doc, "p", WORDS.banner, "rehearsal"));
+    app.appendChild(el(doc, "p", WORDS.madeOn + report.date + (report.name ? ". " + WORDS.patient + report.name : "") + ".", "step-sub"));
+    if (report.tiles.length) {
+      var t = section(doc, app, WORDS.measures);
+      var dl = el(doc, "dl", undefined, "r-tiles");
+      report.tiles.forEach(function (x) {
+        var d = el(doc, "div", undefined, "r-tile");
+        d.appendChild(el(doc, "dt", x.label));
+        d.appendChild(el(doc, "dd", x.value));
+        if (x.note) d.appendChild(el(doc, "dd", x.note, "r-note"));
+        dl.appendChild(d);
+      });
+      t.appendChild(dl);
+    }
+    if (report.observations.length) {
+      var o = section(doc, app, WORDS.observations);
+      report.observations.forEach(function (x) {
+        var b = el(doc, "div", undefined, "r-obs");
+        b.appendChild(el(doc, "h3", x.title, "r-h3"));
+        b.appendChild(el(doc, "p", x.text));
+        o.appendChild(b);
+      });
+    }
+    (report.sections || []).forEach(function (sec) {
+      var s = section(doc, app, sec.heading);
+      var dl = el(doc, "dl", undefined, "r-tiles");
+      sec.rows.forEach(function (w) {
+        var d = el(doc, "div", undefined, "r-tile");
+        d.appendChild(el(doc, "dt", w.label));
+        d.appendChild(el(doc, "dd", w.text));
+        dl.appendChild(d);
+      });
+      s.appendChild(dl);
+    });
+    if (report.questions.length) {
+      var q = section(doc, app, WORDS.questions);
+      var ol = el(doc, "ol", undefined, "r-q");
+      report.questions.forEach(function (x) { ol.appendChild(el(doc, "li", x.text)); });
+      q.appendChild(ol);
+    }
+    var actions = el(doc, "div", undefined, "ap-actions r-noprint");
+    var btn = el(doc, "button", WORDS.print, "btn btn-secondary");
+    btn.setAttribute("type", "button");
+    btn.addEventListener("click", onPrint);
+    actions.appendChild(btn);
+    app.appendChild(actions);
+    return h;
+  }
+
+  // ---- boot ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  // Reads the fragment once, then removes it from the address bar and this tab's history entry (a shoulder-surf, a screenshot or a copied address after
+  // viewing does not carry the data). history.state marks "this tab opened a summary" so a reload says to open the link again instead of showing nothing.
+  function boot(win) {
+    var doc = win.document;
+    var app = doc.getElementById("app");
+    var hash = win.location.hash;
+    var heading;
+    if (!hash || hash === "#") {
+      var was = win.history && win.history.state && win.history.state.egOpened;
+      heading = drawState(doc, app, was ? "closed" : "empty");
+      if (heading.focus) heading.focus();
+      return { ok: false, state: was ? "closed" : "empty" };
+    }
+    var res = decodeFragment(hash);
+    try { win.history.replaceState({ egOpened: true }, "", win.location.pathname + win.location.search); } catch (e) { /* the browser refused: the page still works */ }
+    heading = res.ok ? drawReport(doc, app, res.report, function () { win.print(); }) : drawState(doc, app, res.state);
+    if (heading.focus) heading.focus();
+    return res;
+  }
+
+  var api = { WORDS: WORDS, decodeFragment: decodeFragment, validate: validate, drawReport: drawReport, drawState: drawState, boot: boot, MAX_PAYLOAD_CHARS: MAX_PAYLOAD_CHARS, MAX_INFLATED_BYTES: MAX_INFLATED_BYTES };
+  if (typeof document !== "undefined" && typeof module === "undefined" && document.getElementById && document.getElementById("app")) boot(root_());
+  function root_() { return typeof window !== "undefined" ? window : self; }
+  return api;
+});
