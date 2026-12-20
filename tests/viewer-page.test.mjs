@@ -85,7 +85,7 @@ test("no fragment, or only a #: 'This link is incomplete', never blank", () => {
   const p = page("");
   assert.equal(p.app.children[0].children[0].textContent, "This link is incomplete");
   assert.match(p.app.textContent, /Ask for the PDF\./);
-  assert.match(p.app.textContent, /If this page is empty, ask for the PDF\./);
+  assert.match(p.app.textContent, /This page has no summary in it\. Ask for the PDF\./);
   assert.equal(p.calls.replace.length, 0, "nothing to drop from the address bar");
 });
 
@@ -139,7 +139,7 @@ test("the strict shape: wrong types, too many items, too-long strings, a missing
 test("control characters and reading-order reversers are removed from every string", () => {
   const r = V.decodeFragment(encode({ ...GOOD, observations: [{ title: "a\u202Eb\u0000c", text: "x\u2066y\u200Bz\r\nw" }] }));
   assert.equal(r.report.observations[0].title, "abc");
-  assert.equal(r.report.observations[0].text, "xy\u200Bz\nw");
+  assert.equal(r.report.observations[0].text, "xyz\nw");
 });
 
 test("a forged payload is drawn as TEXT: script, link, image and markup come out as the characters they are", () => {
@@ -159,7 +159,7 @@ test("opening a link draws the banner, the date, the sections and a Print button
   const p = page(hashOf(FROZEN));
   assert.ok(p.res.ok);
   assert.equal(p.app.children[0].textContent, "Care team summary");
-  assert.ok(p.app.textContent.includes("Made on the patient's phone with Eating Glasses. Eating Glasses did not check this summary and cannot confirm who sent it. It is observations only, not advice."));
+  assert.ok(p.app.textContent.includes("Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice."));
   assert.ok(p.app.textContent.includes("Summary made on 2026-12-20."));
   for (const h of ["Measures", "Observations", "Questions for the visit"]) assert.ok(p.app.textContent.includes(h), h);
   assert.ok(!p.app.textContent.includes("Patient:"), "no name unless the link carries one");
@@ -172,12 +172,12 @@ test("opening a link draws the banner, the date, the sections and a Print button
   assert.ok(page(encode({ ...GOOD, name: "Sam" })).app.textContent.includes("Patient: Sam."));
 });
 
-test("a broken link also drops the fragment and draws a plain state, never a blank page", () => {
+test("a broken link keeps its fragment (nothing was shown from it) and draws a plain state, never a blank page", () => {
   const p = page("#v1.AAAAAAAA");
   assert.ok(!p.res.ok);
   assert.match(p.app.textContent, /This link could not be opened/);
   assert.match(p.app.textContent, /Ask for the PDF\./);
-  assert.equal(p.calls.replace.length, 1);
+  assert.equal(p.calls.replace.length, 0, "a link that did not open is left in the address bar");
 });
 
 // ── the shape of the page ──────────────────────────────────────────────────────────────────────
@@ -222,4 +222,28 @@ test("every word the page itself writes: no em dash, no en dash, no 'we', the fo
   assert.ok(!/\bwe\b|\bour\b|\bus\b/i.test(JSON.stringify(V.WORDS)), "no 'we'");
   assert.ok(!/\bfirst\b|\bnobody\b|guarantee|diagnos/i.test(JSON.stringify(V.WORDS)), "no first/nobody/promise/diagnosis words");
   assert.ok(!/[\u2013\u2014]/.test(read("r/r.css")));
+});
+
+test("a link wrapped by a mail program, with spaces as %20 and trailing punctuation, still opens", () => {
+  const h = hashOf(FROZEN);
+  assert.ok(V.decodeFragment(h.replace(/(.{40})/g, "$1%0A%20%20")).ok, "percent-encoded whitespace");
+  assert.ok(V.decodeFragment(h.replace(/(.{40})/g, "$1%0d%09")).ok, "percent-encoded CR and tab");
+  for (const tail of [".", ",", ")", ">", ").", "'"]) assert.ok(V.decodeFragment(h + tail).ok, "trailing " + tail);
+});
+
+test("the strip list covers direction marks, zero width characters and line separators, and the date must be a real date that is not far ahead", () => {
+  const r = V.decodeFragment(encode({ ...GOOD, name: "a\u200Eb\u200Fc\u200Bd\u2060g\u061Ch\u2028i\u2029j\u200De" }));
+  assert.equal(r.report.name, "abcdghij\u200De", "joiners stay: names and emoji need them");
+  for (const date of ["2026-99-99", "2026-02-31", "2026-00-10", "2099-01-01"]) assert.equal(V.decodeFragment(encode({ ...GOOD, date })).state, "broken", date);
+  assert.ok(V.decodeFragment(encode({ ...GOOD, date: "2026-02-28" })).ok);
+});
+
+test("no reader script: its own state, not the 'cut off' one, and the address bar keeps the link", () => {
+  const real = V.decodeFragment;
+  const src = JS.replace('require("./fflate.min.js")', "undefined");
+  const m = { exports: {} };
+  new Function("module", "require", "self", src)(m, require, undefined);
+  const r = m.exports.decodeFragment(hashOf(FROZEN));
+  assert.equal(r.state, "noreader");
+  assert.ok(real);
 });

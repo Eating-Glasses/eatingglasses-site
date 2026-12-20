@@ -19,7 +19,7 @@
   // Every word a person reads on this page that the page itself wrote (not the report's words). Copied into the PR for the founder's reading.
   var WORDS = {
     pageTitle: "Care team summary",
-    banner: "Made on the patient's phone with Eating Glasses. Eating Glasses did not check this summary and cannot confirm who sent it. It is observations only, not advice.",
+    banner: "Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice.",
     madeOn: "Summary made on ",
     patient: "Patient: ",
     measures: "Measures",
@@ -27,30 +27,37 @@
     questions: "Questions for the visit",
     print: "Print this page",
     states: {
-      empty: { title: "This link is incomplete", body: "Ask for the PDF.", hint: "If this page is empty, ask for the PDF." },
+      empty: { title: "This link is incomplete", body: "This page has no summary in it. Ask for the PDF." },
       closed: { title: "This summary is closed", body: "Open the link again to see it." },
       broken: { title: "This link could not be opened", body: "Part of the link may have been cut off or changed on the way. Ask for the PDF." },
       newer: { title: "This link needs a newer page", body: "This page cannot read this link. Ask for the PDF." },
-      big: { title: "This link is too large to open", body: "Ask for the PDF." }
+      big: { title: "This link is too large to open", body: "Ask for the PDF." },
+      noreader: { title: "This page could not finish loading", body: "Reload and open the link again." }
     }
   };
 
   // ---- decode -----------------------------------------------------------------------------------------------------------------------------------------
 
-  var CLEAN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFEFF]/g; // controls and the characters that reverse reading order
+  var CLEAN = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B\u200E\u200F\u2028\u2029\u202A-\u202E\u2060\u2066-\u2069\u061C\uFEFF]/g; // controls, the characters that reverse or hide reading order (not U+200C and U+200D, which real names and emoji need)
   function clean(s) { return s.replace(CLEAN, "").replace(/\r\n?/g, "\n"); }
   function isStr(s, max) { return typeof s === "string" && s.length <= max; }
+  // A calendar date that exists ("2026-99-99" and "2026-02-31" do not) and is not far in the future (two days of slack for time zones and a phone clock).
+  function realDate(s) {
+    var p = s.split("-"), t = Date.UTC(+p[0], +p[1] - 1, +p[2]), d = new Date(t);
+    return d.getUTCFullYear() === +p[0] && d.getUTCMonth() === +p[1] - 1 && d.getUTCDate() === +p[2] && t <= Date.now() + 2 * 86400000;
+  }
   function isObj(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }
 
   // Returns { ok: true, report } or { ok: false, state } where state is a key of WORDS.states.
   // hash is location.hash (with or without the #).
   function decodeFragment(hash) {
-    var h = String(hash || "").replace(/^#/, "").replace(/\s+/g, ""); // a mail client may wrap a long link: whitespace is not part of it
+    var h = String(hash || "").replace(/^#/, "").replace(/%(?:20|09|0A|0D)/gi, "").replace(/\s+/g, ""); // a mail client may wrap a long link (a browser hands spaces over as %20): whitespace is not part of it; so is punctuation a mail or chat program adds after a link (the format never ends in any)
     if (!h) return { ok: false, state: "empty" };
     var m = /^v(\d{1,3})\.(.*)$/.exec(h);
     if (!m) return { ok: false, state: "broken" };
     if (m[1] !== "1") return { ok: false, state: Number(m[1]) > 1 ? "newer" : "broken" };
-    var payload = m[2];
+    var payload = m[2].replace(/[.,;:)>\]'"]+$/, ""); // punctuation a mail or chat program puts after a link (the payload never ends in any)
+    if (typeof fflate === "undefined" || !fflate || !fflate.Inflate) return { ok: false, state: "noreader" }; // the reader script did not load: the page is at fault, not the link
     if (!payload) return { ok: false, state: "empty" };
     if (payload.length > MAX_PAYLOAD_CHARS) return { ok: false, state: "big" };
     if (!/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1) return { ok: false, state: "broken" };
@@ -89,6 +96,7 @@
   function validate(r) {
     if (!isObj(r) || r.v !== 1) return null;
     if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return null;
+    if (!realDate(r.date)) return null;
     var out = { v: 1, date: r.date };
     if (r.name !== undefined) { if (!isStr(r.name, 80)) return null; out.name = clean(r.name).trim(); }
     var tiles = list(r.tiles, 24, function (t) {
@@ -219,14 +227,19 @@
       return { ok: false, state: was ? "closed" : "empty" };
     }
     var res = decodeFragment(hash);
-    try { win.history.replaceState({ egOpened: true }, "", win.location.pathname + win.location.search); } catch (e) { /* the browser refused: the page still works */ }
+    // Only a link that opened is removed from the address bar. A link that did not open stays, so the member can copy it, retry it, or reload after the page loads.
+    if (res.ok) { try { win.history.replaceState({ egOpened: true }, "", win.location.pathname + win.location.search); } catch (e) { /* the browser refused: the page still works */ } }
     heading = res.ok ? drawReport(doc, app, res.report, function () { win.print(); }) : drawState(doc, app, res.state);
     if (heading.focus) heading.focus();
     return res;
   }
 
   var api = { WORDS: WORDS, decodeFragment: decodeFragment, validate: validate, drawReport: drawReport, drawState: drawState, boot: boot, MAX_PAYLOAD_CHARS: MAX_PAYLOAD_CHARS, MAX_INFLATED_BYTES: MAX_INFLATED_BYTES };
-  if (typeof document !== "undefined" && typeof module === "undefined" && document.getElementById && document.getElementById("app")) boot(root_());
+  if (typeof document !== "undefined" && typeof module === "undefined" && document.getElementById && document.getElementById("app")) {
+    boot(root_());
+    // A second link pasted into the same tab only changes the # (no reload): read it again, so one patient's summary is never left under another's link.
+    if (root_().addEventListener) root_().addEventListener("hashchange", function () { boot(root_()); });
+  }
   function root_() { return typeof window !== "undefined" ? window : self; }
   return api;
 });

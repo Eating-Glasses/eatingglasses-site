@@ -93,7 +93,37 @@ test("broken, cut, wrong-version and oversized links each draw their own plain s
     const p = open(hash);
     assert.match(p.app.textContent, re, hash.slice(0, 20));
     assert.ok(p.app.querySelector("h1").textContent.length > 0);
-    assert.equal(p.win.location.hash, "");
+    assert.equal(p.win.location.hash, hash, "a link that did not open stays in the address bar");
+    assert.equal(p.win.history.state, null, "and is not marked as opened");
     assert.deepEqual(p.spy.requests, []);
   }
+});
+
+test("a second link pasted into the same tab opens that link's summary, not the first one's", { skip }, () => {
+  const A = encode({ v: 1, date: "2026-12-20", name: "Patient A", tiles: [{ label: "Time in range", value: "71%" }], observations: [], questions: [] });
+  const B = encode({ v: 1, date: "2026-12-20", name: "Patient B", tiles: [{ label: "Time in range", value: "64%" }], observations: [], questions: [] });
+  const p = open(A);
+  assert.match(p.app.textContent, /Patient A/);
+  p.win.location.hash = B;
+  p.win.dispatchEvent(new p.win.HashChangeEvent("hashchange"));
+  assert.match(p.app.textContent, /Patient B/);
+  assert.doesNotMatch(p.app.textContent, /Patient A/);
+  assert.equal(p.win.location.hash, "", "the second link is also removed from the address bar");
+});
+
+test("a link a mail program wrapped (the browser hands spaces over as %20) still opens", { skip }, () => {
+  const h = FROZEN.slice(FROZEN.indexOf("#"));
+  const p = open(h.replace(/(.{40})/g, "$1%0A%20%20"));
+  assert.match(p.app.textContent, /Overnight lows/);
+});
+
+test("when the reader script did not load, the page says it is the page, and the link stays", { skip }, () => {
+  const html = HTML.replace(/<script[\s\S]*?<\/script>/g, "");
+  const h = FROZEN.slice(FROZEN.indexOf("#"));
+  const dom = new JSDOM(html, { url: "https://eatingglasses.com/r/" + h, runScripts: "outside-only" });
+  dom.window.eval(JS); // no fflate
+  const t = dom.window.document.getElementById("app").textContent;
+  assert.match(t, /This page could not finish loading/);
+  assert.doesNotMatch(t, /cut off or changed/);
+  assert.equal(dom.window.location.hash, h);
 });
