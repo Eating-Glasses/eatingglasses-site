@@ -121,7 +121,7 @@
       "name": "How do I join?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Join the beta from the sign-up page. On iPhone, in private beta now. Public launch planned for early 2027."
+        "text": "Join the beta from the sign-up page. On iPhone, in beta now. Public launch planned for early 2027."
       }
     },
     {
@@ -144,12 +144,13 @@
   /* a cream marker behind the one word; the band starts below the descenders of the line above */
   .hero h1 .accent{ background:linear-gradient(transparent 24%,var(--cream) 24%,var(--cream) 90%,transparent 90%); color:var(--ink); padding:0 .12em; margin:0 -.04em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
   .hero p.lead{ font-size:clamp(18px,2.1vw,22px); line-height:1.45; font-weight:560; color:var(--ink); letter-spacing:-.012em; max-width:44ch; margin:26px 0 0; }
-  .hero p.avail{ justify-self:start; margin:24px 0 0; background:var(--cream); color:var(--ink); border:2px solid var(--ink); border-radius:14px; padding:14px 18px; font-size:16px; font-weight:550; line-height:1.5; }
-  .hero p.avail a{ color:var(--ink); font-weight:700; }
+  .hero .hero-join{ justify-self:start; margin:24px 0 0; }
+  .hero .hero-join .btn{ margin:0; }
+  .hero p.avail{ justify-self:start; margin:14px 0 0; background:var(--cream); color:var(--ink); border:2px solid var(--ink); border-radius:14px; padding:14px 18px; font-size:16px; font-weight:550; line-height:1.5; }
   .hero .notify{ margin:28px 0 0; max-width:none; }
   @media (min-width:960px){
     .hero > .wrap{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:56px; align-items:start; }
-    .hero h1,.hero p.lead,.hero p.avail{ grid-column:1; }
+    .hero h1,.hero p.lead,.hero .hero-join{ grid-column:1; }
     .hero-side{ grid-column:2; grid-row:1 / span 3; }
     .hero .notify{ margin:0; }
     .hero .tester-quote{ margin:20px 0 0; }
@@ -221,7 +222,7 @@
           wellness steps that published research has studied (each shown with its source), and shows what
           changed compared with before you started. No manual logging.
         </p>
-        <p class="avail">On iPhone, in private beta now. <a href="/beta/">Join the beta.</a> Public launch planned for early 2027.</p>
+        <div class="hero-join"><a class="btn btn-primary" href="/beta/">Join the beta on iPhone</a><p class="avail">On iPhone, in beta now. Public launch planned for early 2027.</p></div>
         <div class="hero-side">
         <form class="notify" data-notify-source="home" novalidate>
           <p class="notify-line">Want a note when the app is in the App Store? Leave your email.</p>
@@ -302,7 +303,7 @@
           <h3>What does it cost?</h3>
           <p>The beta is free.</p>
           <h3>How do I join?</h3>
-          <p>Join the beta from the <a href="/beta/">sign-up page</a>. On iPhone, in private beta now. Public launch planned for early 2027.</p>
+          <p>Join the beta from the <a href="/beta/">sign-up page</a>. On iPhone, in beta now. Public launch planned for early 2027.</p>
           <h3>Who makes it?</h3>
           <p>Eating Glasses LLC, Washington, DC. Built by Justin Silver, who has lived with type 1 for 23 years.</p>
         </div>

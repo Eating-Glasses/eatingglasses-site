@@ -15,7 +15,7 @@ Your CGM readings are analyzed on your phone, and Eating Glasses does not upload
 People with diabetes who wear a CGM: adults, or ages 13 to 17 with a parent's consent. United States and iPhone. Dexcom, Stelo, FreeStyle Libre, Medtronic or Eversense. The founder, Justin Silver, has lived with type 1 for 23 years.
 
 ## Availability
-On iPhone, in private beta now. The beta is free. Public launch planned for early 2027.
+On iPhone, in beta now. The beta is free. Public launch planned for early 2027.
 
 ## Links
 - Home: https://eatingglasses.com/
