@@ -127,3 +127,12 @@ test("when the reader script did not load, the page says it is the page, and the
   assert.doesNotMatch(t, /cut off or changed/);
   assert.equal(dom.window.location.hash, h);
 });
+
+test("'Skip to content' moves focus and leaves the summary on screen (it must not be read as a new link)", { skip }, async () => {
+  const p = open(FROZEN.slice(FROZEN.indexOf("#")));
+  p.doc.querySelector("a.skip").click();
+  await new Promise((r) => p.win.setTimeout(r, 20)); // jsdom fires hashchange later
+  assert.match(p.app.textContent, /Overnight lows/);
+  assert.equal(p.win.location.hash, "");
+  assert.equal(p.doc.activeElement, p.doc.getElementById("main"));
+});

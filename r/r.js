@@ -19,7 +19,7 @@
   // Every word a person reads on this page that the page itself wrote (not the report's words). Copied into the PR for the founder's reading.
   var WORDS = {
     pageTitle: "Care team summary",
-    banner: "Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice.",
+    banner: "Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice. It is a shorter summary than the full report.",
     madeOn: "Summary made on ",
     patient: "Patient: ",
     measures: "Measures",
@@ -237,6 +237,9 @@
   var api = { WORDS: WORDS, decodeFragment: decodeFragment, validate: validate, drawReport: drawReport, drawState: drawState, boot: boot, MAX_PAYLOAD_CHARS: MAX_PAYLOAD_CHARS, MAX_INFLATED_BYTES: MAX_INFLATED_BYTES };
   if (typeof document !== "undefined" && typeof module === "undefined" && document.getElementById && document.getElementById("app")) {
     boot(root_());
+    // "Skip to content" points at #main. Following it would change the #, which this page reads as a link (the summary would be replaced by "could not be opened"), so it only moves focus.
+    var skip = document.querySelector(".skip"), main = document.getElementById("main");
+    if (skip && main) skip.addEventListener("click", function (e) { e.preventDefault(); main.setAttribute("tabindex", "-1"); main.focus(); });
     // A second link pasted into the same tab only changes the # (no reload): read it again, so one patient's summary is never left under another's link.
     if (root_().addEventListener) root_().addEventListener("hashchange", function () { boot(root_()); });
   }

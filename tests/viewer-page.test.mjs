@@ -159,7 +159,7 @@ test("opening a link draws the banner, the date, the sections and a Print button
   const p = page(hashOf(FROZEN));
   assert.ok(p.res.ok);
   assert.equal(p.app.children[0].textContent, "Care team summary");
-  assert.ok(p.app.textContent.includes("Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice."));
+  assert.ok(p.app.textContent.includes("Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice. It is a shorter summary than the full report."));
   assert.ok(p.app.textContent.includes("Summary made on 2026-12-20."));
   for (const h of ["Measures", "Observations", "Questions for the visit"]) assert.ok(p.app.textContent.includes(h), h);
   assert.ok(!p.app.textContent.includes("Patient:"), "no name unless the link carries one");
@@ -245,5 +245,6 @@ test("no reader script: its own state, not the 'cut off' one, and the address ba
   new Function("module", "require", "self", src)(m, require, undefined);
   const r = m.exports.decodeFragment(hashOf(FROZEN));
   assert.equal(r.state, "noreader");
+  assert.equal(V.WORDS.states.noreader.body, "Reload and open the link again.");
   assert.ok(real);
 });

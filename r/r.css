@@ -5,6 +5,7 @@ main{ flex:1; display:flex; }
 .panel{ background:#fff; border-radius:20px; padding:26px 18px 24px; color:var(--body); }
 .fb-title{ font-size:clamp(28px,7.6vw,40px); letter-spacing:-.045em; line-height:1.06; margin:0 0 12px; }
 .fb-title:focus{ outline:none; }
+main:focus{ outline:none; }
 .step-sub{ font-size:17px; line-height:1.5; color:var(--body); margin:0 0 6px; }
 .fb-loading{ font-size:17px; color:var(--muted); margin:0; padding:10px 0; }
 .fb-msg p{ font-size:17px; line-height:1.55; color:var(--body); margin:0 0 8px; }
