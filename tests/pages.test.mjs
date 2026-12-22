@@ -13,6 +13,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
 const PAGES = htmlFiles();
 const OWN_POLICY = (f) => f.startsWith("r/"); // that page has its own, stricter policy
+// The policy in words, the hashes taken out. scripts/csp.mjs writes the policy, so it cannot also judge it: a change there has to be made here too.
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'";
 const NOT_LOADED = "This form did not load. Reload the page and try again.";
 const markup = (html) => html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, "$1</script>").replace(/<!--[\s\S]*?-->/g, "");
 
@@ -29,7 +31,10 @@ for (const file of PAGES) {
     const policy = metas[0][1];
     const first = html.search(/<(script|link|style|img)\b/i);
     assert.ok(first < 0 || metas[0].index < first, "the policy comes before anything it governs");
-    if (!OWN_POLICY(file)) assert.equal(policy, policyFor(html), "out of date: run node scripts/csp.mjs");
+    if (!OWN_POLICY(file)) {
+      assert.equal(policy, policyFor(html), "out of date: run node scripts/csp.mjs");
+      assert.equal(policy.replace(/ 'sha256-[A-Za-z0-9+/=]+'/g, ""), POLICY, "the policy allows something else");
+    }
     const scriptSrc = policy.match(/script-src ([^;]*)/)[1];
     assert.ok(!/unsafe-/.test(scriptSrc), "no unsafe script source");
     for (const code of inlineScripts(html)) assert.ok(scriptSrc.includes(hashOf(code)), "an inline script would be refused: run node scripts/csp.mjs");
