@@ -117,10 +117,28 @@ test("link tokens are read from after # and, for earlier links, from after ?", (
   assert.match(read("approve/approve.js"), /paramsFromAddress\(win\.location\)/);
 });
 
-test("the uptime check's marks are in the pages today", () => {
-  const marks = [...read(".github/workflows/uptime.yml").matchAll(/^\s*has (\S+)\s+'([^']*)'/gm)];
-  assert.ok(marks.length >= 6);
-  for (const [, url, mark] of marks) assert.ok(read(url.endsWith("/") ? url.slice(1) + "index.html" : url.slice(1)).includes(mark), `${url}: ${mark}`);
+test("the uptime check runs on a schedule, a wrong page counts as down, and its marks are in the pages today", () => {
+  const yml = read(".github/workflows/uptime.yml");
+  assert.match(yml, /^ {4}- cron: '[1-9]\d?,[1-9]\d? \* \* \* \*'/m, "twice an hour, away from the start of the hour, when GitHub drops the most runs");
+  assert.ok(yml.includes('if [ "$apex" = "200" ] && [ -z "$wrong" ]; then echo "ok=true"'), "a page without its mark is not ok");
+  const marks = [...yml.matchAll(/^\s*has (\S+)\s+'([^']*)'/gm)].map(([, url, mark]) => [url, mark]);
+  assert.deepEqual(marks, [
+    ["/", 'data-notify-source="home"'],
+    ["/notify.js", "pnnqxzqpfjsliwymmecv.supabase.co/functions/v1/notify-join"],
+    ["/beta/", 'id="joinForm"'],
+    ["/beta/", "pnnqxzqpfjsliwymmecv.supabase.co/functions/v1/beta-join"],
+    ["/feedback/", "/feedback/feedback.js"],
+    ["/confirm/", "/confirm/confirm.js"],
+    ["/privacy.html", "Privacy"]
+  ]);
+  for (const [url, mark] of marks) assert.ok(read(url.endsWith("/") ? url.slice(1) + "index.html" : url.slice(1)).includes(mark), `${url}: ${mark}`);
+  for (const [, action] of yml.matchAll(/uses: (\S+)/g)) assert.match(action, /^actions\/github-script@[0-9a-f]{40}$/, "a step that can write is named by its full commit id");
+});
+
+test("every pull request and every push to main runs every test file", () => {
+  const yml = read(".github/workflows/test.yml");
+  assert.match(yml, /^on:\r?\n {2}pull_request:\r?\n {2}push:\r?\n {4}branches: \[main\]\r?$/m);
+  assert.match(yml, /^ {6}- run: JSDOM_DIR="\$RUNNER_TEMP\/dom" node --test --test-concurrency=1 tests\/\*\.test\.mjs\r?$/m);
 });
 
 test("security.txt names a contact and has not run out", () => {

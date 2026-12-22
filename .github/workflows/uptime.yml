@@ -1,7 +1,7 @@
 name: Uptime monitor
 on:
   schedule:
-    - cron: '*/30 * * * *'   # every ~30 min (GitHub may delay scheduled runs)
+    - cron: '7,37 * * * *'   # twice an hour (GitHub may delay or drop scheduled runs, most of all at the start of an hour)
   workflow_dispatch:
 permissions:
   issues: write
@@ -33,7 +33,7 @@ jobs:
           if [ "$apex" = "200" ] && [ -z "$wrong" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
       - name: Open / append outage issue (site down or a page is wrong)
         if: steps.check.outputs.ok != 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           APEX: ${{ steps.check.outputs.apex }}
           WWW: ${{ steps.check.outputs.www }}
@@ -50,7 +50,7 @@ jobs:
             }
       - name: Auto-close outage issue on recovery
         if: steps.check.outputs.ok == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const open = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'uptime' });
