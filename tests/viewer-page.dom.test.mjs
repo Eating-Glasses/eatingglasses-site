@@ -19,6 +19,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
 const HTML = read("r/index.html"), FFLATE = read("r/fflate.min.js"), JS = read("r/r.js");
 const FROZEN = read("tests/fixtures/viewer-v1-frozen.txt").trim();
+const HEADING = "Nocturnal hypoglycemia";
+const QUESTION = "Lows on ordinary nights with no trigger? Ask: \"what could be behind lows on nights with nothing unusual before them?\"";
 const fflate = createRequire(import.meta.url)("../r/fflate.min.js");
 
 let JSDOM = null;
@@ -50,8 +52,8 @@ function open(hash, state) {
 test("a real v1 link opens in a real page, makes ZERO requests, and the fragment leaves the address bar", { skip }, () => {
   const p = open(FROZEN.slice(FROZEN.indexOf("#")));
   assert.equal(p.app.querySelector("h1").textContent, "Care team summary");
-  assert.match(p.app.textContent, /Overnight lows/);
-  assert.match(p.app.textContent, /Is the overnight pattern worth a closer look together\?/);
+  assert.match(p.app.textContent, new RegExp(HEADING));
+  assert.ok(p.app.textContent.includes(QUESTION));
   assert.deepEqual(p.spy.requests, []);
   assert.equal(p.win.location.hash, "", "no # left in the address");
   assert.equal(p.win.location.href, "https://eatingglasses.com/r/");
@@ -66,13 +68,14 @@ test("Print calls the browser's print, and print hides the header, the footer an
   assert.match(read("r/r.css"), /@media print\{[^}]*\.eg-head[^}]*\.r-noprint[^}]*display:none/);
 });
 
-test("a forged payload adds no script, link, image or frame to the page, and its markup shows as text", { skip }, () => {
+test("a forged payload adds no script, link, image or frame to the page, and none of its words are drawn", { skip }, () => {
   const bad = `<img src=x onerror=pwned()><script>pwned()</script><a href=//e>x</a>`;
-  const p = open(encode({ v: 1, date: "2026-12-20", name: "<b>x</b><script>1</script>", tiles: [{ label: bad, value: bad, note: bad }], observations: [{ title: bad, text: bad }], questions: [{ text: bad }], sections: [{ heading: bad, rows: [{ label: bad, text: bad }] }] }));
+  const p = open(encode({ v: 1, date: "2026-12-20", name: "<b>x</b><script>1</script>", tiles: [{ label: bad, value: bad, note: bad }], observations: [{ title: bad, text: bad }], questions: [{ text: bad }] }));
   assert.equal(typeof p.win.pwned, "undefined");
   for (const tag of ["script", "img", "a", "iframe", "object", "embed", "form", "input", "svg"]) assert.equal(p.app.querySelectorAll(tag).length, 0, tag);
   assert.equal(p.doc.querySelectorAll("script").length, p.scriptsBefore);
-  assert.ok(p.app.textContent.includes(bad));
+  assert.match(p.app.textContent, /This link could not be opened/);
+  assert.ok(!p.app.textContent.includes("pwned"));
   assert.deepEqual(p.spy.requests, []);
 });
 
@@ -100,21 +103,21 @@ test("broken, cut, wrong-version and oversized links each draw their own plain s
 });
 
 test("a second link pasted into the same tab opens that link's summary, not the first one's", { skip }, () => {
-  const A = encode({ v: 1, date: "2026-12-20", name: "Patient A", tiles: [{ label: "Time in range", value: "71%" }], observations: [], questions: [] });
-  const B = encode({ v: 1, date: "2026-12-20", name: "Patient B", tiles: [{ label: "Time in range", value: "64%" }], observations: [], questions: [] });
+  const A = encode({ v: 1, date: "2026-12-20", name: "Alex Able", tiles: [{ label: "Time in range", value: "71%" }], observations: [], questions: [] });
+  const B = encode({ v: 1, date: "2026-12-20", name: "Blair Baker", tiles: [{ label: "Time in range", value: "64%" }], observations: [], questions: [] });
   const p = open(A);
-  assert.match(p.app.textContent, /Patient A/);
+  assert.match(p.app.textContent, /Alex Able/);
   p.win.location.hash = B;
   p.win.dispatchEvent(new p.win.HashChangeEvent("hashchange"));
-  assert.match(p.app.textContent, /Patient B/);
-  assert.doesNotMatch(p.app.textContent, /Patient A/);
+  assert.match(p.app.textContent, /Blair Baker/);
+  assert.doesNotMatch(p.app.textContent, /Alex Able/);
   assert.equal(p.win.location.hash, "", "the second link is also removed from the address bar");
 });
 
 test("a link a mail program wrapped (the browser hands spaces over as %20) still opens", { skip }, () => {
   const h = FROZEN.slice(FROZEN.indexOf("#"));
   const p = open(h.replace(/(.{40})/g, "$1%0A%20%20"));
-  assert.match(p.app.textContent, /Overnight lows/);
+  assert.match(p.app.textContent, new RegExp(HEADING));
 });
 
 test("when the reader script did not load, the page says it is the page, and the link stays", { skip }, () => {
@@ -132,7 +135,7 @@ test("'Skip to content' moves focus and leaves the summary on screen (it must no
   const p = open(FROZEN.slice(FROZEN.indexOf("#")));
   p.doc.querySelector("a.skip").click();
   await new Promise((r) => p.win.setTimeout(r, 20)); // jsdom fires hashchange later
-  assert.match(p.app.textContent, /Overnight lows/);
+  assert.match(p.app.textContent, new RegExp(HEADING));
   assert.equal(p.win.location.hash, "");
   assert.equal(p.doc.activeElement, p.doc.getElementById("main"));
 });

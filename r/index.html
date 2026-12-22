@@ -6,13 +6,15 @@
 <!-- GitHub Pages cannot set response headers, so the page carries its own policy: nothing loads from anywhere but this site, no request can be made (connect-src 'none'), no inline script. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'" />
 <meta name="referrer" content="no-referrer" />
+<!-- iPhone Safari turns numbers and addresses in page text into tappable links; this page has no links of its own making -->
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
 <!-- The summary is in the part of the address after the #, which no server ever receives. Never indexed, never in the sitemap. -->
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <meta name="theme-color" content="#f97316" />
 <title>Care team summary | Eating Glasses</title>
 <link rel="icon" type="image/png" href="/favicon.png?v=4" />
 <link rel="stylesheet" href="/site.css?v=6" />
-<link rel="stylesheet" href="/r/r.css?v=1" />
+<link rel="stylesheet" href="/r/r.css?v=2" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +44,6 @@
     </div>
   </footer>
 <script src="/r/fflate.min.js?v=1"></script>
-<script src="/r/r.js?v=1"></script>
+<script src="/r/r.js?v=2"></script>
 </body>
 </html>

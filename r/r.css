@@ -11,6 +11,9 @@ main:focus{ outline:none; }
 .fb-msg p{ font-size:17px; line-height:1.55; color:var(--body); margin:0 0 8px; }
 .rehearsal{ font-size:15.5px; line-height:1.45; font-weight:600; color:var(--ink); background:var(--sand); border-left:6px solid var(--orange); border-radius:6px 14px 14px 6px; padding:12px 14px; margin:16px 0 14px; }
 .hint{ font-size:14.5px; line-height:1.45; color:var(--muted); margin:14px 0 0; }
+.r-strip{ position:sticky; top:0; z-index:2; margin:0 0 8px; padding:8px 12px; background:var(--ink); color:#fff; font-size:14px; font-weight:650; border-radius:8px; }
+#app{ overflow-wrap:anywhere; }
+.r-tile, .r-obs{ min-width:0; overflow:clip; }
 .r-sec{ margin:26px 0 0; }
 .r-h2{ font-size:22px; margin:0 0 10px; }
 .r-h3{ font-size:17px; letter-spacing:-.02em; margin:0 0 4px; }
@@ -32,6 +35,7 @@ main:focus{ outline:none; }
 }
 @media print{
   .skip, .eg-head, .eg-foot, .r-noprint{ display:none !important; }
+  .r-strip{ display:none; }
   body, .fb-field{ background:#fff !important; }
   .panel{ box-shadow:none; padding:0; border-radius:0; }
   .rehearsal{ border:1px solid #000; border-left:6px solid #000; }

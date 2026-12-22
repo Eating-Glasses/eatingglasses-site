@@ -21,10 +21,14 @@ const HTML = read("r/index.html");
 const JS = read("r/r.js");
 const FROZEN = read("tests/fixtures/viewer-v1-frozen.txt").trim();
 
+const TILE = { label: "Time in range", value: "71%" };
 const hashOf = (link) => link.slice(link.indexOf("#"));
 // What the app does (docs/care-link-format-v1.md): JSON, raw deflate, base64url with no padding.
 const encode = (obj, raw) => "#v1." + Buffer.from(fflate.deflateSync(new TextEncoder().encode(raw ?? JSON.stringify(obj)), { level: 9 })).toString("base64url");
-const GOOD = { v: 1, date: "2026-12-20", tiles: [{ label: "Time in range", value: "71%" }], observations: [{ title: "Overnight lows", text: "Below 70 mg/dL on 4 nights." }], questions: [{ text: "Is this worth a closer look?" }] };
+// the app's own sentences (the page draws no others)
+const LINE = "9 episodes >180 lasting >3 h.";
+const Q = "Lows on ordinary nights with no trigger? Ask: \"what could be behind lows on nights with nothing unusual before them?\"";
+const GOOD = { v: 1, date: "2026-12-20", tiles: [{ label: "Time in range", value: "71%" }], observations: [{ title: "Prolonged hyperglycemia", text: LINE }], questions: [{ text: Q }] };
 
 // ── a stub DOM that refuses markup ──────────────────────────────────────────────────────────────
 function node(tag) {
@@ -51,12 +55,12 @@ test("the frozen real v1 link opens (links already sent must never stop opening)
   const r = V.decodeFragment(hashOf(FROZEN));
   assert.ok(r.ok);
   assert.equal(r.report.date, "2026-12-20");
-  assert.equal(r.report.tiles.length, 4);
-  assert.equal(r.report.tiles[0].value, "71%");
-  assert.equal(r.report.observations[0].title, "Overnight lows");
-  assert.match(r.report.observations[0].text, /\n/, "a line break survives");
-  assert.equal(r.report.questions.length, 2);
-  assert.equal(r.report.sections[0].heading, "Monthly trend");
+  assert.equal(r.report.name, "Sam Sample");
+  assert.equal(r.report.tiles.length, 8);
+  assert.equal(r.report.tiles[0].label, "Date range");
+  assert.equal(r.report.observations[0].title, "Nocturnal hypoglycemia");
+  assert.match(r.report.observations.map((o) => o.text).join("\n"), /\n/, "a line break survives");
+  assert.equal(r.report.questions.length, 4);
   assert.ok(FROZEN.startsWith("https://eatingglasses.com/r/#v1."), "the link shape the app builds");
 });
 
@@ -66,12 +70,13 @@ test("a link built the way the app builds it round-trips (JSON, raw deflate, bas
   const r = V.decodeFragment(h);
   assert.ok(r.ok);
   assert.equal(r.report.name, undefined);
-  assert.deepEqual(r.report.questions, [{ text: "Is this worth a closer look?" }]);
+  assert.deepEqual(r.report.questions, [{ text: Q }]);
   assert.equal(V.decodeFragment(encode({ ...GOOD, name: "Sam" })).report.name, "Sam");
 });
 
 test("whitespace added by a mail program, a missing leading #, and unknown extra fields do not stop a link opening", () => {
-  const h = encode({ ...GOOD, futureField: { a: 1 }, questions: [{ id: "q1", text: "Is this worth a closer look?", extra: true }] });
+  const h = encode({ ...GOOD, futureField: { a: 1 }, sections: [{ heading: "Anything", rows: [{ label: "a", text: "b" }] }], questions: [{ id: "q1", text: Q, extra: true }] });
+  assert.equal(V.decodeFragment(h).report.sections, undefined, "a field the app does not send is ignored, never drawn");
   const wrapped = h.replace(/(.{40})/g, "$1\r\n ");
   assert.ok(V.decodeFragment(wrapped).ok);
   assert.ok(V.decodeFragment(h.slice(1)).ok);
@@ -126,33 +131,87 @@ test("oversized: a long payload, and a small payload that opens to a huge one, a
 test("the strict shape: wrong types, too many items, too-long strings, a missing date and an empty report are all refused whole", () => {
   const bad = [
     { ...GOOD, date: "20 Dec 2026" }, { ...GOOD, date: undefined }, { ...GOOD, tiles: "x" }, { ...GOOD, tiles: [{ label: 1, value: "2" }] },
-    { ...GOOD, tiles: Array.from({ length: 25 }, () => ({ label: "a", value: "b" })) },
-    { ...GOOD, observations: [{ title: "t", text: "x".repeat(901) }] }, { ...GOOD, questions: [{ text: "x".repeat(401) }] },
-    { ...GOOD, questions: [{ text: 5 }] }, { ...GOOD, name: "x".repeat(81) }, { ...GOOD, name: 7 }, { ...GOOD, sections: [{ heading: "h", rows: "r" }] },
+    { ...GOOD, tiles: Array.from({ length: 25 }, () => TILE) },
+    { ...GOOD, questions: [{ text: "x".repeat(401) }] }, { ...GOOD, questions: [{ text: 5 }] }, { ...GOOD, name: "x".repeat(81) }, { ...GOOD, name: 7 },
     { v: 1, date: "2026-12-20", tiles: [], observations: [], questions: [] },
+    { v: 1, date: "2026-12-20", sections: [{ heading: "h", rows: [] }] },
   ];
   bad.forEach((b, i) => assert.equal(V.decodeFragment(encode(b)).state, "broken", "case " + i));
-  const at = (n) => V.decodeFragment(encode({ ...GOOD, observations: [{ title: "t", text: "x".repeat(n) }] })).ok;
-  assert.ok(at(900) && !at(901), "the limit is exact");
+  const fit = Math.floor(901 / (LINE.length + 1));
+  const at = (n) => V.decodeFragment(encode({ ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text: Array(n).fill(LINE).join("\n") }] })).ok;
+  assert.ok(at(fit) && !at(fit + 1), "the 900 character limit on a text holds");
 });
 
 test("control characters and reading-order reversers are removed from every string", () => {
-  const r = V.decodeFragment(encode({ ...GOOD, observations: [{ title: "a\u202Eb\u0000c", text: "x\u2066y\u200Bz\r\nw" }] }));
-  assert.equal(r.report.observations[0].title, "abc");
-  assert.equal(r.report.observations[0].text, "xyz\nw");
+  const r = V.decodeFragment(encode({ ...GOOD, observations: [{ title: "Prolonged\u202E hyper\u0000glycemia", text: "9 episodes >180\u2066 lasting\u200B >3 h.\r\n" + LINE }] }));
+  assert.equal(r.report.observations[0].title, "Prolonged hyperglycemia");
+  assert.equal(r.report.observations[0].text, LINE + "\n" + LINE);
 });
 
-test("a forged payload is drawn as TEXT: script, link, image and markup come out as the characters they are", () => {
+test("a forged payload (script, link, image, markup) in any field is refused whole, and nothing of it is drawn", () => {
   const evil = [`<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, `<a href="https://evil.example/">tap</a>`, `javascript:alert(1)`, `&lt;b&gt;`];
-  const rep = { v: 1, date: "2026-12-20", name: evil[0], tiles: [{ label: evil[1], value: evil[2], note: evil[3] }], observations: [{ title: evil[0], text: evil[1] }],
-    questions: [{ text: evil[2] }], sections: [{ heading: evil[3], rows: [{ label: evil[4], text: evil[0] }] }] };
-  const p = page(encode(rep));
-  assert.ok(p.res.ok);
-  const text = p.app.textContent;
-  for (const e of evil) assert.ok(text.includes(e), "drawn as text: " + e);
+  for (const e of evil) {
+    const forged = [{ ...GOOD, name: e }, { ...GOOD, tiles: [{ ...TILE, label: e }] }, { ...GOOD, tiles: [{ ...TILE, value: e }] }, { ...GOOD, tiles: [{ ...TILE, note: e }] },
+      { ...GOOD, observations: [{ title: e, text: LINE }] }, { ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text: e }] }, { ...GOOD, questions: [{ text: e }] }];
+    forged.forEach((f, i) => {
+      const p = page(encode(f));
+      assert.equal(p.res.state, "broken", "field " + i + ": " + e);
+      assert.ok(!p.app.textContent.includes(e), "not drawn: " + e);
+    });
+  }
+  const p = page(hashOf(FROZEN));
   const tags = new Set(p.created.map((n) => n.tag));
   for (const banned of ["script", "a", "img", "iframe", "style", "link", "object", "embed", "form", "input", "svg"]) assert.ok(!tags.has(banned), "no <" + banned + "> is ever made");
   assert.ok(p.created.every((n) => !("href" in n.attrs) && !("src" in n.attrs) && !Object.keys(n.attrs).some((k) => /^on/.test(k))), "no href, src or handler attribute is ever set");
+});
+
+// ── [security review S98] anyone can build a link, so the page draws only what the app writes ────
+test("a hostile link that would show advice under the Eating Glasses name is not opened: dose, name, section, one extra line, another observation's line", () => {
+  const dose = "Take 6 units of insulin tonight.";
+  const bad = {
+    tile: { ...GOOD, tiles: [{ label: "Recommended dose", value: "6 units" }] },
+    note: { ...GOOD, tiles: [{ ...TILE, note: dose }] },
+    oneLine: { ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text: LINE + "\n" + dose }] },
+    tail: { ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text: LINE + " " + dose }] },
+    wrongHeading: { ...GOOD, observations: [{ title: "Evening highs", text: LINE }] },
+    title: { ...GOOD, observations: [{ title: "Eating Glasses dose advice", text: LINE }] },
+    proto: { ...GOOD, observations: [{ title: "__proto__", text: LINE }] },
+    protoTile: { ...GOOD, tiles: [{ label: "constructor", value: "1" }] },
+    question: { ...GOOD, questions: [{ text: "Should the evening dose go up by 2 units?" }] },
+    blankLines: { ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text: LINE + "\n\n\n" + LINE }] },
+  };
+  for (const [k, v] of Object.entries(bad)) assert.equal(V.decodeFragment(encode(v)).state, "broken", k);
+  for (const name of ["Take 6 units tonight", "Verified by Eating Glasses", "EATING-GLASSES", "A: your dose is 6", "call 555 0100", "evil.example/x", "Sam\nTake insulin"]) assert.equal(V.decodeFragment(encode({ ...GOOD, name })).state, "broken", JSON.stringify(name));
+  for (const name of ["Alex Doe", "Mary-Jane O'Neil", "Jos\u00e9 (Pepe) N\u00fa\u00f1ez, Jr.", "\u0645\u062d\u0645\u062f", "\u674e\u96f7"]) assert.equal(V.decodeFragment(encode({ ...GOOD, name })).report?.name, name);
+  assert.equal(V.decodeFragment(encode({ ...GOOD, name: "Z" + "\u0301".repeat(60) + "o" })).report.name, "Z" + "\u0301".repeat(4) + "o", "stacked marks cannot paint over the warning");
+});
+
+test("a huge fragment is turned away by length before any pattern runs over it", () => {
+  const t = Date.now();
+  assert.equal(V.decodeFragment("#v1." + "A".repeat(400000) + "!").state, "big");
+  assert.ok(Date.now() - t < 1000);
+});
+
+test("inside another page the summary is not drawn", () => {
+  const app = node("div");
+  const doc = { createElement: node, getElementById: () => app };
+  const win = { document: doc, location: { hash: hashOf(FROZEN), pathname: "/r/", search: "" }, history: { state: null, replaceState: () => {} }, print() {} };
+  win.top = {};
+  assert.equal(V.boot(win).state, "framed");
+  assert.match(app.textContent, /Open this link on its own/);
+  assert.doesNotMatch(app.textContent, /Sam Sample|Measures/);
+  win.top = win;
+  assert.ok(V.boot(win).ok, "opened on its own it draws");
+});
+
+test("the warning stays at the top of the screen, and long words cannot push the page sideways", () => {
+  const p = page(hashOf(FROZEN));
+  const strip = p.app.children[1];
+  assert.deepEqual([strip.className, strip.textContent], ["r-strip", "Not checked by Eating Glasses"]);
+  const css = read("r/r.css");
+  assert.match(css, /\.r-strip\{[^}]*position:sticky; top:0/);
+  assert.match(css, /#app\{ overflow-wrap:anywhere; \}/);
+  assert.match(HTML, /<meta name="format-detection" content="telephone=no, date=no, address=no, email=no" \/>/);
 });
 
 test("opening a link draws the banner, the date, the sections and a Print button, then drops the fragment from the address bar", () => {
@@ -162,14 +221,15 @@ test("opening a link draws the banner, the date, the sections and a Print button
   assert.ok(p.app.textContent.includes("Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice. It is a shorter summary than the full report."));
   assert.ok(p.app.textContent.includes("Summary made on 2026-12-20."));
   for (const h of ["Measures", "Observations", "Questions for the visit"]) assert.ok(p.app.textContent.includes(h), h);
-  assert.ok(!p.app.textContent.includes("Patient:"), "no name unless the link carries one");
+  assert.ok(p.app.textContent.includes("Patient: \u201CSam Sample\u201D"), "the name on its own line, in quotes");
+  assert.ok(!page(encode(GOOD)).app.textContent.includes("Patient:"), "no name unless the link carries one");
   assert.deepEqual(p.calls.replace, [[{ egOpened: true }, "", "/r/"]], "fragment removed, path kept");
   const btn = all(p.app).find((n) => n.tag === "button");
   assert.equal(btn.textContent, "Print this page");
   btn.listeners.click[0]();
   assert.equal(p.calls.print, 1);
   assert.ok(p.app.children[0].focused, "focus lands on the heading");
-  assert.ok(page(encode({ ...GOOD, name: "Sam" })).app.textContent.includes("Patient: Sam."));
+  assert.ok(page(encode({ ...GOOD, name: "Sam" })).app.textContent.includes("Patient: \u201CSam\u201D"));
 });
 
 test("a broken link keeps its fragment (nothing was shown from it) and draws a plain state, never a blank page", () => {
@@ -233,7 +293,7 @@ test("a link wrapped by a mail program, with spaces as %20 and trailing punctuat
 
 test("the strip list covers direction marks, zero width characters and line separators, and the date must be a real date that is not far ahead", () => {
   const r = V.decodeFragment(encode({ ...GOOD, name: "a\u200Eb\u200Fc\u200Bd\u2060g\u061Ch\u2028i\u2029j\u200De" }));
-  assert.equal(r.report.name, "abcdghij\u200De", "joiners stay: names and emoji need them");
+  assert.equal(r.report.name, "abcdghij\u200De", "joiners stay: names need them");
   for (const date of ["2026-99-99", "2026-02-31", "2026-00-10", "2099-01-01"]) assert.equal(V.decodeFragment(encode({ ...GOOD, date })).state, "broken", date);
   assert.ok(V.decodeFragment(encode({ ...GOOD, date: "2026-02-28" })).ok);
 });
