@@ -234,9 +234,15 @@
     };
   }
 
+  // The link token may sit after "#" (a part of the address that is never sent to a server) or after "?" (earlier links).
+  function paramsFromAddress(location) {
+    var after = paramsFromSearch("?" + String((location && location.hash) || "").slice(1));
+    return after.token ? after : paramsFromSearch(location && location.search);
+  }
+
   function boot(win) {
     win = win || window;
-    var p = paramsFromSearch(win.location.search);
+    var p = paramsFromAddress(win.location);
     return start({
       token: p.token,
       pick: p.pick,

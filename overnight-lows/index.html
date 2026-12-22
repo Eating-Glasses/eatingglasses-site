@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-SuZL5wNlk5q6h5tesiuDiVoEr5WsaCARvVQDO5lNtkw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<script>
+// If /notify.js did not load, nothing handled the press: say so instead of doing nothing.
+window.addEventListener("submit", function (e) {
+  if (e.defaultPrevented) { return; }
+  e.preventDefault();
+  var s = e.target.querySelector(".notify-status");
+  if (s) { s.textContent = "This form did not load. Reload the page and try again."; s.className = "notify-status is-error"; }
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Overnight lows: see when they happen | Eating Glasses</title>
 <meta name="description" content="Eating Glasses reads your CGM data, shows what time of night your lows tend to happen, and writes a one-page summary for your care team. No manual logging." />
@@ -170,7 +180,7 @@
         <div class="card cta-card">
           <p>For people with diabetes who wear a CGM: Dexcom, Stelo, FreeStyle Libre, Medtronic or Eversense. On iPhone, in beta now. See <a href="/beta/">who can join</a> on the beta page.</p>
           <a class="btn btn-primary" href="/beta/?ref=lp01">Join the beta</a>
-          <form class="notify" data-notify-source="lp01" novalidate>
+          <form class="notify" method="post" data-notify-source="lp01" novalidate>
           <p class="notify-line">Want a note when the app is in the App Store? Leave your email.</p>
           <div class="notify-row">
             <div class="notify-field"><label for="notify-email-lp01">Email</label><input type="email" id="notify-email-lp01" name="email" autocomplete="email" inputmode="email" /></div>
@@ -179,6 +189,7 @@
           <input type="text" class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" value="" />
           <p class="notify-fine">You'll get a few emails about the release: pre-orders, the date if it moves, and launch day. Unsubscribe any time.</p>
           <p class="notify-status" role="status" aria-live="polite"></p>
+          <noscript><p class="notify-status is-error">This form needs JavaScript. Turn it on and reload the page.</p></noscript>
         </form>
         <script src="/notify.js" defer></script>
           <p class="small">The beta is free. Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Eating Glasses never suggests an insulin dose.</p>

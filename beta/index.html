@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wMk8UvhIgqYpHX3MRj48isvqS3i0EVIu5+24tsdO3Uo=' 'sha256-dA9cYDm7O7IRpUNHSRMiSPTPlP6680c7Vm32ulYjL+s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Join the Eating Glasses beta</title>
 <meta name="description" content="Join the Eating Glasses beta for iPhone. It finds the patterns in your CGM data, matches them to wellness steps with sources, and shows what changed. No manual logging." />
@@ -335,7 +336,9 @@
 
         <div id="statusBanner" class="status-banner" role="alert" aria-live="polite"></div>
 
-        <form id="joinForm" novalidate>
+        <noscript><p class="errtext">This form needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+        <form id="joinForm" method="post" novalidate>
 
           <!-- Honeypot: real visitors never see this field. Bots that fill every
                input tend to fill this one too, and the function silently no-ops
