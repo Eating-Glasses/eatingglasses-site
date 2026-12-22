@@ -17,6 +17,7 @@
 /* /feedback: orange panel, one outlined white card. The same chips, inputs and banners as the /beta sign-up form. The questions themselves come from the server. */
   body{ min-height:100vh; display:flex; flex-direction:column; } /* a short state (thank you, a plain message) keeps the footer at the bottom of the screen */
   main{ flex:1; display:flex; }
+  main:focus{ outline:none; } /* "Skip to content" puts the focus here */
   .fb-field{ flex:1; width:100%; }
   .panel{ background:#fff; border-radius:20px; box-shadow:var(--shadow); padding:26px 18px 24px; color:var(--body); }
   .fb-title{ font-size:clamp(30px,8.4vw,42px); letter-spacing:-.045em; line-height:1.04; margin:0 0 10px; }

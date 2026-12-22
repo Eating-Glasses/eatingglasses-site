@@ -240,9 +240,17 @@
     return after.token ? after : paramsFromSearch(location && location.search);
   }
 
+  // The address is the link. "Skip to content" moves the focus and leaves the address alone; another link opened in this tab starts the page again with it.
+  function keepLink(win, read) {
+    var doc = win.document, skip = doc.querySelector && doc.querySelector("a.skip"), main = doc.getElementById("main"), opened = read();
+    if (skip && main) skip.addEventListener("click", function (e) { e.preventDefault(); main.setAttribute("tabindex", "-1"); main.focus(); });
+    if (win.addEventListener) win.addEventListener("hashchange", function () { if (read() !== opened) win.location.reload(); });
+  }
+
   function boot(win) {
     win = win || window;
     var p = paramsFromAddress(win.location);
+    keepLink(win, function () { var now = paramsFromAddress(win.location); return now.token + " " + now.pick; });
     return start({
       token: p.token,
       pick: p.pick,

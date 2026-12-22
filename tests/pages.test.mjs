@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { htmlFiles, inlineScripts, hashOf, policyFor, BACKEND } from "../scripts/csp.mjs";
 
@@ -155,6 +156,29 @@ for (const { dir, name, key, id, words } of LINK_PAGES) {
     assert.deepEqual(run({ [name]: { boot(win) { booted += win[name] ? 1 : 0; } } }), ["", ""]);
     assert.equal(booted, 1);
   });
+
+  test(`${dir}/: the link after # opens, "Skip to content" keeps it in the address, and a second link in the same tab opens`, async () => {
+    const link = (letter) => `#${key}=${id}${letter.repeat(43)}`;
+    const nodes = { "a.skip": el(), main: el(), app: el() };
+    const on = {}, asked = [];
+    let reloads = 0;
+    const win = {
+      location: { hash: link("A"), search: `?${key}=cut`, reload: () => reloads++ }, addEventListener: (type, fn) => { on[type] = fn; },
+      fetch: (url, init) => { asked.push(JSON.parse(init.body).token); return new Promise(() => {}); },
+      document: { querySelector: (sel) => nodes[sel] || null, getElementById: (x) => nodes[x] || null, createElement: el, createTextNode: el }
+    };
+    const started = createRequire(import.meta.url)(`../${dir}/${dir}.js`).boot(win);
+    if (dir === "confirm") assert.equal(await started, "ready"); // that page asks the server nothing until the button is pressed
+    assert.deepEqual(asked, dir === "confirm" ? [] : ["A".repeat(43)], "the link after # is the one that opens");
+    let stopped = 0;
+    nodes["a.skip"].on.click({ preventDefault: () => stopped++ });
+    assert.deepEqual([stopped, nodes.main.focused, nodes.main.attrs.tabindex], [1, true, "-1"], "the focus moves, the address stays");
+    const go = (hash) => { win.location.hash = hash; on.hashchange(); return reloads; };
+    assert.equal(go(link("A") + "&x=1"), 0, "the same link: what was typed stays");
+    assert.equal(go(link("B")), 1, "another link");
+    assert.equal(go(`#${key}=cut`), 2, "a link that opens nothing must not stay under the first one's answer");
+    if (dir === "approve") assert.equal(go(link("A") + "&do=decline"), 3, "the same sign-up, another answer");
+  });
 }
 
 test("confirm/index.html: the card is not empty while its script is on the way", () => {
@@ -180,13 +204,11 @@ test("link tokens are read from after # and, for earlier links, from after ?", (
     assert.equal(from({ hash: "#main", search: `?${key}=${T}` }), T, file);
     assert.equal(from({ hash: `#${key}=${T}`, search: `?${key}=${U}` }), T, file);
     assert.equal(from({ hash: "#main", search: "" }), null, file);
-    assert.match(read(file), /tokenFromAddress\(win\.location\)/, file + ": boot reads the address");
   }
   const approve = reader("approve/approve.js", "paramsFromAddress");
   const plain = (v) => ({ token: v.token, pick: v.pick });
   assert.deepEqual(plain(approve({ hash: `#t=${A}&do=decline`, search: "" })), { token: A, pick: "decline" });
   assert.deepEqual(plain(approve({ hash: "#main", search: `?t=${A}` })), { token: A, pick: "approve" });
-  assert.match(read("approve/approve.js"), /paramsFromAddress\(win\.location\)/);
 });
 
 test("the uptime check runs on a schedule, a wrong page counts as down, and its marks are in the pages today", () => {

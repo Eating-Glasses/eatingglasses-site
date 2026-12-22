@@ -17,6 +17,7 @@
 /* /confirm: orange panel, one outlined white card, the same look as /approve. One message, at most one button. */
   body{ min-height:100vh; display:flex; flex-direction:column; } /* a short state (a plain message) keeps the footer at the bottom of the screen */
   main{ flex:1; display:flex; }
+  main:focus{ outline:none; } /* "Skip to content" puts the focus here */
   .fb-field{ flex:1; width:100%; }
   .panel{ background:#fff; border-radius:20px; box-shadow:var(--shadow); padding:26px 18px 24px; color:var(--body); }
   .fb-title{ font-size:clamp(28px,7.6vw,40px); letter-spacing:-.045em; line-height:1.06; margin:0 0 12px; }
