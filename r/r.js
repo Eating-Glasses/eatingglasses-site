@@ -16,10 +16,10 @@
   var MAX_PAYLOAD_CHARS = 12000; // the link's text after "#v1."; the app's own ceiling is about 2,300 bytes
   var MAX_INFLATED_BYTES = 65536; // a compressed link can claim far more than it holds: more than this is refused (the library hands the output over in one piece, so the 12,000 character cap above is what bounds memory)
 
-  // Every word a person reads on this page that the page itself wrote (not the report's words). Copied into the PR for the founder's reading.
+  // Every word a person reads on this page that the page itself wrote (not the report's words).
   var WORDS = {
     pageTitle: "Care team summary",
-    banner: "Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice. It is a shorter summary than the full report.",
+    banner: "This page shows what is inside the link. Eating Glasses has not checked it and cannot confirm who made it or who sent it. It is observations only, not advice. Eating Glasses never gives a dose. It is a shorter summary than the full report.",
     madeOn: "Summary made on ",
     patient: "Patient: ",
     measures: "Measures",
@@ -56,8 +56,39 @@
     return o.text.split("\n").every(function (line) { return line === a.finding || matches(a.lines, line); });
   }
 
-  // A name is letters and a little punctuation. The app applies the SAME rule before it puts a name in a link (utils/careShare/summary.ts NAME_REFUSED).
-  var NAME_REFUSED = /[\u0000-\u001F0-9!\x22#$%&*+\/:;<=>?@\[\\\]^_\x60{|}~\u00A1-\u00B6\u00B8-\u00BF\u00D7\u00F7\u2012-\u2017\u201A-\u2027\u2030-\u2BFF\u3001-\u3020\uD835\uD83C-\uD83E\uFF01-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]|\b(?:insulin|units?|dose[sd]?|dosage|bolus|basal|inject|tonight|bedtime|verified|confirmed|approved|checked)\b|eating[^a-z]*glasses/i;
+  // A name is letters and a little punctuation, in any script. The app holds the SAME rule (utils/careShare/summary.ts) and applies it before it puts a name in a link; its tests compare the two.
+  var NAME_OK = /^[\p{L}\p{M}\u200C\u200D .,'()&\-\u0060\u00B4\u2018\u2019\u2010\u2011\u2013\u00B7\u30FB\u05F3\u05F4]+$/u;
+  var NAME_BLANK = /[\u115F\u1160\u3164\uFFA0]/; // letters that draw nothing
+  var NAME_LATIN = /\p{Script=Latin}/u;
+  var NAME_LOOKALIKE = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}]/u; // not beside Latin letters in one name
+  var NAME_WORDS = /(?:^|[^a-z])(?:insulin|units?|dos(?:e[sd]?|age|ing)|bolus(?:es)?|basal|inject[a-z]*|tonight|bedtime|verified|confirmed|approved|checked)(?![a-z])|eating[^a-z]*glasses/i;
+  // "U.n.i.t.s" and "u n i t s" read as one word
+  function joinSingles(s) {
+    var out = "", single = false;
+    s.split(/[^A-Za-z]+/).forEach(function (t) {
+      if (!t) return;
+      out += (single && t.length === 1) || !out ? t : " " + t;
+      single = t.length === 1;
+    });
+    return out;
+  }
+  function nameRefused(n) {
+    if (!NAME_OK.test(n) || NAME_BLANK.test(n)) return true;
+    var f = n.normalize("NFKD").replace(/[\p{M}\p{Cf}]/gu, ""); // the words are read with accents, joiners and wide forms taken out
+    if (NAME_LATIN.test(f) && NAME_LOOKALIKE.test(f)) return true;
+    return NAME_WORDS.test(f) || NAME_WORDS.test(joinSingles(f));
+  }
+  var NAME_RULE = { ok: NAME_OK, blank: NAME_BLANK, latin: NAME_LATIN, lookalike: NAME_LOOKALIKE, words: NAME_WORDS };
+
+  // The check value at the end of a link (CRC-32 of the payload's characters, 8 hex digits): a link changed on the way is refused, never drawn with a different number.
+  function checkValue(s) {
+    var c = 0xffffffff;
+    for (var i = 0; i < s.length; i++) {
+      c ^= s.charCodeAt(i) & 0xff;
+      for (var k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    }
+    return ("0000000" + ((c ^ 0xffffffff) >>> 0).toString(16)).slice(-8);
+  }
 
   // ---- decode -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -80,11 +111,12 @@
     var m = /^v(\d{1,3})\.(.*)$/.exec(h);
     if (!m) return { ok: false, state: "broken" };
     if (m[1] !== "1") return { ok: false, state: Number(m[1]) > 1 ? "newer" : "broken" };
-    var payload = m[2].replace(/[.,;:)>\]'"]+$/, ""); // punctuation a mail or chat program puts after a link (the payload never ends in any)
+    var body = m[2].replace(/[.,;:)>\]'"]+$/, ""); // punctuation a mail or chat program puts after a link (a link never ends in any)
+    var checked = /^([^.]*)\.([0-9a-f]{8})$/.exec(body), payload = checked ? checked[1] : body;
     if (!APP || typeof fflate === "undefined" || !fflate || !fflate.Inflate) return { ok: false, state: "noreader" }; // the reader script did not load: the page is at fault, not the link
-    if (!payload) return { ok: false, state: "empty" };
+    if (!body) return { ok: false, state: "empty" };
     if (payload.length > MAX_PAYLOAD_CHARS) return { ok: false, state: "big" };
-    if (!/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1) return { ok: false, state: "broken" };
+    if (!checked || !/^[A-Za-z0-9_-]+$/.test(payload) || payload.length % 4 === 1 || checkValue(payload) !== checked[2]) return { ok: false, state: "broken" };
     var bin;
     try { bin = atob(payload.replace(/-/g, "+").replace(/_/g, "/")); } catch (e) { return { ok: false, state: "broken" }; }
     var bytes = new Uint8Array(bin.length);
@@ -122,7 +154,7 @@
     if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return null;
     if (!realDate(r.date)) return null;
     var out = { v: 1, date: r.date };
-    if (r.name !== undefined) { if (!isStr(r.name, 80)) return null; out.name = clean(r.name).trim(); if (NAME_REFUSED.test(out.name)) return null; }
+    if (r.name !== undefined) { if (!isStr(r.name, 80)) return null; var name = clean(r.name).trim(); if (name) { if (nameRefused(name)) return null; out.name = name; } }
     var tiles = list(r.tiles, 24, function (t) {
       if (!isObj(t) || !isStr(t.label, 120) || !isStr(t.value, 80)) return null;
       if (t.note !== undefined && !isStr(t.note, 240)) return null;
@@ -243,7 +275,7 @@
     return res;
   }
 
-  var api = { WORDS: WORDS, decodeFragment: decodeFragment, validate: validate, drawReport: drawReport, drawState: drawState, boot: boot, MAX_PAYLOAD_CHARS: MAX_PAYLOAD_CHARS, MAX_INFLATED_BYTES: MAX_INFLATED_BYTES };
+  var api = { WORDS: WORDS, NAME_RULE: NAME_RULE, nameRefused: nameRefused, checkValue: checkValue, decodeFragment: decodeFragment, validate: validate, drawReport: drawReport, drawState: drawState, boot: boot, MAX_PAYLOAD_CHARS: MAX_PAYLOAD_CHARS, MAX_INFLATED_BYTES: MAX_INFLATED_BYTES };
   if (typeof document !== "undefined" && typeof module === "undefined" && document.getElementById && document.getElementById("app")) {
     boot(root_());
     // "Skip to content" points at #main. Following it would change the #, which this page reads as a link (the summary would be replaced by "could not be opened"), so it only moves focus.

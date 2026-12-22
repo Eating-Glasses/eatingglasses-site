@@ -1,5 +1,5 @@
-// The sentences the app can put in a care team link: the only words the page at /r/ draws from a link (security review S98).
-// A link carries text, so without this list anyone could make a link that shows any words here, a dose included, under the Eating Glasses name. A link with one other line is not opened at all.
+// The sentences the app can put in a care team link: the only words the page at /r/ draws from a link.
+// The page shows the app's own sentences and nothing else, so what it draws reads as the app wrote it.
 // Sources, in the app repo: engine/clinicalSummary.js, utils/clinicianTiles.ts, engine/guidedActions.js (the first care team question). Patterns: # a number, [x] optional, {a|b} one of.
 // ⛔ NEVER REMOVE OR NARROW AN ENTRY: links already sent must keep opening. New app wording is ADDED here, and is live on the site, BEFORE an app update sends it.
 // The object is pure JSON: the app keeps the same object as utils/careShare/fixtures/viewer-sentences.json and its tests fail until every line it can write is here.
@@ -30,7 +30,8 @@
   },
   "Post-hypoglycemia rebound": {
    "lines": [
-    "# {instance|instances} of a low (<70) followed by >180 within 2 hours."
+    "# {instance|instances} of a low (<70) followed by >180 within 2 hours.",
+    "One possible reason is more carbohydrate than the low needed; the readings do not show what was taken or why (ADA 2026 15-15)."
    ],
    "finding": "One possible reason is more carbohydrate than the low needed, and another is a sensor reading low from pressure if a pump pauses insulin for it; the readings do not show what was taken, what the pump did or why (ADA 2026 15-15; smaller carbohydrate amounts noted for automated systems)."
   },

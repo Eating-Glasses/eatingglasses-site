@@ -35,8 +35,11 @@ main:focus{ outline:none; }
 }
 @media print{
   .skip, .eg-head, .eg-foot, .r-noprint{ display:none !important; }
-  .r-strip{ display:none; }
+  /* the warning prints at the top of EVERY page, so a loose page still carries it: a table header group repeats on each sheet */
+  #app{ display:table; width:100%; table-layout:fixed; }
+  .r-strip{ display:table-header-group; break-inside:avoid; position:static; margin:0; padding:0; border:0; border-radius:0; background:#fff; color:#000; font-weight:700; }
   body, .fb-field{ background:#fff !important; }
+  :focus, :focus-visible{ outline:0 !important; }
   .panel{ box-shadow:none; padding:0; border-radius:0; }
   .rehearsal{ border:1px solid #000; border-left:6px solid #000; }
   .r-tile, .r-obs{ break-inside:avoid; }

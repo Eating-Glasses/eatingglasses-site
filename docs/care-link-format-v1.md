@@ -6,21 +6,23 @@ Built links always use `/r/` (with the trailing slash), never `/r`.
 
 ## Link
 
-    https://eatingglasses.com/r/#v1.<payload>
+    https://eatingglasses.com/r/#v1.<payload>.<check>
 
 `<payload>` is the report as UTF-8 JSON, compressed with raw DEFLATE (RFC 1951, no zlib or gzip header), then written as base64url (RFC 4648 section 5: `A-Z a-z 0-9 - _`, NO padding `=`).
+
+`<check>` is the CRC-32 (the zip and PNG one, polynomial 0xEDB88320) of the characters of `<payload>`, written as 8 lowercase hex digits. A link whose check value is missing or does not match shows "This link could not be opened". It catches a link changed or cut on the way; it is not a signature.
 
 App side, with fflate 0.8.4 (pure JavaScript, the same library the viewer ships):
 
     import { deflateSync } from "fflate";
     const bytes = deflateSync(new TextEncoder().encode(JSON.stringify(report)), { level: 9 });
-    // base64url of bytes, no padding
+    // base64url of bytes, no padding; then "." and the CRC-32 of that text
 
 Viewer side: `fflate.Inflate` (streaming, so a link that claims more than it holds is stopped), then `JSON.parse`, then the shape check below.
 
 ## Limits the viewer enforces
 
-- Payload text after `v1.`: at most 12,000 characters. The app's own ceiling is about 2,300 bytes, so this is only a guard.
+- Payload text (between `v1.` and the check value): at most 12,000 characters. The app's own ceiling is about 2,300 bytes, so this is only a guard.
 - Opened size: at most 65,536 bytes.
 - Whitespace anywhere in the fragment is ignored (a mail program may wrap a long link).
 
@@ -45,13 +47,13 @@ Fields the viewer does not know are ignored, so a later app can add fields witho
 
 No reading, no email address and no other identity may be in the payload. The name travels only when `name` is present.
 
-## What the page will draw (security review S98)
+## What the page will draw
 
-Anyone can build a link. So the page draws only the app's own sentences: every tile, observation heading, observation line and question must match the list in `r/sentences.js`, or the whole link is refused as "could not be opened". A report is never shown in part.
+The page draws only the app's own sentences: every tile, observation heading, observation line and question must match the list in `r/sentences.js`, or the whole link is refused as "could not be opened". A report is never shown in part.
 
-- New or changed app wording is added to `r/sentences.js` (with its `?v=` number in `r/index.html` raised) and is live on the site BEFORE an app update sends it. The app's tests run a copy of `r/r.js` and fail until it is.
-- An entry is never removed or narrowed: links already sent keep opening.
-- `name` is letters and a little punctuation (`NAME_REFUSED`): no digits, no symbols, no dose or "checked" words, never "Eating Glasses". The app applies the same expression. It is drawn in quotes on its own line. A name in plain words cannot be fully policed.
+- New or changed app wording is added to `r/sentences.js` (with its `?v=` number in `r/index.html` raised, on every change to the list) and is live on the site BEFORE an app update sends it. Both repos pin one hash of the list, the app checks each link against its copy and leaves out a line that is not on it, and the app's release step reads the live `r/sentences.js` before an update is published.
+- An entry is never removed or narrowed: links already sent keep opening. `tests/fixtures/viewer-sentences-frozen.json` is held as a subset of the list by a test.
+- `name` is letters of any script and a little punctuation: no digits, no other symbols. With accents, joiners and wide forms taken out, and spelled-out letters joined, it must not hold a dose, unit or "checked" word or "Eating Glasses", and it must not mix Latin letters with Cyrillic, Greek, Armenian or Cherokee ones. The app applies the same rule. It is drawn in quotes on its own line. A name in plain words cannot be fully policed.
 - A field that is not listed above (`sections` included) is ignored and never drawn.
 - Inside a frame the page draws nothing of the link.
 

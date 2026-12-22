@@ -2,12 +2,13 @@
 //   node --test tests/viewer-page.test.mjs        (Node 18+; no dependencies, no network)
 // The page script runs against a tiny stub DOM. The same page in a real DOM is held in viewer-page.dom.test.mjs (needs jsdom).
 // HELD HERE: a real v1 link kept in the repo (tests/fixtures/viewer-v1-frozen.txt) opens FOREVER; every broken, cut, oversized, wrong-version or empty link says so in
-// plain words and never draws a blank page or part of a report; a forged payload (script tag, link, image) is drawn as TEXT only; the page makes no request and loads
+// plain words and never draws a blank page or part of a report; a made-up payload (script tag, link, image) is drawn as TEXT only; the page makes no request and loads
 // nothing from anywhere else; the page is noindex, off the sitemap and llms.txt, disallowed in robots.txt; and the page's own words carry no dash and no "we".
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib"; // Node 22.2+
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,8 @@ const FROZEN = read("tests/fixtures/viewer-v1-frozen.txt").trim();
 const TILE = { label: "Time in range", value: "71%" };
 const hashOf = (link) => link.slice(link.indexOf("#"));
 // What the app does (docs/care-link-format-v1.md): JSON, raw deflate, base64url with no padding.
-const encode = (obj, raw) => "#v1." + Buffer.from(fflate.deflateSync(new TextEncoder().encode(raw ?? JSON.stringify(obj)), { level: 9 })).toString("base64url");
+const withCheck = (payload) => "#v1." + payload + "." + crc32(payload).toString(16).padStart(8, "0");
+const encode = (obj, raw) => withCheck(Buffer.from(fflate.deflateSync(new TextEncoder().encode(raw ?? JSON.stringify(obj)), { level: 9 })).toString("base64url"));
 // the app's own sentences (the page draws no others)
 const LINE = "9 episodes >180 lasting >3 h.";
 const Q = "Lows on ordinary nights with no trigger? Ask: \"what could be behind lows on nights with nothing unusual before them?\"";
@@ -116,15 +118,15 @@ test("a cut-off, altered or non-base64url link is 'could not be opened'", () => 
   assert.equal(V.decodeFragment(h + "=").state, "broken", "padding is not part of the format");
   assert.equal(V.decodeFragment("#v1.A").state, "broken", "length that no base64 has");
   const flipped = h.slice(0, 20) + (h[20] === "A" ? "B" : "A") + h.slice(21);
-  assert.doesNotThrow(() => V.decodeFragment(flipped), "an altered link never throws");
+  assert.equal(V.decodeFragment(flipped).state, "broken", "an altered link");
   for (const raw of ["not json", "[]", "null", "42", ""]) assert.equal(V.decodeFragment(encode(null, raw)).state, "broken", JSON.stringify(raw));
-  const badUtf8 = "#v1." + Buffer.from(fflate.deflateSync(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]))).toString("base64url");
+  const badUtf8 = withCheck(Buffer.from(fflate.deflateSync(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]))).toString("base64url"));
   assert.equal(V.decodeFragment(badUtf8).state, "broken");
 });
 
 test("oversized: a long payload, and a small payload that opens to a huge one, are 'too large'", () => {
   assert.equal(V.decodeFragment("#v1." + "A".repeat(V.MAX_PAYLOAD_CHARS + 4)).state, "big");
-  const bomb = "#v1." + Buffer.from(fflate.deflateSync(new Uint8Array(3 * 1024 * 1024), { level: 9 })).toString("base64url");
+  const bomb = withCheck(Buffer.from(fflate.deflateSync(new Uint8Array(3 * 1024 * 1024), { level: 9 })).toString("base64url"));
   assert.ok(bomb.length < V.MAX_PAYLOAD_CHARS, "the bomb fits under the payload limit, so only the opened-size guard stops it");
   assert.equal(V.decodeFragment(bomb).state, "big");
 });
@@ -149,12 +151,12 @@ test("control characters and reading-order reversers are removed from every stri
   assert.equal(r.report.observations[0].text, LINE + "\n" + LINE);
 });
 
-test("a forged payload (script, link, image, markup) in any field is refused whole, and nothing of it is drawn", () => {
+test("a made-up payload (script, link, image, markup) in any field is refused whole, and nothing of it is drawn", () => {
   const evil = [`<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, `<a href="https://evil.example/">tap</a>`, `javascript:alert(1)`, `&lt;b&gt;`];
   for (const e of evil) {
-    const forged = [{ ...GOOD, name: e }, { ...GOOD, tiles: [{ ...TILE, label: e }] }, { ...GOOD, tiles: [{ ...TILE, value: e }] }, { ...GOOD, tiles: [{ ...TILE, note: e }] },
+    const madeUp = [{ ...GOOD, name: e }, { ...GOOD, tiles: [{ ...TILE, label: e }] }, { ...GOOD, tiles: [{ ...TILE, value: e }] }, { ...GOOD, tiles: [{ ...TILE, note: e }] },
       { ...GOOD, observations: [{ title: e, text: LINE }] }, { ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text: e }] }, { ...GOOD, questions: [{ text: e }] }];
-    forged.forEach((f, i) => {
+    madeUp.forEach((f, i) => {
       const p = page(encode(f));
       assert.equal(p.res.state, "broken", "field " + i + ": " + e);
       assert.ok(!p.app.textContent.includes(e), "not drawn: " + e);
@@ -166,8 +168,8 @@ test("a forged payload (script, link, image, markup) in any field is refused who
   assert.ok(p.created.every((n) => !("href" in n.attrs) && !("src" in n.attrs) && !Object.keys(n.attrs).some((k) => /^on/.test(k))), "no href, src or handler attribute is ever set");
 });
 
-// ── [security review S98] anyone can build a link, so the page draws only what the app writes ────
-test("a hostile link that would show advice under the Eating Glasses name is not opened: dose, name, section, one extra line, another observation's line", () => {
+// ── the page draws only what the app writes ────
+test("a link with any text the app does not write is not opened: a tile, a name, a heading, one extra line, another observation's line", () => {
   const dose = "Take 6 units of insulin tonight.";
   const bad = {
     tile: { ...GOOD, tiles: [{ label: "Recommended dose", value: "6 units" }] },
@@ -219,7 +221,7 @@ test("opening a link draws the banner, the date, the sections and a Print button
   const p = page(hashOf(FROZEN));
   assert.ok(p.res.ok);
   assert.equal(p.app.children[0].textContent, "Care team summary");
-  assert.ok(p.app.textContent.includes("Made on the patient's phone with Eating Glasses. Eating Glasses has not checked this summary and cannot confirm who sent it. It is observations only, not advice. It is a shorter summary than the full report."));
+  assert.ok(p.app.textContent.includes("This page shows what is inside the link. Eating Glasses has not checked it and cannot confirm who made it or who sent it. It is observations only, not advice. Eating Glasses never gives a dose. It is a shorter summary than the full report."));
   assert.ok(p.app.textContent.includes("Summary made on 2026-12-20."));
   for (const h of ["Measures", "Observations", "Questions for the visit"]) assert.ok(p.app.textContent.includes(h), h);
   assert.ok(p.app.textContent.includes("Patient: \u201CSam Sample\u201D"), "the name on its own line, in quotes");
@@ -277,7 +279,7 @@ test("/r/ is in no sitemap and no llms.txt, and robots.txt disallows it", () => 
   assert.match(read("robots.txt"), /User-agent: \*\nAllow: \/\nDisallow: \/r\/\n/);
 });
 
-test("every word the page itself writes: no em dash, no en dash, no 'we', the founder's three actors", () => {
+test("every word the page itself writes: no em dash, no en dash, no 'we', the three actors", () => {
   const words = [JSON.stringify(V.WORDS), HTML.replace(/<!--[\s\S]*?-->/g, "").replace(/<meta[^>]*>/g, "")].join("\n");
   assert.ok(!/[\u2013\u2014]/.test(words), "no em or en dash");
   assert.ok(!/\bwe\b|\bour\b|\bus\b/i.test(JSON.stringify(V.WORDS)), "no 'we'");
@@ -308,4 +310,108 @@ test("no reader script: its own state, not the 'cut off' one, and the address ba
   assert.equal(r.state, "noreader");
   assert.equal(V.WORDS.states.noreader.body, "Reload and open the link again.");
   assert.ok(real);
+});
+
+// ── the check value ─────────────────────────────────────────────────────────────────────────────
+test("every one-character change to the frozen link is refused: none opens, so none shows a different number", () => {
+  const h = hashOf(FROZEN);
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.";
+  const good = JSON.stringify(V.decodeFragment(h).report);
+  let tried = 0;
+  for (let i = 4; i < h.length; i++) {
+    for (const c of alphabet) {
+      if (c === h[i]) continue;
+      tried++;
+      const r = V.decodeFragment(h.slice(0, i) + c + h.slice(i + 1));
+      if (r.ok) assert.equal(JSON.stringify(r.report), good, "position " + i + " " + c); // punctuation after a link is dropped, never read
+      assert.ok(!r.ok, "position " + i + " " + c);
+    }
+  }
+  assert.ok(tried > 100000, tried + " changes tried");
+  assert.equal(V.decodeFragment(h.slice(0, h.lastIndexOf("."))).state, "broken", "no check value");
+  assert.equal(V.checkValue("123456789"), "cbf43926", "CRC-32's published check value");
+});
+
+// ── the list: nothing removed, nothing that reads as an instruction ─────────────────────────────
+const LIST = require("../r/sentences.js");
+const canon = (v) => (Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v));
+// the app repo pins the same hash of its copy; the number is the ?v= the page loads the list with, so a changed list is never served under an old number
+const PIN = { v: 2, sha256: "ab21c9f15810f615c322ce2637f692330388cc13803b679d55010156b21605fa" };
+
+test("the list is the one both sides pinned, loaded under its own version number", () => {
+  assert.equal(createHash("sha256").update(canon(LIST)).digest("hex"), PIN.sha256, "the list changed: raise ?v= in r/index.html, pin both here, and pin the same hash in the app");
+  assert.ok(HTML.includes('<script src="/r/sentences.js?v=' + PIN.v + '"></script>'));
+});
+
+test("no entry is ever removed or narrowed: the frozen list stays a subset", () => {
+  const frozen = JSON.parse(read("tests/fixtures/viewer-sentences-frozen.json"));
+  for (const [title, a] of Object.entries(frozen.observations)) {
+    const now = LIST.observations[title];
+    assert.ok(now, title);
+    for (const line of [...a.lines, a.finding].filter(Boolean)) assert.ok([...now.lines, now.finding].includes(line), title + ": " + line);
+  }
+  for (const [label, a] of Object.entries(frozen.tiles)) {
+    assert.equal(LIST.tiles[label]?.value, a.value, label);
+    for (const note of a.notes) assert.ok(LIST.tiles[label].notes.includes(note), label + ": " + note);
+  }
+  for (const q of frozen.questions) assert.ok(LIST.questions.includes(q), q);
+});
+
+test("no entry in the list holds a dose, unit or instruction word outside a few named phrases", () => {
+  const ALLOWED = ["insulin-pump", "insulin requirement", "insulin-dependent", "insulin correction", "pauses insulin", "patient-set", "does not exclude a raised index", "lowered the post-meal rise"];
+  const WORDS = /\b(?:units?|dos(?:e[sd]?|age|ing)|bolus\w*|basal|insulin|inject\w*|take|takes|taking|increase|decrease|reduce|raise|lower|adjust|change|eat|skip|stop|start|add|give|should|must|try|consider|tonight|bedtime)\b/i;
+  const all = [];
+  for (const [title, a] of Object.entries(LIST.observations)) all.push(title, ...a.lines, a.finding || "");
+  for (const [label, t] of Object.entries(LIST.tiles)) all.push(label, t.value, ...t.notes);
+  all.push(...LIST.questions);
+  assert.ok(all.length > 50, "PRECONDITION: the list is read");
+  for (const entry of all) assert.doesNotMatch(ALLOWED.reduce((s, p) => s.split(p).join(" "), entry), WORDS, entry);
+});
+
+test("a number slot takes a number and nothing else", () => {
+  const obs = (text) => V.decodeFragment(encode({ ...GOOD, observations: [{ title: "Prolonged hyperglycemia", text }] })).ok;
+  assert.ok(obs("12 episodes >180 lasting >3 h."));
+  for (const n of ["Take six", "9 units and 9", "", "1e9", "nine", "12345678"]) assert.ok(!obs(n + " episodes >180 lasting >3 h."), JSON.stringify(n));
+  for (const value of ["six units%", "take 6%", "%"]) assert.equal(V.decodeFragment(encode({ ...GOOD, tiles: [{ label: "Time in range", value }] })).state, "broken", value);
+});
+
+test("the name rule refuses each dose and checked word, spelled out, joined or in wide letters, and keeps real names", () => {
+  const name = (n) => V.decodeFragment(encode({ ...GOOD, name: n })).ok;
+  for (const w of ["insulin", "unit", "units", "dose", "dosed", "dosage", "dosing", "bolus", "boluses", "basal", "inject", "injecting", "tonight", "bedtime", "verified", "confirmed", "approved", "checked", "Eating Glasses"]) {
+    for (const n of ["Sam " + w, "Sam " + w.toUpperCase(), "Sam " + [...w.replace(/ /g, "")].join("."), "Sam " + w.slice(0, 2) + "\u200D" + w.slice(2)]) assert.ok(!name(n), JSON.stringify(n));
+  }
+  for (const n of ["20", "\u0662\u0660", "Ins\u0443lin", "\u0422ake", "ins\u3164ulin", "\uff29\uff4e\uff53\uff55\uff4c\uff49\uff4e"]) assert.ok(!name(n), JSON.stringify(n));
+  for (const n of ["\u4f50\u3005\u6728", "O\u0060Brien", "Smith\u2013Jones", "Ann & Bob Lee", "J. R. Smith", "\u0418\u0432\u0430\u043d", "Unitas Meyer"]) assert.ok(name(n), n);
+});
+
+// ── the warning stays: on screen, on paper, and on every width ──────────────────────────────────
+const CSS = read("r/r.css") + read("site.css");
+const rules = [...CSS.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+
+test("nothing hides the strip, at any width or in print", () => {
+  const strip = rules.filter((r) => /\.r-strip\b/.test(r.sel));
+  assert.ok(strip.length >= 2, "PRECONDITION: the screen rule and the print rule");
+  for (const r of strip) assert.doesNotMatch(r.body, /display:\s*none|visibility:\s*hidden|opacity:\s*0|height:\s*0|font-size:\s*0|left:\s*-\d|color:\s*transparent/, r.sel);
+  assert.doesNotMatch(read("r/r.js"), /r-strip[^\n]*(?:hidden|display)/);
+});
+
+test("nothing around the strip clips or scrolls, which would stop it staying at the top", () => {
+  const around = /(?:^|[\s,>])(?:html|body|main|#main|#app|\.panel|\.fb-field|\.wrap|\.narrow|\.band-or|\.on-or)(?![\w-])[^,]*(?:,|$)/;
+  for (const r of rules) if (around.test(r.sel)) assert.doesNotMatch(r.body, /overflow(?:-x|-y)?:\s*(?:hidden|auto|scroll)/, r.sel);
+});
+
+test("in print the strip repeats at the top of every page", () => {
+  const print = read("r/r.css").slice(read("r/r.css").indexOf("@media print"));
+  assert.match(print, /#app\{ display:table;/);
+  assert.match(print, /\.r-strip\{ display:table-header-group; break-inside:avoid;/);
+});
+
+test("with JavaScript off, the opening line is not shown above the line that says it needs JavaScript", () => {
+  assert.match(HTML, /<p class="fb-loading r-wait">Opening the summary\.<\/p>/);
+  assert.match(HTML, /<noscript><link rel="stylesheet" href="\/r\/noscript\.css" \/>/);
+  assert.match(read("r/noscript.css"), /\.r-wait\{ display:none; \}/);
+});
+
+test("the page loads the reader, the list and then the viewer", () => {
+  assert.deepEqual([...HTML.matchAll(/<script src="\/r\/([^"?]+)/g)].map((m) => m[1]), ["fflate.min.js", "sentences.js", "r.js"]);
 });

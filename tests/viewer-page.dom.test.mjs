@@ -6,12 +6,13 @@
 // viewer-page.test.mjs, which always runs.
 //
 // WHAT RUNS. r/index.html and its two scripts, in a jsdom window at https://eatingglasses.com/r/#v1.<payload>, with every network door replaced by a SPY.
-// HELD HERE: the page makes ZERO requests for a link; the fragment is gone from the address bar afterwards; a forged payload adds no script, link or image to the page;
+// HELD HERE: the page makes ZERO requests for a link; the fragment is gone from the address bar afterwards; a made-up payload adds no script, link or image to the page;
 // a reload says to open the link again; Print calls the browser's print.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { crc32 } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -31,7 +32,7 @@ try {
 } catch { /* every test below is skipped, loudly */ }
 const skip = JSDOM ? false : "NO VERDICT: jsdom is not installed (see the install line at the top of this file)";
 
-const encode = (obj) => "#v1." + Buffer.from(fflate.deflateSync(new TextEncoder().encode(JSON.stringify(obj)), { level: 9 })).toString("base64url");
+const encode = (obj) => { const p = Buffer.from(fflate.deflateSync(new TextEncoder().encode(JSON.stringify(obj)), { level: 9 })).toString("base64url"); return "#v1." + p + "." + crc32(p).toString(16).padStart(8, "0"); };
 
 function open(hash, state) {
   const html = HTML.replace(/<script[\s\S]*?<\/script>/g, "");
@@ -44,9 +45,8 @@ function open(hash, state) {
   win.print = () => { spy.prints++; };
   if (state) win.history.replaceState(state, "");
   const scriptsBefore = win.document.querySelectorAll("script").length;
-  win.eval(FFLATE);
-  win.eval(SENTENCES);
-  win.eval(JS); // boots itself, as the page's script tag does
+  // the scripts the page itself names, in its order: the last one boots itself, as on the page
+  for (const m of HTML.matchAll(/<script src="\/([^"?]+)/g)) win.eval(read(m[1]));
   return { win, doc: win.document, spy, app: win.document.getElementById("app"), scriptsBefore };
 }
 
@@ -69,7 +69,7 @@ test("Print calls the browser's print, and print hides the header, the footer an
   assert.match(read("r/r.css"), /@media print\{[^}]*\.eg-head[^}]*\.r-noprint[^}]*display:none/);
 });
 
-test("a forged payload adds no script, link, image or frame to the page, and none of its words are drawn", { skip }, () => {
+test("a made-up payload adds no script, link, image or frame to the page, and none of its words are drawn", { skip }, () => {
   const bad = `<img src=x onerror=pwned()><script>pwned()</script><a href=//e>x</a>`;
   const p = open(encode({ v: 1, date: "2026-12-20", name: "<b>x</b><script>1</script>", tiles: [{ label: bad, value: bad, note: bad }], observations: [{ title: bad, text: bad }], questions: [{ text: bad }] }));
   assert.equal(typeof p.win.pwned, "undefined");
