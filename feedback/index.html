@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vHoTLE3d7jVnbQpfKnRvtmQWFZrk5rp3OIcyFqa2jCQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ld48XPMX8EoxvYBLrDSCa8PnJjOnm886qdElU5+Lue0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Eating Glasses beta feedback</title>
 <!-- A personal link from an email: never indexed, and the address (it carries the token) is never sent on as a referrer. -->
@@ -78,6 +78,7 @@
 
   .status-banner{ display:none; border-radius:14px; padding:14px 16px; font-size:15.5px; font-weight:600; line-height:1.45; margin:18px 0 0; }
   .status-banner.show{ display:block; }
+  #app.status-banner{ margin:0; }
   .status-banner.err{ background:#fef2f2; border:2px solid #b91c1c; color:#991b1b; }
   .fb-foot{ border-top:2px solid var(--line); padding-top:22px; display:grid; gap:14px; }
   .prog{ font-family:var(--mono); font-size:12.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--oink); margin:0; }
@@ -121,6 +122,13 @@
   </footer>
 
 <script src="/feedback/feedback.js?v=1"></script>
-<script>EGFeedback.boot(window);</script>
+<script>
+try { EGFeedback.boot(window); } catch (e) { // the script file above did not load, or stopped at the start
+  var card = document.getElementById("app");
+  card.textContent = "This form did not load. Reload the page and try again.";
+  card.className = "status-banner err show";
+  throw e; // and the console keeps it
+}
+</script>
 </body>
 </html>

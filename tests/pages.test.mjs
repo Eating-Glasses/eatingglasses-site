@@ -12,6 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
 const PAGES = htmlFiles();
 const OWN_POLICY = (f) => f.startsWith("r/"); // that page has its own, stricter policy
+const NOT_LOADED = "This form did not load. Reload the page and try again.";
 const markup = (html) => html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, "$1</script>").replace(/<!--[\s\S]*?-->/g, "");
 
 test("the pages are found", () => {
@@ -51,8 +52,10 @@ for (const file of PAGES) {
     }
   });
 
-  test(`${file}: no form can put what was typed into the address`, () => {
-    for (const [tag] of markup(html).matchAll(/<form\b[^>]*>/g)) assert.match(tag, /\smethod="post"/, tag);
+  test(`${file}: no form can put what was typed into the address, and a form whose script is missing says so`, () => {
+    const forms = [...markup(html).matchAll(/<form\b[^>]*>/g)];
+    for (const [tag] of forms) assert.match(tag, /\smethod="post"/, tag);
+    if (forms.length) assert.ok(inlineScripts(html.split("</head>")[0]).some((code) => code.includes(NOT_LOADED)), "the script in the head that says so");
   });
 }
 
@@ -70,6 +73,13 @@ test("every address a script posts to is one the policy allows", () => {
   }
 });
 
+// A stand-in element, for scripts that only need somewhere to put things. It keeps its listeners in `on`.
+const el = () => ({
+  on: {}, attrs: {}, style: {}, classList: { add() {}, remove() {}, contains: () => false }, textContent: "", className: "", firstChild: null,
+  addEventListener(type, fn) { this.on[type] = fn; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute() {}, appendChild(c) { return c; },
+  querySelector: () => null, querySelectorAll: () => [], focus() { this.focused = true; }, scrollIntoView() { this.inView = true; }
+});
+
 const NOTIFY_PAGES = ["index.html", "overnight-lows/index.html", "weekly-cgm-report/index.html", "cgm-data-chatbot/index.html"];
 for (const file of NOTIFY_PAGES) {
   test(`${file}: when /notify.js did not load, a press says so and sends nothing`, () => {
@@ -83,11 +93,73 @@ for (const file of NOTIFY_PAGES) {
     assert.deepEqual([prevented, status.textContent], [0, ""]);
     press(false);
     assert.equal(prevented, 1);
-    assert.equal(status.textContent, "This form did not load. Reload the page and try again.");
+    assert.equal(status.textContent, NOT_LOADED);
     assert.equal(status.className, "notify-status is-error");
+    // a slow connection: the press came first, then the file arrives and the form works, so the line goes
+    const form = Object.assign(el(), { getAttribute: () => "home", querySelector: (sel) => (sel === ".notify-status" ? status : el()) });
+    vm.runInNewContext(read("notify.js"), { document: { querySelectorAll: () => [form] } });
+    assert.deepEqual([status.textContent, status.className], ["", "notify-status"]);
+    if (file === "index.html") assert.match(read(file), /\.hero \.notify \.is-error\{[^}]*background:#fef2f2/, "red words on the orange panel need a light box behind them");
     assert.ok(read(file).includes("<noscript><p class=\"notify-status is-error\">This form needs JavaScript. Turn it on and reload the page.</p></noscript>"));
   });
 }
+
+test("beta/index.html: when the form's own script did not run, a press says so and sends nothing", () => {
+  const html = read("beta/index.html");
+  const guard = inlineScripts(html).find((c) => c.includes(NOT_LOADED));
+  assert.ok(guard && html.indexOf(NOT_LOADED) < html.indexOf("</head>"), "it is in the page before the form is");
+  for (const [, id] of guard.matchAll(/getElementById\("([^"]+)"\)/g)) assert.ok(html.includes(`id="${id}"`), id);
+  const nodes = { joinForm: Object.assign(el(), { contains: (n) => n.inForm }), statusBanner: el() };
+  const document = Object.assign(el(), { getElementById: (id) => (nodes[id] ||= el()), createElement: el });
+  const context = vm.createContext({ window: {}, document, location: { search: "" }, URLSearchParams });
+  vm.runInContext(guard, context);
+  const banner = nodes.statusBanner;
+  const press = (type, tag, inForm = true) => {
+    let stopped = 0;
+    Object.assign(banner, { textContent: "", className: "status-banner", inView: false });
+    document.on[type]({ type, target: { inForm, closest: (sel) => (sel === tag ? {} : null) }, preventDefault: () => stopped++ });
+    return [stopped, banner.textContent];
+  };
+  assert.deepEqual(press("click", "input"), [0, ""], "an answer is not a press");
+  assert.deepEqual(press("click", "button", false), [0, ""], "the rest of the page is left alone");
+  assert.deepEqual(press("submit", "form"), [1, NOT_LOADED], "Enter");
+  assert.deepEqual(press("click", "button"), [1, NOT_LOADED], "Next: your setup");
+  assert.deepEqual([banner.className, banner.inView], ["status-banner show err", true]);
+  const main = inlineScripts(html).pop();
+  assert.throws(() => vm.runInContext(main.replace('form.addEventListener("submit"', 'stopHere("submit"'), context), /stopHere is not defined/); // a script that stops half way is not ready
+  assert.deepEqual(press("click", "button"), [1, NOT_LOADED]);
+  vm.runInContext(main, context); // a slow connection: the script arrives after the press, so the line goes and the guard stays out of it
+  assert.deepEqual([banner.textContent, banner.className], ["", "status-banner"]);
+  assert.deepEqual(press("click", "button"), [0, ""]);
+  assert.ok(html.includes('<noscript><p class="errtext">This form needs JavaScript. Turn it on and reload the page.</p></noscript>'));
+});
+
+const uuid = "01234567-89ab-cdef-0123-456789abcdef.";
+const LINK_PAGES = [
+  { dir: "feedback", name: "EGFeedback", key: "t", id: "", words: NOT_LOADED },
+  { dir: "confirm", name: "EGConfirm", key: "s", id: uuid, words: "This page did not load. Reload the page, or reply to the email with this link and say stop." },
+  { dir: "approve", name: "EGApprove", key: "t", id: "", words: "This page did not load. Reload the page and try again." }
+];
+for (const { dir, name, key, id, words } of LINK_PAGES) {
+  test(`${dir}/index.html: when its script file did not load, the card says so`, () => {
+    const start = inlineScripts(read(`${dir}/index.html`)).pop();
+    const run = (globals) => {
+      const card = el();
+      const window = { document: { getElementById: (x) => (x === "app" ? card : null) }, ...globals };
+      try { vm.runInNewContext(start, Object.assign(window, { window })); } catch { /* it goes on to the console */ }
+      return [card.textContent, card.className];
+    };
+    assert.deepEqual(run({}), [words, "status-banner err show"]);
+    assert.deepEqual(run({ [name]: { boot() { throw new Error("stopped"); } } }), [words, "status-banner err show"]);
+    let booted = 0;
+    assert.deepEqual(run({ [name]: { boot(win) { booted += win[name] ? 1 : 0; } } }), ["", ""]);
+    assert.equal(booted, 1);
+  });
+}
+
+test("confirm/index.html: the card is not empty while its script is on the way", () => {
+  assert.match(read("confirm/index.html"), /#app:empty::before\{ content:"Loading\.\.\."/);
+});
 
 // The address readers are inside each script; load the file with the one reader added to what it hands out.
 function reader(file, name) {
