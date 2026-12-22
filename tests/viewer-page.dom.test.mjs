@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
-const HTML = read("r/index.html"), FFLATE = read("r/fflate.min.js"), JS = read("r/r.js");
+const HTML = read("r/index.html"), FFLATE = read("r/fflate.min.js"), JS = read("r/r.js"), SENTENCES = read("r/sentences.js");
 const FROZEN = read("tests/fixtures/viewer-v1-frozen.txt").trim();
 const HEADING = "Nocturnal hypoglycemia";
 const QUESTION = "Lows on ordinary nights with no trigger? Ask: \"what could be behind lows on nights with nothing unusual before them?\"";
@@ -45,6 +45,7 @@ function open(hash, state) {
   if (state) win.history.replaceState(state, "");
   const scriptsBefore = win.document.querySelectorAll("script").length;
   win.eval(FFLATE);
+  win.eval(SENTENCES);
   win.eval(JS); // boots itself, as the page's script tag does
   return { win, doc: win.document, spy, app: win.document.getElementById("app"), scriptsBefore };
 }
@@ -124,6 +125,7 @@ test("when the reader script did not load, the page says it is the page, and the
   const html = HTML.replace(/<script[\s\S]*?<\/script>/g, "");
   const h = FROZEN.slice(FROZEN.indexOf("#"));
   const dom = new JSDOM(html, { url: "https://eatingglasses.com/r/" + h, runScripts: "outside-only" });
+  dom.window.eval(SENTENCES);
   dom.window.eval(JS); // no fflate
   const t = dom.window.document.getElementById("app").textContent;
   assert.match(t, /This page could not finish loading/);

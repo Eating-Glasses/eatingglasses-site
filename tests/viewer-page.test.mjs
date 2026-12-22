@@ -18,7 +18,8 @@ const require = createRequire(import.meta.url);
 const V = require("../r/r.js");
 const fflate = require("../r/fflate.min.js");
 const HTML = read("r/index.html");
-const JS = read("r/r.js");
+const JS = read("r/r.js") ;
+const SENTENCES = read("r/sentences.js");
 const FROZEN = read("tests/fixtures/viewer-v1-frozen.txt").trim();
 
 const TILE = { label: "Time in range", value: "71%" };
@@ -254,14 +255,14 @@ test("the page is noindex, sets its own policy in meta tags, sends no referrer, 
   assert.ok(urls.length > 5);
   for (const u of urls) assert.ok(u.startsWith("/") || u.startsWith("#"), "same-site only: " + u);
   assert.ok(!/<(img|iframe|link)[^>]*(https?:)?\/\/(?!eatingglasses\.com)/i.test(HTML));
-  assert.ok(!/google|analytics|gtag|plausible|facebook|sentry|segment|mixpanel|hotjar|cdn\./i.test(HTML + JS), "no analytics or third party anywhere");
+  assert.ok(!/google|analytics|gtag|plausible|facebook|sentry|segment|mixpanel|hotjar|cdn\./i.test(HTML + JS + SENTENCES), "no analytics or third party anywhere");
   for (const u of urls.filter((u) => /\.(js|css)\b/.test(u))) assert.ok(readFileSync(path.join(ROOT, u.split("?")[0].slice(1))), u + " exists");
   for (const f of ["site.css", "r/r.css"]) assert.ok(!/url\(\s*(?!["']?(?:data:|\/))/.test(read(f)) && !/@import/.test(read(f)), f + " loads nothing but this site's own files");
 });
 
 test("the viewer script has no way to make a request", () => {
   for (const banned of [/\bfetch\s*\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/, /\bimport\s*\(/, /new\s+Image\b/, /importScripts/, /\bWorker\b/, /localStorage|sessionStorage|document\.cookie|indexedDB/, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new Function/])
-    assert.ok(!banned.test(JS), String(banned));
+    assert.ok(!banned.test(JS) && !banned.test(SENTENCES), String(banned));
 });
 
 test("the vendored inflate library is the unmodified fflate 0.8.4 file", () => {
@@ -300,7 +301,7 @@ test("the strip list covers direction marks, zero width characters and line sepa
 
 test("no reader script: its own state, not the 'cut off' one, and the address bar keeps the link", () => {
   const real = V.decodeFragment;
-  const src = JS.replace('require("./fflate.min.js")', "undefined");
+  const src = JS.replace('require("./fflate.min.js"), require("./sentences.js")', "undefined, {}");
   const m = { exports: {} };
   new Function("module", "require", "self", src)(m, require, undefined);
   const r = m.exports.decodeFragment(hashOf(FROZEN));

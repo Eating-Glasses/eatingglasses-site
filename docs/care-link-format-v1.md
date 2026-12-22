@@ -47,9 +47,9 @@ No reading, no email address and no other identity may be in the payload. The na
 
 ## What the page will draw (security review S98)
 
-Anyone can build a link. So the page draws only the app's own sentences: every tile, observation heading, observation line and question must match the list in `r/r.js` (`APP`), or the whole link is refused as "could not be opened". A report is never shown in part.
+Anyone can build a link. So the page draws only the app's own sentences: every tile, observation heading, observation line and question must match the list in `r/sentences.js`, or the whole link is refused as "could not be opened". A report is never shown in part.
 
-- New or changed app wording is added to `APP` and is live on the site BEFORE an app update sends it. The app's tests run a copy of `r/r.js` and fail until it is.
+- New or changed app wording is added to `r/sentences.js` (with its `?v=` number in `r/index.html` raised) and is live on the site BEFORE an app update sends it. The app's tests run a copy of `r/r.js` and fail until it is.
 - An entry is never removed or narrowed: links already sent keep opening.
 - `name` is letters and a little punctuation (`NAME_REFUSED`): no digits, no symbols, no dose or "checked" words, never "Eating Glasses". The app applies the same expression. It is drawn in quotes on its own line. A name in plain words cannot be fully policed.
 - A field that is not listed above (`sections` included) is ignored and never drawn.
