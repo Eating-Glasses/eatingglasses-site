@@ -66,8 +66,8 @@
   // The words a name may not hold. A Latin letter that is not a to z once accents are off (HOLE) counts as whichever letter the word needs, and i and l count as each other.
   var HOLE = "\u0001";
   function spelled(w) { return w.replace(/[a-z]/g, function (c) { return "[" + (c === "i" || c === "l" ? "il" : c) + HOLE + "]"; }); }
-  var NAME_WORD_LIST = "insulin unit units dose doses dosed dosage dosing bolus boluses basal tonight bedtime verified confirmed approved checked";
-  var NAME_WORDS = new RegExp("(?:^|[^a-z" + HOLE + "])(?:(?:" + NAME_WORD_LIST.split(" ").map(spelled).join("|") + ")(?![a-z" + HOLE + "])|" + spelled("inject") + ")|" + spelled("eating") + "[^a-z" + HOLE + "]*" + spelled("glasses"), "i");
+  var NAME_WORD_LIST = /insulin unit units dose doses dosed dosage dosing bolus boluses basal tonight bedtime verified confirmed approved checked/.source; // words a name may not hold, never words the page says
+  var NAME_WORDS = new RegExp("(?:^|[^a-z" + HOLE + "])(?:(?:" + NAME_WORD_LIST.split(" ").map(spelled).join("|") + ")(?![a-z" + HOLE + "])|" + spelled(/inject/.source) + ")|" + spelled("eating") + "[^a-z" + HOLE + "]*" + spelled("glasses"), "i");
   // "U.n.i.t.s" and "u n i t s" read as one word
   function joinSingles(s) {
     var out = "", single = false;
