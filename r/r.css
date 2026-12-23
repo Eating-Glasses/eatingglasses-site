@@ -1,0 +1,51 @@
+/* /r/: the care team summary. One white card on the orange panel (same look as /confirm), then plain sections. Printing shows the card only. */
+body{ min-height:100vh; display:flex; flex-direction:column; }
+main{ flex:1; display:flex; }
+.fb-field{ flex:1; width:100%; }
+.panel{ background:#fff; border-radius:20px; padding:26px 18px 24px; color:var(--body); }
+.fb-title{ font-size:clamp(28px,7.6vw,40px); letter-spacing:-.045em; line-height:1.06; margin:0 0 12px; }
+.fb-title:focus{ outline:none; }
+main:focus{ outline:none; }
+.step-sub{ font-size:17px; line-height:1.5; color:var(--body); margin:0 0 6px; }
+.fb-loading{ font-size:17px; color:var(--muted); margin:0; padding:10px 0; }
+.fb-msg p{ font-size:17px; line-height:1.55; color:var(--body); margin:0 0 8px; }
+.rehearsal{ font-size:15.5px; line-height:1.45; font-weight:600; color:var(--ink); background:var(--sand); border-left:6px solid var(--orange); border-radius:6px 14px 14px 6px; padding:12px 14px; margin:16px 0 14px; }
+.hint{ font-size:14.5px; line-height:1.45; color:var(--muted); margin:14px 0 0; }
+.r-strip{ position:sticky; top:0; z-index:2; margin:0 0 8px; padding:8px 12px; background:var(--ink); color:#fff; font-size:14px; font-weight:650; border-radius:8px; }
+#app{ overflow-wrap:anywhere; }
+.r-tile, .r-obs{ min-width:0; overflow:clip; }
+.r-sec{ margin:26px 0 0; }
+.r-h2{ font-size:22px; margin:0 0 10px; }
+.r-h3{ font-size:17px; letter-spacing:-.02em; margin:0 0 4px; }
+.r-obs{ border-top:2px solid var(--line); padding:12px 0; }
+.r-obs p{ margin:0; font-size:17px; line-height:1.5; white-space:pre-line; }
+.r-tiles{ display:grid; gap:10px; margin:0; }
+.r-tile{ border:2px solid var(--line); border-radius:14px; padding:10px 14px; }
+.r-tile dt{ font-size:14.5px; color:var(--muted); font-weight:600; }
+.r-tile dd{ margin:2px 0 0; font-size:18px; font-weight:650; color:var(--ink); }
+.r-tile dd.r-note{ font-size:15px; font-weight:450; color:var(--body); }
+.r-q{ margin:0; padding-left:24px; font-size:17px; line-height:1.5; }
+.r-q li{ margin:0 0 8px; white-space:pre-line; }
+.ap-actions{ display:grid; gap:12px; margin:26px 0 4px; }
+.ap-actions .btn{ width:100%; }
+/* Shown only if the page's own script has not drawn anything after a while (drawing replaces both lines). !important: site.css turns animations off under reduced motion. */
+.r-late{ visibility:hidden; animation:r-late 0s 10s forwards !important; }
+@keyframes r-late{ to{ visibility:visible; } }
+@media (min-width:600px){
+  .panel{ padding:38px 36px 34px; }
+  .r-tiles{ grid-template-columns:1fr 1fr; }
+  .ap-actions .btn{ width:auto; justify-self:start; }
+}
+@media print{
+  .skip, .eg-head, .eg-foot, .r-noprint{ display:none !important; }
+  /* the warning prints at the top of EVERY page, so a loose page still carries it: a table header group repeats on each sheet */
+  #app{ display:table; width:100%; table-layout:fixed; }
+  .r-strip{ display:table-header-group; break-inside:avoid; position:static; margin:0; padding:0; border:0; border-radius:0; background:#fff; color:#000; font-weight:700; }
+  body, .fb-field{ background:#fff !important; }
+  :focus, :focus-visible{ outline:0 !important; }
+  .panel{ box-shadow:none; border:0; padding:0; border-radius:0; }
+  .band-or > .wrap{ border:0 !important; border-radius:0; padding:0 !important; }
+  .r-h2, .r-h3{ break-after:avoid; }
+  .rehearsal{ border:1px solid #000; border-left:6px solid #000; }
+  .r-tile, .r-obs{ break-inside:avoid; }
+}
