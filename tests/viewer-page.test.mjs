@@ -221,7 +221,7 @@ test("opening a link draws the banner, the date, the sections and a Print button
   const p = page(hashOf(FROZEN));
   assert.ok(p.res.ok);
   assert.equal(p.app.children[0].textContent, "Care team summary");
-  assert.ok(p.app.textContent.includes("This page shows what is inside the link. Eating Glasses has not checked it and cannot confirm who made it or who sent it. It is observations only, not advice. Eating Glasses never gives a dose. It is a shorter summary than the full report."));
+  assert.ok(p.app.textContent.includes("This page shows what is inside the link. Eating Glasses has not checked it and cannot confirm who made it or who sent it. A summary from Eating Glasses holds observations only, never advice and never a dose. It is a shorter summary than the full report."));
   assert.ok(p.app.textContent.includes("Summary made on 2026-12-20."));
   for (const h of ["Measures", "Observations", "Questions for the visit"]) assert.ok(p.app.textContent.includes(h), h);
   assert.ok(p.app.textContent.includes("Patient: \u201CSam Sample\u201D"), "the name on its own line, in quotes");
@@ -377,11 +377,11 @@ test("a number slot takes a number and nothing else", () => {
 
 test("the name rule refuses each dose and checked word, spelled out, joined or in wide letters, and keeps real names", () => {
   const name = (n) => V.decodeFragment(encode({ ...GOOD, name: n })).ok;
-  for (const w of ["insulin", "unit", "units", "dose", "dosed", "dosage", "dosing", "bolus", "boluses", "basal", "inject", "injecting", "tonight", "bedtime", "verified", "confirmed", "approved", "checked", "Eating Glasses"]) {
+  for (const w of ["insulin", "humalog", "novolog", "lispro", "aspart", "glargine", "degludec", "detemir", "lantus", "basaglar", "tresiba", "toujeo", "levemir", "fiasp", "lyumjev", "humulin", "novolin", "unit", "units", "dose", "dosed", "dosage", "dosing", "bolus", "boluses", "basal", "inject", "injecting", "tonight", "bedtime", "verified", "confirmed", "approved", "checked", "Eating Glasses"]) {
     for (const n of ["Sam " + w, "Sam " + w.toUpperCase(), "Sam " + [...w.replace(/ /g, "")].join("."), "Sam " + [...w.replace(/ /g, "")].join(" "), "Sam " + w.slice(0, 2) + "\u200D" + w.slice(2)]) assert.ok(!name(n), JSON.stringify(n));
   }
-  for (const n of ["20", "\u0662\u0660", "Ins\u0443lin", "\u0422ake", "ins\u3164ulin", "\uff29\uff4e\uff53\uff55\uff4c\uff49\uff4e"]) assert.ok(!name(n), JSON.stringify(n));
-  for (const n of ["\u4f50\u3005\u6728", "O\u0060Brien", "Smith\u2013Jones", "Ann & Bob Lee", "J. R. Smith", "\u0418\u0432\u0430\u043d", "Unitas Meyer"]) assert.ok(name(n), n);
+  for (const n of ["20", "\u0662\u0660", "Ins\u0443lin", "\u0422ake", "ins\u3164ulin", "un\u0301\u05D5\u0301ts", "\u3164", "\uff29\uff4e\uff53\uff55\uff4c\uff49\uff4e"]) assert.ok(!name(n), JSON.stringify(n));
+  for (const n of ["\u4f50\u3005\u6728", "O\u0060Brien", "Smith\u2013Jones", "Ann & Bob Lee", "J. R. Smith", "\u0418\u0432\u0430\u043d", "Unitas Meyer", "Fiaspa Lantusi", "Aspartin Reed"]) assert.ok(name(n), n);
 });
 
 // ── the warning stays: on screen, on paper, and on every width ──────────────────────────────────

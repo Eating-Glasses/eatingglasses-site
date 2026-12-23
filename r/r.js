@@ -19,7 +19,7 @@
   // Every word a person reads on this page that the page itself wrote (not the report's words).
   var WORDS = {
     pageTitle: "Care team summary",
-    banner: "This page shows what is inside the link. Eating Glasses has not checked it and cannot confirm who made it or who sent it. It is observations only, not advice. Eating Glasses never gives a dose. It is a shorter summary than the full report.",
+    banner: "This page shows what is inside the link. Eating Glasses has not checked it and cannot confirm who made it or who sent it. A summary from Eating Glasses holds observations only, never advice and never a dose. It is a shorter summary than the full report.",
     madeOn: "Summary made on ",
     patient: "Patient: ",
     measures: "Measures",
@@ -66,7 +66,7 @@
   // The words a name may not hold. A Latin letter that is not a to z once accents are off (HOLE) counts as whichever letter the word needs, and i and l count as each other.
   var HOLE = "\u0001";
   function spelled(w) { return w.replace(/[a-z]/g, function (c) { return "[" + (c === "i" || c === "l" ? "il" : c) + HOLE + "]"; }); }
-  var NAME_WORD_LIST = /insulin unit units dose doses dosed dosage dosing bolus boluses basal tonight bedtime verified confirmed approved checked/.source; // words a name may not hold, never words the page says
+  var NAME_WORD_LIST = /insulin humalog novolog lispro aspart glargine degludec detemir lantus basaglar tresiba toujeo levemir fiasp lyumjev humulin novolin unit units dose doses dosed dosage dosing bolus boluses basal tonight bedtime verified confirmed approved checked/.source; // words a name may not hold, never words the page says
   var NAME_WORDS = new RegExp("(?:^|[^a-z" + HOLE + "])(?:(?:" + NAME_WORD_LIST.split(" ").map(spelled).join("|") + ")(?![a-z" + HOLE + "])|" + spelled(/inject/.source) + ")|" + spelled("eating") + "[^a-z" + HOLE + "]*" + spelled("glasses"), "i");
   // "U.n.i.t.s" and "u n i t s" read as one word
   function joinSingles(s) {
