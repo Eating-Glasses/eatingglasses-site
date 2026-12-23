@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const read = (p) => readFileSync(path.join(ROOT, p), "utf8");
+const read = (p) => readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const PAGES = [
   { slug: "overnight-lows", ref: "lp01" },
   { slug: "weekly-cgm-report", ref: "lp02" },
@@ -18,6 +18,18 @@ const SHOT = {
   "overnight-lows": { src: "/beta/img/beta-shot-overnight.png", alt: "A pattern opened: going low overnight, shown with sample data." },
   "weekly-cgm-report": { src: "", alt: null },
   "cgm-data-chatbot": { src: "/beta/img/beta-shot-today.png", alt: "The Today screen in Eating Glasses, shown with sample data." },
+};
+// the tester quote per page, word for word; an empty string means the page shows no quote
+const QUOTE = {
+  "overnight-lows": { text: "", by: "" },
+  "weekly-cgm-report": {
+    text: "[Eating Glasses] shows the... data that I already know, but it shows it in a way that I would not have seen.",
+    by: "Jonah, beta tester. Testers get free access. He knew he might be quoted.",
+  },
+  "cgm-data-chatbot": {
+    text: "I would download my data and I'll go plug it into [an AI chatbot]... And since getting this app, I haven't had to do that...",
+    by: "Kabir, beta tester. Testers get free access.",
+  },
 };
 const textOf = (html) => html
   .replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
@@ -67,7 +79,9 @@ for (const { slug, ref } of PAGES) {
     assert.ok(!existsSync(path.join(ROOT, slug, "shot.png")), "no placeholder file shipped");
     assert.ok(!/<figure|<img[^>]*shot/i.test(main), "no screenshot block in the static page");
     assert.ok(html.includes('class="show no-shot" id="show"'), "the no-image layout is the default");
-    assert.match(html, /var TESTER_QUOTE = "";/, "quote slot left empty");
+    assert.equal((html.match(/var TESTER_QUOTE = /g) || []).length, 1, "one quote constant");
+    assert.ok(html.includes(`  var TESTER_QUOTE = ${JSON.stringify(QUOTE[slug].text)};\n`), "the quote is exactly the expected words");
+    assert.ok(html.includes(`  var TESTER_QUOTE_BY = ${JSON.stringify(QUOTE[slug].by)};\n`), "the credit is exactly the expected words");
     assert.match(html, /id="testerQuote" hidden/);
   });
 

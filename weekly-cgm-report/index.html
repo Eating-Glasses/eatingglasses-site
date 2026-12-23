@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-7GCywnaHmTbk4oT5cGvp1j/tG2qsjG3jjNZsXWCsXvA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-trqS+DTx5jutcr8jAe0XYCF3EuR9VAlTSFdPnoJqeSM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <script>
 // If /notify.js did not load, nothing handled the press: say so instead of doing nothing.
 window.addEventListener("submit", function (e) {
@@ -34,7 +34,7 @@ window.addEventListener("submit", function (e) {
 <link rel="apple-touch-icon" href="/favicon.png?v=4" />
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css?v=6" />
-<link rel="stylesheet" href="/landing.css?v=2" />
+<link rel="stylesheet" href="/landing.css?v=3" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -100,13 +100,13 @@ window.addEventListener("submit", function (e) {
               <p>Eating Glasses finds the patterns in your own CGM data. It explains what they tend to mean, in plain language.</p>
               <p>It suggests small steps drawn from published research, with the source shown. Then it compares your own numbers before and after, so you can see what changed.</p>
             </div>
+            <!-- SLOT: the tester quote. Built by the script at the foot of this page ONLY when TESTER_QUOTE is filled in. -->
+            <div class="say tester-quote" id="testerQuote" hidden></div>
             <div class="card">
               <h3>Alongside Dexcom Clarity</h3>
               <p>Eating Glasses works alongside Dexcom Clarity. Keep using Clarity if it helps you. You can also bring a Clarity file into Eating Glasses.</p>
               <p class="small">Dexcom and Clarity are trademarks of Dexcom, Inc.</p>
             </div>
-            <!-- SLOT: the tester quote. Built by the script at the foot of this page ONLY when TESTER_QUOTE is filled in. -->
-            <div class="say tester-quote" id="testerQuote" hidden></div>
           </div>
         </div>
       </div>
@@ -211,15 +211,15 @@ window.addEventListener("submit", function (e) {
 })();
 (function () {
   "use strict";
-  // SLOT: the tester quote. Empty means nothing renders. When permission arrives, fill in the two lines below and nothing else.
+  // SLOT: the tester quote. Empty means nothing renders.
   // TESTER_QUOTE: the quote text, without quotation marks.
-  // TESTER_QUOTE_BY: how the tester is credited, for example "Beta tester, type 1". Optional.
-  var TESTER_QUOTE = "";
-  var TESTER_QUOTE_BY = "";
+  // TESTER_QUOTE_BY: how the tester is credited, for example "First name, beta tester. Testers get free access."
+  var TESTER_QUOTE = "[Eating Glasses] shows the... data that I already know, but it shows it in a way that I would not have seen.";
+  var TESTER_QUOTE_BY = "Jonah, beta tester. Testers get free access. He knew he might be quoted.";
   var box = document.getElementById("testerQuote");
   var q = (TESTER_QUOTE || "").trim();
   if (!box || !q) return;
-  var p = document.createElement("p"); p.className = "quote"; p.textContent = "\u201c" + q + "\u201d";
+  var p = document.createElement("blockquote"); p.className = "quote"; p.textContent = "\u201c" + q + "\u201d";
   box.appendChild(p);
   var by = (TESTER_QUOTE_BY || "").trim();
   if (by) { var b = document.createElement("p"); b.className = "by k"; b.textContent = by; box.appendChild(b); }
