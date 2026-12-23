@@ -12,12 +12,16 @@ const read = (p) => readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\
 const FREE = "Testers get free access.";
 
 const HOME_TOP = {
-  text: "I don't know what I expected, but [Eating Glasses] was a lot smarter than I thought it would be.",
+  text: "I would pay for [Eating Glasses]... it's actually useful... I don't know what I expected, but it was a lot smarter than I thought it would be.",
   by: `Mary, beta tester. ${FREE}`,
 };
 const HOME_FOOT = {
   text: "[Eating Glasses is] a great idea and it's something that I've always wished existed.",
   by: `Kabir, beta tester. ${FREE}`,
+};
+const JOIN = {
+  text: "I thought [Eating Glasses] was really cool. And I'm going to share it with my friend...",
+  by: `Mary, beta tester. ${FREE}`,
 };
 // pages whose script draws the quote: `after` and `before` are what the quote sits between
 const DRAWN = {
@@ -37,7 +41,7 @@ const DRAWN = {
     after: "It suggests small steps drawn from published research", before: "<h3>Alongside Dexcom Clarity</h3>",
   },
 };
-const ALL = [HOME_TOP, HOME_FOOT, ...Object.values(DRAWN)];
+const ALL = [HOME_TOP, HOME_FOOT, JOIN, ...Object.values(DRAWN)];
 
 const figure = (html, cls) => {
   const found = [...html.matchAll(new RegExp(`<figure class="${cls}">([\\s\\S]*?)</figure>`, "g"))];
@@ -63,6 +67,13 @@ test("home: the quote in About Eating Glasses, word for word, just before the co
   const q = figure(html, "say-quote");
   assert.deepEqual({ text: q.text, by: q.by }, HOME_FOOT);
   inOrder(html, ">About Eating Glasses</h2>", '<figure class="say-quote">', "</figure>\n          <p>Questions or press:");
+});
+
+test("sign-up: Mary's quote, word for word, at the top of the form and above every question", () => {
+  const html = read("beta/index.html");
+  const q = figure(html, "say join-quote");
+  assert.deepEqual({ text: q.text, by: q.by }, JOIN);
+  inOrder(html, '<div class="panel" id="join">\n        <figure class="say join-quote">', "</figure>", '<form id="joinForm" novalidate>');
 });
 
 // Runs the page's own quote code against a small stand-in for the document.
