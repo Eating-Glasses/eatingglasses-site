@@ -37,7 +37,9 @@
   .shots .fine{ font-size:14px; line-height:1.4; font-weight:560; color:var(--ink); margin:10px 0 0; }
   .tester-quote{ margin:16px 0 0; }
   .tester-quote .quote{ font-size:17.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
-  .tester-quote .who{ margin:0; font-size:13.5px; }
+  .tester-quote .who, .join-quote .who{ margin:0; font-size:13.5px; }
+  .join-quote{ margin:0 0 22px; }
+  .join-quote .quote{ font-size:17.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
   .install{ background:var(--sand); border:2px solid var(--ink); border-radius:16px; padding:18px 18px 16px; margin:0 0 18px; }
   .install[hidden]{ display:none; }
   .install h3{ font-size:24px; letter-spacing:-.03em; line-height:1.1; color:var(--ink); margin:0 0 12px; }
@@ -332,6 +334,10 @@
         </section>
 
       <div class="panel" id="join">
+        <figure class="say join-quote">
+          <blockquote class="quote">“I thought [Eating Glasses] was really cool. And I'm going to share it with my friend...”</blockquote>
+          <figcaption class="who k">Mary, beta tester. Testers get free access.</figcaption>
+        </figure>
 
         <div id="statusBanner" class="status-banner" role="alert" aria-live="polite"></div>
 

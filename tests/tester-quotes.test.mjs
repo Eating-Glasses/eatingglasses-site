@@ -11,13 +11,18 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const FREE = "Testers get free access.";
 
+// The home page line says "I would pay", so its credit also names the discount testers were offered.
 const HOME_TOP = {
-  text: "I don't know what I expected, but [Eating Glasses] was a lot smarter than I thought it would be.",
-  by: `Mary, beta tester. ${FREE}`,
+  text: "I would pay for [Eating Glasses]... it's actually useful... I don't know what I expected, but it was a lot smarter than I thought it would be.",
+  by: "Mary, beta tester. Testers get free access, then a discount.",
 };
 const HOME_FOOT = {
   text: "[Eating Glasses is] a great idea and it's something that I've always wished existed.",
   by: `Kabir, beta tester. ${FREE}`,
+};
+const JOIN = {
+  text: "I thought [Eating Glasses] was really cool. And I'm going to share it with my friend...",
+  by: `Mary, beta tester. ${FREE}`,
 };
 // pages whose script draws the quote: `after` and `before` are what the quote sits between
 const DRAWN = {
@@ -37,7 +42,7 @@ const DRAWN = {
     after: "It suggests small steps drawn from published research", before: "<h3>Alongside Dexcom Clarity</h3>",
   },
 };
-const ALL = [HOME_TOP, HOME_FOOT, ...Object.values(DRAWN)];
+const ALL = [HOME_TOP, HOME_FOOT, JOIN, ...Object.values(DRAWN)];
 
 const figure = (html, cls) => {
   const found = [...html.matchAll(new RegExp(`<figure class="${cls}">([\\s\\S]*?)</figure>`, "g"))];
@@ -63,6 +68,13 @@ test("home: the quote in About Eating Glasses, word for word, just before the co
   const q = figure(html, "say-quote");
   assert.deepEqual({ text: q.text, by: q.by }, HOME_FOOT);
   inOrder(html, ">About Eating Glasses</h2>", '<figure class="say-quote">', "</figure>\n          <p>Questions or press:");
+});
+
+test("sign-up: Mary's quote, word for word, at the top of the form and above every question", () => {
+  const html = read("beta/index.html");
+  const q = figure(html, "say join-quote");
+  assert.deepEqual({ text: q.text, by: q.by }, JOIN);
+  inOrder(html, '<div class="panel" id="join">\n        <figure class="say join-quote">', "</figure>", '<form id="joinForm" novalidate>');
 });
 
 // Runs the page's own quote code against a small stand-in for the document.
@@ -104,7 +116,7 @@ for (const [file, want] of Object.entries(DRAWN)) {
 }
 
 test("every credit is a first name, the role, then the free access line", () => {
-  for (const q of ALL) assert.match(q.by, /^[A-Z][a-z]+, beta tester\. Testers get free access\.( (He|She) knew (he|she) might be quoted\.)?$/);
+  for (const q of ALL) assert.match(q.by, /^[A-Z][a-z]+, beta tester\. Testers get free access(, then a discount)?\.( (He|She) knew (he|she) might be quoted\.)?$/);
 });
 
 test("the quotes hold no dash, no digit, no dose word and no chatbot by name", () => {
@@ -127,6 +139,7 @@ test("a quote is never on the site without its credit, and is on one page only",
     const gap = html.slice(html.indexOf(q.text) + q.text.length, html.indexOf(q.by, html.indexOf(q.text)));
     assert.ok(html.includes(q.by) && gap.length < 80, "the credit comes right after");
   }
+  assert.ok(/would pay/.test(HOME_TOP.text) && /then a discount/.test(HOME_TOP.by), "a line about paying names the discount");
   // structured data and llms.txt carry no quote, because the credit would be lost there
   for (const f of pages) for (const m of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.ok(!/beta tester/i.test(m[1]), f);
   assert.ok(!/beta tester/i.test(read("llms.txt")));
