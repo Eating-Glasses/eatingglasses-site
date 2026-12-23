@@ -1,0 +1,4 @@
+Contact: mailto:support@eatingglasses.com
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://eatingglasses.com/.well-known/security.txt

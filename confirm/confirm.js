@@ -1,6 +1,6 @@
 /* eatingglasses.com/confirm: the page the stop link in a tester's email opens (S96 step 2, section D4 of the sign-up sheet).
  *
- * The day-2 install email ends "Stop these emails with one tap: https://eatingglasses.com/confirm/?s=<token>". This page shows one button. OPENING THE PAGE SENDS NOTHING
+ * The day-2 install email ends "Stop these emails with one tap: https://eatingglasses.com/confirm/?s=<token>" (the page also reads #s=<token>). This page shows one button. OPENING THE PAGE SENDS NOTHING
  * (a mail scanner or a link preview opens links; a reload costs nothing): ONLY a tap on the button sends ONE request, a POST {action:"stop", token} to the
  * beta-onboarding Edge Function, which pauses that person (paused, never deleted).
  *
@@ -141,10 +141,23 @@
     };
   }
 
+  // The link token may sit after "#" (a part of the address that is never sent to a server) or after "?" (earlier links).
+  function tokenFromAddress(location) {
+    return tokenFromSearch("?" + String((location && location.hash) || "").slice(1)) || tokenFromSearch(location && location.search);
+  }
+
+  // The address is the link. "Skip to content" moves the focus and leaves the address alone; another link opened in this tab starts the page again with it.
+  function keepLink(win, read) {
+    var doc = win.document, skip = doc.querySelector && doc.querySelector("a.skip"), main = doc.getElementById("main"), opened = read();
+    if (skip && main) skip.addEventListener("click", function (e) { e.preventDefault(); main.setAttribute("tabindex", "-1"); main.focus(); });
+    if (win.addEventListener) win.addEventListener("hashchange", function () { if (read() !== opened) win.location.reload(); });
+  }
+
   function boot(win) {
     win = win || window;
+    keepLink(win, function () { return tokenFromAddress(win.location); });
     return start({
-      token: tokenFromSearch(win.location.search),
+      token: tokenFromAddress(win.location),
       api: createApi(function (u, o) { return win.fetch(u, o); }),
       ui: createDomUi(win.document, win.document.getElementById("app"))
     });
