@@ -336,7 +336,7 @@ test("every one-character change to the frozen link is refused: none opens, so n
 const LIST = require("../r/sentences.js");
 const canon = (v) => (Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v));
 // the app repo pins the same hash of its copy; the number is the ?v= the page loads the list with, so a changed list is never served under an old number
-const PIN = { v: 2, sha256: "ab21c9f15810f615c322ce2637f692330388cc13803b679d55010156b21605fa" };
+const PIN = { v: 3, sha256: "2b4fae90adc02dd0522f651009f09be595c6856c2ab17780909af007867f16da" };
 
 test("the list is the one both sides pinned, loaded under its own version number", () => {
   assert.equal(createHash("sha256").update(canon(LIST)).digest("hex"), PIN.sha256, "the list changed: raise ?v= in r/index.html, pin both here, and pin the same hash in the app");
@@ -355,6 +355,28 @@ test("no entry is ever removed or narrowed: the frozen list stays a subset", () 
     for (const note of a.notes) assert.ok(LIST.tiles[label].notes.includes(note), label + ": " + note);
   }
   for (const q of frozen.questions) assert.ok(LIST.questions.includes(q), q);
+});
+
+test("a link draws the morning sections: beside another section, on their own, and as an older link worded them", () => {
+  const NEW_RISE = "Mean glucose ~60 mg/dL higher in the 2 h after wake than in the 2 h ending 1 h before wake, with the last 30 min of the 2 h no more than 10 mg/dL under the first 30, on ~60% of mornings (pronounced). Wake-anchored windows, not fixed clock hours.";
+  const NEW_FINDING = "In two insulin-pump trials (33 people with type 1, dawn defined by a rise in overnight insulin requirement, not by glucose), 52% met that definition (Ostrovski 2020, PMID 31630987). Eating Glasses counts a morning as risen when its wake-window mean exceeds its preceding-window mean by more than 10 mg/dL and the last 30 min of the wake window are not more than 10 mg/dL under the first 30 min. It surfaces this pattern only when that holds on at least 30% of the mornings read, on more of them than were up around the wake time and coming down by the end of that window, with a mean rise of at least 15 mg/dL that continues past the wake time: its own deliberately conservative detection floor for observation, not a cited clinical threshold.";
+  const DOWN = "On ~60% of mornings, glucose was already up at the wake time and coming down over the next 2 h: the 30 min around the wake time averaged ~22 mg/dL higher than the 2 h ending 1 h before it, and the last 30 min of the 2 h were more than 10 mg/dL under the first 30. Wake-anchored windows, not fixed clock hours.";
+  const OLD_RISE = "Mean glucose ~42 mg/dL higher in the 2 h after wake than in the 2 h ending 1 h before wake, on ~80% of mornings. Wake-anchored windows, not fixed clock hours.";
+  const rise = { title: "Morning rise around waking", text: NEW_RISE };
+  const cases = [
+    [...GOOD.observations, rise],
+    [rise],
+    [{ title: "Already up by morning, then comes down", text: DOWN }],
+    [{ title: rise.title, text: NEW_FINDING }],
+    [{ title: "Morning rise around waking", text: OLD_RISE + "\n" + LIST.observations["Morning rise around waking"].finding }],
+  ];
+  for (const observations of cases) {
+    const p = page(hashOf(encode({ ...GOOD, observations })));
+    assert.ok(p.res.ok, observations.map((o) => o.title).join(", "));
+    const drawn = p.app.textContent;
+    for (const o of observations) for (const line of [o.title, ...o.text.split("\n")]) assert.ok(drawn.includes(line), line);
+  }
+  assert.ok(!V.decodeFragment(hashOf(encode({ ...GOOD, observations: [{ title: rise.title, text: "Mornings look fine." }] }))).ok, "a sentence the app did not write is refused");
 });
 
 test("no entry in the list holds a dose, unit or instruction word outside a few named phrases", () => {

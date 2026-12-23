@@ -42,7 +42,9 @@
   },
   "Morning rise around waking": {
    "lines": [
-    "Mean glucose ~# mg/dL higher in the 2 h after wake than in the 2 h ending 1 h before wake, on ~#% of mornings[ (pronounced)]. Wake-anchored windows, not fixed clock hours."
+    "Mean glucose ~# mg/dL higher in the 2 h after wake than in the 2 h ending 1 h before wake, on ~#% of mornings[ (pronounced)]. Wake-anchored windows, not fixed clock hours.",
+    "Mean glucose ~# mg/dL higher in the 2 h after wake than in the 2 h ending 1 h before wake, with the last 30 min of the 2 h no more than 10 mg/dL under the first 30, on ~#% of mornings[ (pronounced)]. Wake-anchored windows, not fixed clock hours.",
+    "In two insulin-pump trials (33 people with type 1, dawn defined by a rise in overnight insulin requirement, not by glucose), 52% met that definition (Ostrovski 2020, PMID 31630987). Eating Glasses counts a morning as risen when its wake-window mean exceeds its preceding-window mean by more than 10 mg/dL and the last 30 min of the wake window are not more than 10 mg/dL under the first 30 min. It surfaces this pattern only when that holds on at least 30% of the mornings read, on more of them than were up around the wake time and coming down by the end of that window, with a mean rise of at least 15 mg/dL that continues past the wake time: its own deliberately conservative detection floor for observation, not a cited clinical threshold."
    ],
    "finding": "In two insulin-pump trials (33 people with type 1, dawn defined by a rise in overnight insulin requirement, not by glucose), 52% met that definition (Ostrovski 2020, PMID 31630987). Eating Glasses counts a morning as risen when its wake-window mean exceeds its preceding-window mean by more than 10 mg/dL, and surfaces this pattern only when that holds on at least 30% of classified mornings with a mean rise of at least 15 mg/dL: its own deliberately conservative detection floor for observation, not a cited clinical threshold."
   },
@@ -105,6 +107,22 @@
     "On the days the sensor reads every 15 minutes, readings up to # min apart are merged into one episode."
    ],
    "finding": "This is a comparison of the patient against their own earlier episodes in the same window, and it is not graded against a consensus target. An episode here is the span from the first to the last sensor reading above 180 in a run where consecutive readings above 180 are no more than 15 min apart (or the longer gap stated in the facts above, for a sensor that reads every 15 minutes), so it can bridge brief returns below 180. Eating Glasses surfaces the pattern only when the recent median is at least 1.5 times the earlier median AND at least 45 minutes longer, over a window of at least 21 days carrying at least 5 earlier and 3 recent episodes: its detection floors for observation, not cited clinical thresholds."
+  },
+  "Already up by morning, then comes down": {
+   "lines": [
+    "On ~#% of mornings, glucose was already up at the wake time and coming down over the next 2 h: the 30 min around the wake time averaged {~#|more than 10} mg/dL higher than the 2 h ending 1 h before it, and the last 30 min of the 2 h were more than 10 mg/dL under the first 30. Wake-anchored windows, not fixed clock hours."
+   ]
+  },
+  "Rise around waking": {
+   "lines": [
+    "Mean glucose ~# mg/dL higher in the 2 h after wake than in the 2 h ending 1 h before wake, with the last 30 min of the 2 h no more than 10 mg/dL under the first 30, on ~#% of days[ (pronounced)]. Wake-anchored windows, not fixed clock hours."
+   ],
+   "finding": "In two insulin-pump trials (33 people with type 1, dawn defined by a rise in overnight insulin requirement, not by glucose), 52% met that definition (Ostrovski 2020, PMID 31630987). Eating Glasses counts a day as risen when its wake-window mean exceeds its preceding-window mean by more than 10 mg/dL and the last 30 min of the wake window are not more than 10 mg/dL under the first 30 min. It surfaces this pattern only when that holds on at least 30% of the days read, on more of them than were up around the wake time and coming down by the end of that window, with a mean rise of at least 15 mg/dL that continues past the wake time: its own deliberately conservative detection floor for observation, not a cited clinical threshold."
+  },
+  "Already up around the time of waking, then comes down": {
+   "lines": [
+    "On ~#% of days, glucose was already up at the wake time and coming down over the next 2 h: the 30 min around the wake time averaged {~#|more than 10} mg/dL higher than the 2 h ending 1 h before it, and the last 30 min of the 2 h were more than 10 mg/dL under the first 30. Wake-anchored windows, not fixed clock hours."
+   ]
   }
  },
  "questions": [
