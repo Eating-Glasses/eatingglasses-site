@@ -22,7 +22,7 @@ h2.label{ font-size:clamp(32px,8vw,52px); letter-spacing:-.05em; line-height:1; 
 .shots .fine{ font-size:13.5px; line-height:1.4; font-weight:500; color:var(--muted); margin:2px 0 0; text-align:center; }
 
 /* the tester quote: built by the page script only when the TESTER_QUOTE constant is filled in */
-.tester-quote{ margin:20px 0 0; }
+.tester-quote{ margin:0; }
 .tester-quote .quote{ font-size:18px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
 .tester-quote .by{ margin:0; text-transform:none; letter-spacing:.04em; font-size:13.5px; }
 

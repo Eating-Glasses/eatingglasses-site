@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="/favicon.png?v=4" />
 <link rel="preload" href="/fonts/Geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css?v=6" />
-<link rel="stylesheet" href="/landing.css?v=2" />
+<link rel="stylesheet" href="/landing.css?v=3" />
 <style>
   .long .card p{ font-size:17px; line-height:1.55; color:var(--ink); font-weight:480; letter-spacing:-.006em; margin:0 0 12px; max-width:68ch; }
   .long .card p:last-child{ margin-bottom:0; }
@@ -232,13 +232,13 @@
   "use strict";
   // SLOT: the tester quote. Empty means nothing renders. When permission arrives, fill in the two lines below and nothing else.
   // TESTER_QUOTE: the quote text, without quotation marks.
-  // TESTER_QUOTE_BY: how the tester is credited, for example "Beta tester, type 1". Optional.
+  // TESTER_QUOTE_BY: how the tester is credited, for example "First name, beta tester. Testers get free access."
   var TESTER_QUOTE = "";
   var TESTER_QUOTE_BY = "";
   var box = document.getElementById("testerQuote");
   var q = (TESTER_QUOTE || "").trim();
   if (!box || !q) return;
-  var p = document.createElement("p"); p.className = "quote"; p.textContent = "\u201c" + q + "\u201d";
+  var p = document.createElement("blockquote"); p.className = "quote"; p.textContent = "\u201c" + q + "\u201d";
   box.appendChild(p);
   var by = (TESTER_QUOTE_BY || "").trim();
   if (by) { var b = document.createElement("p"); b.className = "by k"; b.textContent = by; box.appendChild(b); }

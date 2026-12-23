@@ -78,7 +78,7 @@ test("FreeStyle Libre and Medtronic: the wording they had before this PR (Libre:
   for (const id of ["libre", "medtronic"]) {
     const t = card(id);
     assert.ok(!/You need a computer|Plan on|10 to 15|minute/i.test(t), `${id}: no "you need a computer" and no minutes figure`);
-    assert.ok(t.includes(`tap "My CGM isn't in Apple Health"`), `${id}: the exit label`);
+    assert.ok(t.includes(`tap "I use FreeStyle Libre, Medtronic or another CGM"`), `${id}: the exit label`);
   }
   assert.ok(card("libre").includes("Get your file Use a computer. It is the simplest way. Open libreview.com."), "Libre: the app's own first step, as on main");
   assert.ok(card("medtronic").includes("Get your file (easiest on a computer)"), "Medtronic: the heading it had on main");

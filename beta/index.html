@@ -37,7 +37,9 @@
   .shots .fine{ font-size:14px; line-height:1.4; font-weight:560; color:var(--ink); margin:10px 0 0; }
   .tester-quote{ margin:16px 0 0; }
   .tester-quote .quote{ font-size:17.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
-  .tester-quote .who{ margin:0; font-size:13.5px; }
+  .tester-quote .who, .join-quote .who{ margin:0; font-size:13.5px; }
+  .join-quote{ margin:0 0 22px; }
+  .join-quote .quote{ font-size:17.5px; line-height:1.5; font-weight:520; letter-spacing:-.012em; color:var(--ink); margin:0 0 8px; }
   .install{ background:var(--sand); border:2px solid var(--ink); border-radius:16px; padding:18px 18px 16px; margin:0 0 18px; }
   .install[hidden]{ display:none; }
   .install h3{ font-size:24px; letter-spacing:-.03em; line-height:1.1; color:var(--ink); margin:0 0 12px; }
@@ -332,6 +334,10 @@
         </section>
 
       <div class="panel" id="join">
+        <figure class="say join-quote">
+          <blockquote class="quote">“I thought [Eating Glasses] was really cool. And I'm going to share it with my friend...”</blockquote>
+          <figcaption class="who k">Mary, beta tester. Testers get free access.</figcaption>
+        </figure>
 
         <div id="statusBanner" class="status-banner" role="alert" aria-live="polite"></div>
 
@@ -585,11 +591,11 @@
 
   // ── S89 SLOTS: edit ONLY these three lines when the inputs arrive. ──────────
   // TESTER_QUOTE: the quote text, without quotation marks. Empty = no quote block on the page.
-  // TESTER_QUOTE_BY: how the tester is credited, e.g. "Beta tester, type 1". Optional.
+  // TESTER_QUOTE_BY: how the tester is credited, e.g. "First name, beta tester. Testers get free access."
   // TESTFLIGHT_URL: the public link of the "Sign-up page" group, https://testflight.apple.com/join/...
   //   Empty = the success screen is exactly what it was before. Any other host is ignored.
   var TESTER_QUOTE = "I've been experiencing a lot of overnight lows... I hadn't noticed a pattern off the top of my head... What [Eating Glasses] did a really, really good job of is actually quantifying the exact time that [the low] was happening.";
-  var TESTER_QUOTE_BY = "Kabir, beta tester";
+  var TESTER_QUOTE_BY = "Kabir, beta tester. Testers get free access.";
   var TESTFLIGHT_URL = "https://testflight.apple.com/join/yFRJ9hD2";
 
   var form = document.getElementById("joinForm");
@@ -813,7 +819,7 @@
     var q = (TESTER_QUOTE || "").trim();
     var box = document.getElementById("testerQuote");
     if (!q || !box) return;
-    var p = document.createElement("p"); p.className = "quote"; p.textContent = "“" + q + "”";
+    var p = document.createElement("blockquote"); p.className = "quote"; p.textContent = "“" + q + "”";
     box.appendChild(p);
     var by = (TESTER_QUOTE_BY || "").trim();
     if (by) { var w = document.createElement("p"); w.className = "who k"; w.textContent = by; box.appendChild(w); }
