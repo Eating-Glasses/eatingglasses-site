@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /r/
 
 User-agent: OAI-SearchBot
 Allow: /

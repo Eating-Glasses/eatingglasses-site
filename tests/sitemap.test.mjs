@@ -47,9 +47,9 @@ test("no noindex page is listed", () => {
   }
 });
 
-test("the stop page /confirm/ is in neither sitemap.xml nor llms.txt nor a robots Disallow (noindex needs it crawlable)", () => {
+test("the stop page /confirm/ is in neither sitemap.xml nor llms.txt nor a robots Disallow (noindex needs it crawlable); the only Disallow is the viewer /r/", () => {
   for (const f of ["sitemap.xml", "llms.txt"]) assert.ok(!/\/confirm\b/.test(readFileSync(path.join(ROOT, f), "utf8")), f + " must not list /confirm/");
-  assert.ok(!/Disallow/i.test(readFileSync(path.join(ROOT, "robots.txt"), "utf8")), "robots.txt blocks nothing: the page's own noindex is what keeps it out");
+  assert.deepEqual([...readFileSync(path.join(ROOT, "robots.txt"), "utf8").matchAll(/^Disallow:.*$/gm)].map((m) => m[0]), ["Disallow: /r/"], "robots.txt blocks only the care team viewer /r/ (its summary is in the part after the #, which a crawler never receives); /confirm/ stays crawlable so its noindex is read");
 });
 
 test("llms.txt links every sitemap page", () => {
