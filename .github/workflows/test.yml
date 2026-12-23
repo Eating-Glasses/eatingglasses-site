@@ -1,0 +1,21 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap test reads each file's last commit date
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # jsdom goes outside the checkout: the site has no package.json and gains none
+      - run: mkdir -p "$RUNNER_TEMP/dom" && cd "$RUNNER_TEMP/dom" && npm init -y >/dev/null && npm i --no-save --ignore-scripts jsdom@29
+      - run: JSDOM_DIR="$RUNNER_TEMP/dom" node --test --test-concurrency=1 tests/*.test.mjs

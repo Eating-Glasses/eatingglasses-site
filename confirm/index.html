@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hT7z7OMG9lR9CEtnBo0JZR2lIg1JVHSLevxYEaDCZjI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Stop the install emails | Eating Glasses</title>
 <!-- A link from a tester's email: never indexed, and the address (it carries the stop token) is never sent on as a referrer. Opening this page sends nothing; only the button does. -->
@@ -16,12 +17,15 @@
 /* /confirm: orange panel, one outlined white card, the same look as /approve. One message, at most one button. */
   body{ min-height:100vh; display:flex; flex-direction:column; } /* a short state (a plain message) keeps the footer at the bottom of the screen */
   main{ flex:1; display:flex; }
+  main:focus{ outline:none; } /* "Skip to content" puts the focus here */
   .fb-field{ flex:1; width:100%; }
   .panel{ background:#fff; border-radius:20px; box-shadow:var(--shadow); padding:26px 18px 24px; color:var(--body); }
   .fb-title{ font-size:clamp(28px,7.6vw,40px); letter-spacing:-.045em; line-height:1.06; margin:0 0 12px; }
   .fb-title:focus{ outline:none; }
   .step-sub{ font-size:17px; line-height:1.5; color:var(--body); margin:0 0 6px; }
   .fb-loading{ font-size:17px; color:var(--muted); margin:0; padding:10px 0; }
+  #app:empty::before{ content:"Loading..."; font-size:17px; color:var(--muted); } /* the live region stays empty until the script fills it; the card does not look empty */
+  @media (scripting:none){ #app:empty{ display:none; } }
   .fb-msg p{ font-size:17px; line-height:1.55; color:var(--body); margin:0; }
   .fb-msg.ok .fb-title::after{ content:""; display:block; width:56px; height:6px; border-radius:3px; background:var(--orange); margin-top:16px; }
   .rehearsal{ font-size:15.5px; line-height:1.45; font-weight:600; color:var(--ink); background:var(--sand); border-left:6px solid var(--orange); border-radius:6px 14px 14px 6px; padding:12px 14px; margin:16px 0 0; }
@@ -31,6 +35,7 @@
   .hint{ font-size:14.5px; line-height:1.45; color:var(--muted); margin:14px 0 0; }
   .status-banner{ display:none; border-radius:14px; padding:14px 16px; font-size:15.5px; font-weight:600; line-height:1.45; margin:18px 0 0; }
   .status-banner.show{ display:block; }
+  #app.status-banner{ margin:0; }
   .status-banner.err{ background:#fef2f2; border:2px solid #b91c1c; color:#991b1b; }
   @media (min-width:600px){
     .panel{ padding:38px 36px 34px; }
@@ -67,6 +72,13 @@
     </div>
   </footer>
 <script src="/confirm/confirm.js?v=1"></script>
-<script>EGConfirm.boot(window);</script>
+<script>
+try { EGConfirm.boot(window); } catch (e) { // the script file above did not load, or stopped at the start
+  var card = document.getElementById("app");
+  card.textContent = "This page did not load. Reload the page, or reply to the email with this link and say stop.";
+  card.className = "status-banner err show";
+  throw e; // and the console keeps it
+}
+</script>
 </body>
 </html>

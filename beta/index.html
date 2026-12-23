@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+DGa6vfs5uVfvop3JfxPzp2OKvEILK/memA6K72EKM4=' 'sha256-wMk8UvhIgqYpHX3MRj48isvqS3i0EVIu5+24tsdO3Uo=' 'sha256-1iNNnO8M0DfdrJ1oAsg6bDvE69IjB3Fbnx0XLPUvSCk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<script>
+// If the form's own script (at the end of the page) did not run, nothing handles a press: say so instead of doing nothing.
+(function () {
+  function say(e) {
+    var form = document.getElementById("joinForm"), banner = document.getElementById("statusBanner");
+    if (window.EG_BETA_READY || !form || !form.contains(e.target)) { return; }
+    if (e.type === "click" && !e.target.closest("button")) { return; }
+    e.preventDefault();
+    banner.textContent = "This form did not load. Reload the page and try again.";
+    banner.className = "status-banner show err";
+    banner.scrollIntoView({ block: "center" });
+  }
+  document.addEventListener("click", say);
+  document.addEventListener("submit", say);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Join the Eating Glasses beta</title>
 <meta name="description" content="Join the Eating Glasses beta for iPhone. It finds the patterns in your CGM data, matches them to wellness steps with sources, and shows what changed. No manual logging." />
@@ -335,7 +352,9 @@
 
         <div id="statusBanner" class="status-banner" role="alert" aria-live="polite"></div>
 
-        <form id="joinForm" novalidate>
+        <noscript><p class="errtext">This form needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+        <form id="joinForm" method="post" novalidate>
 
           <!-- Honeypot: real visitors never see this field. Bots that fill every
                input tend to fill this one too, and the function silently no-ops
@@ -574,6 +593,7 @@
     </div>
   </footer>
 
+<!-- After any edit in the script below, run: node scripts/csp.mjs (until then the browser refuses the script) -->
 <script>
 (function () {
   "use strict";
@@ -960,6 +980,9 @@
         submitBtn.textContent = "Join the beta";
       });
   });
+
+  // The form works from here on, so the script in the head stays out of it. A press made before now may have left its line up: take it down.
+  if (typeof window !== "undefined") { window.EG_BETA_READY = true; clearBanner(); }
 })();
 </script>
 </body>
