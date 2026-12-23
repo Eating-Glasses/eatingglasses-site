@@ -1,6 +1,6 @@
 /* eatingglasses.com/feedback: the personal feedback form (S82; tester feedback kit v4, approved by Justin 10-28).
  *
- * A tester arrives from an email at /feedback/?t=<token>. This script asks the feedback-submit Edge Function what that link opens ({action:"check"}), draws the
+ * A tester arrives from an email at /feedback/#t=<token> (or ?t=<token>). This script asks the feedback-submit Edge Function what that link opens ({action:"check"}), draws the
  * form it answers with, and posts the answers back. THE PAGE HOLDS NO QUESTION TEXT: the wording, the options, the order and the validation live in one place,
  * cd-preview/supabase-functions/feedback-submit/forms.ts, and arrive here as data, so the page can never drift from the approved questions.
  *
@@ -393,10 +393,23 @@
     return ui;
   }
 
+  // The link token may sit after "#" (a part of the address that is never sent to a server) or after "?" (earlier links).
+  function tokenFromAddress(location) {
+    return tokenFromSearch("?" + String((location && location.hash) || "").slice(1)) || tokenFromSearch(location && location.search);
+  }
+
+  // The address is the link. "Skip to content" moves the focus and leaves the address alone; another link opened in this tab starts the page again with it.
+  function keepLink(win, read) {
+    var doc = win.document, skip = doc.querySelector && doc.querySelector("a.skip"), main = doc.getElementById("main"), opened = read();
+    if (skip && main) skip.addEventListener("click", function (e) { e.preventDefault(); main.setAttribute("tabindex", "-1"); main.focus(); });
+    if (win.addEventListener) win.addEventListener("hashchange", function () { if (read() !== opened) win.location.reload(); });
+  }
+
   // ── boot: wire the real page ─────────────────────────────────────────────────────────────────────────────────
   function boot(win) {
     win = win || window;
-    var token = tokenFromSearch(win.location.search);
+    var token = tokenFromAddress(win.location);
+    keepLink(win, function () { return tokenFromAddress(win.location); });
     var storage = null;
     try { storage = win.sessionStorage; } catch (e) { storage = null; }
     return start({
