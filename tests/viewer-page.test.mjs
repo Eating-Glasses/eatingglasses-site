@@ -378,7 +378,7 @@ test("a number slot takes a number and nothing else", () => {
 test("the name rule refuses each dose and checked word, spelled out, joined or in wide letters, and keeps real names", () => {
   const name = (n) => V.decodeFragment(encode({ ...GOOD, name: n })).ok;
   for (const w of ["insulin", "unit", "units", "dose", "dosed", "dosage", "dosing", "bolus", "boluses", "basal", "inject", "injecting", "tonight", "bedtime", "verified", "confirmed", "approved", "checked", "Eating Glasses"]) {
-    for (const n of ["Sam " + w, "Sam " + w.toUpperCase(), "Sam " + [...w.replace(/ /g, "")].join("."), "Sam " + w.slice(0, 2) + "\u200D" + w.slice(2)]) assert.ok(!name(n), JSON.stringify(n));
+    for (const n of ["Sam " + w, "Sam " + w.toUpperCase(), "Sam " + [...w.replace(/ /g, "")].join("."), "Sam " + [...w.replace(/ /g, "")].join(" "), "Sam " + w.slice(0, 2) + "\u200D" + w.slice(2)]) assert.ok(!name(n), JSON.stringify(n));
   }
   for (const n of ["20", "\u0662\u0660", "Ins\u0443lin", "\u0422ake", "ins\u3164ulin", "\uff29\uff4e\uff53\uff55\uff4c\uff49\uff4e"]) assert.ok(!name(n), JSON.stringify(n));
   for (const n of ["\u4f50\u3005\u6728", "O\u0060Brien", "Smith\u2013Jones", "Ann & Bob Lee", "J. R. Smith", "\u0418\u0432\u0430\u043d", "Unitas Meyer"]) assert.ok(name(n), n);
@@ -410,6 +410,15 @@ test("with JavaScript off, the opening line is not shown above the line that say
   assert.match(HTML, /<p class="fb-loading r-wait">Opening the summary\.<\/p>/);
   assert.match(HTML, /<noscript><link rel="stylesheet" href="\/r\/noscript\.css" \/>/);
   assert.match(read("r/noscript.css"), /\.r-wait\{ display:none; \}/);
+});
+
+test("if the viewer itself never arrives, the opening line is followed after a while by the line that says so", () => {
+  const said = V.WORDS.states.noreader.title + ". " + V.WORDS.states.noreader.body;
+  assert.ok(HTML.includes('<div id="app"><p class="fb-loading r-wait">Opening the summary.</p><p class="fb-loading r-late">' + said + "</p></div>"), "inside #app, so drawing clears it");
+  const css = read("r/r.css");
+  assert.match(css, /\.r-late\{ visibility:hidden; animation:r-late 0s 10s forwards !important; \}/, "!important: site.css turns animations off under reduced motion");
+  assert.match(css, /@keyframes r-late\{ to\{ visibility:visible; \} \}/);
+  assert.match(read("r/noscript.css"), /\.r-late\{ display:none; \}/);
 });
 
 test("the page loads the reader, the list and then the viewer", () => {
@@ -456,6 +465,48 @@ test("name rule: real names are drawn, with every kind of space and the marks na
   for (const n of plain) assert.equal(drawnName(n), n, JSON.stringify(n));
 });
 
+test("name rule: inside one word, a Latin letter does not touch a letter of another alphabet, whichever alphabet it is", () => {
+  const through = new Set();
+  let tried = 0;
+  for (let c = 0x80; c < 0x20000; c++) {
+    const s = String.fromCodePoint(c);
+    if (!/\p{L}/u.test(s)) continue;
+    const plain = s.normalize("NFKD").replace(/[\p{M}\p{Cf}]/gu, "");
+    for (const w of ["insulin", "units", "dose", "glasses"]) {
+      for (const i of [1, 2]) {
+        if (/^[a-z]+$/i.test(plain) && plain.toLowerCase() !== w[i]) continue; // that is another plain word
+        tried++;
+        if (!V.nameRefused((w === "glasses" ? "Eating " : "Sam ") + w.slice(0, i) + s + w.slice(i + 1))) through.add(s);
+      }
+    }
+  }
+  assert.ok(tried > 500000, "PRECONDITION: the letters were tried");
+  // what is left reads, once folded, as a space or as an accent, tone or length mark that every alphabet shares
+  const other = [...through].filter((s) => !/^(?:\s|(?=\p{Lm})[\p{Script=Common}\p{Script=Inherited}])*$/u.test(s.normalize("NFKD").replace(/[\p{M}\p{Cf}]/gu, "")));
+  assert.deepEqual([other.length, other.slice(0, 5).map((s) => s.codePointAt(0).toString(16))], [0, []]);
+});
+
+test("name rule: a mark from another alphabet does not stand between Latin letters", () => {
+  const through = [];
+  let tried = 0;
+  for (let c = 0x300; c < 0x20000; c++) {
+    const s = String.fromCodePoint(c);
+    if (!/\p{M}/u.test(s) || /[\p{Script=Latin}\p{Script=Inherited}]/u.test(s)) continue;
+    tried++;
+    for (const n of ["Sam un" + s + "ts", "Sam un" + s + "its", "Sam un\u0301" + s + "its"]) if (!V.nameRefused(n)) { through.push(c.toString(16)); break; }
+  }
+  assert.ok(tried > 1000, "PRECONDITION: the marks were tried");
+  assert.deepEqual([through.length, through.slice(0, 5)], [0, []]);
+});
+
+test("name rule: another alphabet's letter is found through punctuation inside a word", () => {
+  for (const n of ["un'\u05D5'ts", "d.\u05D5.se", "\u05D5-nsulin", "bo-\u3163-us", "Sam\u05D5", "\u05D5Sam"]) assert.equal(drawnName(n), undefined, JSON.stringify(n));
+});
+
+test("name rule: two alphabets side by side with a space, a bracket or a comma between them are drawn", () => {
+  for (const n of ["\u674E\u96F7(Ray Li)", "\uAE40\uBBFC\uC900(Minjun Kim)", "\u5C71\u7530\uFF08Taro\uFF09", "\u9673\u5927\u6587 David", "\u674E\u96F7,Ray", "\u30B8\u30E7\u30F3\u30FBSmith"]) assert.equal(drawnName(n), n, JSON.stringify(n));
+});
+
 // ── the warning strip can be read ───────────────────────────────────────────────────────────────
 test("the strip is white on dark, above the page, and sticky at every screen width", () => {
   const screen = read("r/r.css").slice(0, read("r/r.css").indexOf("@media print"));
@@ -476,7 +527,7 @@ test("in print the card's frames are off and a heading stays with what follows i
 // ── what mail and chat programs put after a link ───────────────────────────────────────────────
 test("marks added after a link are dropped, typed or percent-encoded", () => {
   const h = hashOf(FROZEN);
-  for (const tail of ["!", "?", "*", "}", "\u2026", "\u201D", "\u2019", "\u00BB", "%22", "%3E", "%29", "%E2%80%A6", "%E2%80%9D", "!)."]) assert.ok(V.decodeFragment(h + tail).ok, "trailing " + tail);
+  for (const tail of ["!", "?", "*", "}", "\u2026", "\u201D", "\u2019", "\u00BB", "%22", "%3E", "%29", "%E2%80%A6", "%E2%80%9D", "!).", "_", "~", "_."]) assert.ok(V.decodeFragment(h + tail).ok, "trailing " + tail);
 });
 
 test("a long run of punctuation is answered at once", () => {

@@ -62,6 +62,10 @@ test("a real v1 link opens in a real page, makes ZERO requests, and the fragment
   assert.equal(p.doc.activeElement, p.app.querySelector("h1"), "focus on the heading");
 });
 
+test("a page that drew something no longer holds the late line", { skip }, () => {
+  for (const h of [FROZEN.slice(FROZEN.indexOf("#")), "", "#v1.x"]) assert.equal(open(h).app.querySelector(".r-late"), null, JSON.stringify(h.slice(0, 8)));
+});
+
 test("Print calls the browser's print, and print hides the header, the footer and the button", { skip }, () => {
   const p = open(FROZEN.slice(FROZEN.indexOf("#")));
   p.app.querySelector("button").click();

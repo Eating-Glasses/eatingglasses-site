@@ -61,7 +61,7 @@
   var NAME_BLANK = /[\u115F\u1160\u3164\uFFA0]/; // letters that draw nothing
   var NAME_LATIN = /\p{Script=Latin}/u;
   var NAME_LOOKALIKE = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}]/u; // not beside Latin letters in one name
-  var NAME_TOUCHING = /[\p{Script=Coptic}\p{Script=Canadian_Aboriginal}\p{Script=Tifinagh}]\p{Script=Latin}|\p{Script=Latin}[\p{Script=Coptic}\p{Script=Canadian_Aboriginal}\p{Script=Tifinagh}]/u; // not inside one word with Latin letters
+  var NAME_TOUCHING = /\p{Script=Latin}(?!\p{Script=Latin}|\p{Script=Inherited}|(?=\p{Lm})\p{Script=Common})\p{L}|(?!\p{Script=Latin}|\p{Script=Inherited}|(?=\p{Lm})\p{Script=Common})\p{L}\p{Script=Latin}|\p{Script=Latin}(?![\p{Script=Latin}\p{Script=Inherited}])\p{M}|(?![\p{Script=Latin}\p{Script=Inherited}])\p{M}\p{Script=Latin}/u; // inside one word, a Latin letter does not touch a letter or a mark of another alphabet
   var NAME_NEVER = /\p{Script=Lisu}/u;
   // The words a name may not hold. A Latin letter that is not a to z once accents are off (HOLE) counts as whichever letter the word needs, and i and l count as each other.
   var HOLE = "\u0001";
@@ -87,9 +87,11 @@
     var f = folded(n);
     var closed = n.replace(/[^\p{L}\p{M}\p{Zs}]|\p{Lm}/gu, ""); // the same with punctuation inside a word taken out
     if (NAME_LATIN.test(f) && NAME_LOOKALIKE.test(f)) return true;
-    if (NAME_TOUCHING.test(folded(closed))) return true;
+    // a space, a bracket or a comma ends a word here; a hyphen, a stop or an apostrophe does not. Inherited marks (accents) are taken out first, the other alphabets' marks stay.
+    var inWord = n.replace(/[^\p{L}\p{M}\p{Zs}(),&\u30FB\uFF08\uFF09\uFF0C]|\p{Lm}/gu, "");
+    if ([n, inWord].some(function (v) { return NAME_TOUCHING.test(v.normalize("NFKD").replace(/[\p{Script=Inherited}\p{Cf}]/gu, "")); })) return true;
     return [n, closed].some(function (v) {
-      return [folded(v), folded(holed(v))].some(function (x) { return NAME_WORDS.test(x) || NAME_WORDS.test(joinSingles(x)); });
+      return [folded(v), holed(folded(holed(v)))].some(function (x) { return NAME_WORDS.test(x) || NAME_WORDS.test(joinSingles(x)); });
     });
   }
   var NAME_RULE = { ok: NAME_OK, blank: NAME_BLANK, latin: NAME_LATIN, lookalike: NAME_LOOKALIKE, touching: NAME_TOUCHING, never: NAME_NEVER, words: NAME_WORDS };
@@ -118,7 +120,7 @@
   function isObj(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }
 
   // Punctuation a mail or chat program puts after a link, typed or percent-encoded (a link never ends in any, and never holds a %). One pass from the end.
-  var TAIL = ".,;:!?*)>]}'\"\u201D\u2019\u00BB\u2026";
+  var TAIL = ".,;:!?*)>]}'\"\u201D\u2019\u00BB\u2026_~";
   function trimTail(s) {
     var end = s.length;
     for (;;) {

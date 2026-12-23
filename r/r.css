@@ -28,6 +28,9 @@ main:focus{ outline:none; }
 .r-q li{ margin:0 0 8px; white-space:pre-line; }
 .ap-actions{ display:grid; gap:12px; margin:26px 0 4px; }
 .ap-actions .btn{ width:100%; }
+/* Shown only if the page's own script has not drawn anything after a while (drawing replaces both lines). !important: site.css turns animations off under reduced motion. */
+.r-late{ visibility:hidden; animation:r-late 0s 10s forwards !important; }
+@keyframes r-late{ to{ visibility:visible; } }
 @media (min-width:600px){
   .panel{ padding:38px 36px 34px; }
   .r-tiles{ grid-template-columns:1fr 1fr; }
