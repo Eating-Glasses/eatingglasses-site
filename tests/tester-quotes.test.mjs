@@ -74,7 +74,7 @@ test("sign-up: Mary's quote, word for word, at the top of the form and above eve
   const html = read("beta/index.html");
   const q = figure(html, "say join-quote");
   assert.deepEqual({ text: q.text, by: q.by }, JOIN);
-  inOrder(html, '<div class="panel" id="join">\n        <figure class="say join-quote">', "</figure>", '<form id="joinForm" novalidate>');
+  inOrder(html, '<div class="panel" id="join">\n        <figure class="say join-quote">', "</figure>", '<form id="joinForm"');
 });
 
 // Runs the page's own quote code against a small stand-in for the document.

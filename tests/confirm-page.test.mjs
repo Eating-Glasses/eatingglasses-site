@@ -183,7 +183,7 @@ test("the page is noindex, no-referrer, titled as the sheet says, loads confirm.
   assert.match(HTML, /<meta name="robots" content="noindex, nofollow" \/>/);
   assert.match(HTML, /<meta name="referrer" content="no-referrer" \/>/);
   assert.match(HTML, /<title>Stop the install emails \| Eating Glasses<\/title>/);
-  assert.match(HTML, /<script src="\/confirm\/confirm\.js\?v=1"><\/script>\s*<script>EGConfirm\.boot\(window\);<\/script>/);
+  assert.match(HTML, /<script src="\/confirm\/confirm\.js\?v=1"><\/script>\s*<script>\s*try \{ EGConfirm\.boot\(window\); \}/);
   assert.match(HTML, /<noscript><p class="fb-loading">This page needs JavaScript\. Reply to the email with this link and say stop\.<\/p><\/noscript>/);
   assert.match(HTML, /<div id="app" aria-live="polite"><\/div>/, "a live region, empty until the script fills it");
   assert.ok(!/canonical|og:|application\/ld\+json/.test(HTML), "a mail-link page carries no share or index markup");

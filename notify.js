@@ -19,6 +19,9 @@
       status.textContent = text;
       status.className = "notify-status" + (isError ? " is-error" : " is-ok");
     }
+    // a press made before this file arrived may have left "did not load" up (the script in the page's head): the form works now, so take it down
+    status.textContent = "";
+    status.className = "notify-status";
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
