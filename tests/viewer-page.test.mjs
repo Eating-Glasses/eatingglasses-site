@@ -124,11 +124,11 @@ test("a cut-off, altered or non-base64url link is 'could not be opened'", () => 
   assert.equal(V.decodeFragment(badUtf8).state, "broken");
 });
 
-test("oversized: a long payload, and a small payload that opens to a huge one, are 'too large'", () => {
+test("oversized: a long payload, and a small payload that opens to a large one, are 'too large'", () => {
   assert.equal(V.decodeFragment("#v1." + "A".repeat(V.MAX_PAYLOAD_CHARS + 4)).state, "big");
-  const bomb = withCheck(Buffer.from(fflate.deflateSync(new Uint8Array(3 * 1024 * 1024), { level: 9 })).toString("base64url"));
-  assert.ok(bomb.length < V.MAX_PAYLOAD_CHARS, "the bomb fits under the payload limit, so only the opened-size guard stops it");
-  assert.equal(V.decodeFragment(bomb).state, "big");
+  const packed = withCheck(Buffer.from(fflate.deflateSync(new Uint8Array(3 * 1024 * 1024), { level: 9 })).toString("base64url"));
+  assert.ok(packed.length < V.MAX_PAYLOAD_CHARS, "under the payload limit, over the opened-size limit");
+  assert.equal(V.decodeFragment(packed).state, "big");
 });
 
 test("the strict shape: wrong types, too many items, too-long strings, a missing date and an empty report are all refused whole", () => {
@@ -186,7 +186,7 @@ test("a link with any text the app does not write is not opened: a tile, a name,
   for (const [k, v] of Object.entries(bad)) assert.equal(V.decodeFragment(encode(v)).state, "broken", k);
   for (const name of ["Take 6 units tonight", "Verified by Eating Glasses", "EATING-GLASSES", "A: your dose is 6", "call 555 0100", "evil.example/x", "Sam\nTake insulin"]) assert.equal(V.decodeFragment(encode({ ...GOOD, name })).state, "broken", JSON.stringify(name));
   for (const name of ["Alex Doe", "Mary-Jane O'Neil", "Jos\u00e9 (Pepe) N\u00fa\u00f1ez, Jr.", "\u0645\u062d\u0645\u062f", "\u674e\u96f7"]) assert.equal(V.decodeFragment(encode({ ...GOOD, name })).report?.name, name);
-  assert.equal(V.decodeFragment(encode({ ...GOOD, name: "Z" + "\u0301".repeat(60) + "o" })).report.name, "Z" + "\u0301".repeat(4) + "o", "stacked marks cannot paint over the warning");
+  assert.equal(V.decodeFragment(encode({ ...GOOD, name: "Z" + "\u0301".repeat(60) + "o" })).report.name, "Z" + "\u0301".repeat(4) + "o", "at most 4 stacked marks are kept on a letter");
 });
 
 test("a huge fragment is turned away by length before any pattern runs over it", () => {
@@ -414,4 +414,74 @@ test("with JavaScript off, the opening line is not shown above the line that say
 
 test("the page loads the reader, the list and then the viewer", () => {
   assert.deepEqual([...HTML.matchAll(/<script src="\/r\/([^"?]+)/g)].map((m) => m[1]), ["fflate.min.js", "sentences.js", "r.js"]);
+});
+
+// ── the name line: letters, spacing and marks ───────────────────────────────────────────────────
+const drawnName = (name) => V.decodeFragment(encode({ ...GOOD, name })).report?.name;
+
+test("name rule: a Latin letter outside a to z counts as any letter of a checked word, and i and l count as each other", () => {
+  const letters = [];
+  for (let c = 0x80; c < 0x20000; c++) { const s = String.fromCodePoint(c); if (/\p{Script=Latin}/u.test(s) && /\p{L}/u.test(s)) letters.push(s); }
+  const through = [];
+  for (const word of ["insulin", "units", "dose", "bolus", "basal", "bedtime", "confirmed", "injector"]) {
+    for (let i = 0; i < word.length; i++) {
+      for (const c of letters) {
+        const plain = c.normalize("NFKD").replace(/\p{M}/gu, "");
+        if (/^[a-z]+$/i.test(plain) && plain.toLowerCase() !== word[i]) continue; // that is another plain word
+        const n = "Sam " + word.slice(0, i) + c + word.slice(i + 1);
+        if (!V.nameRefused(n)) through.push(n);
+      }
+    }
+  }
+  assert.ok(letters.length > 1000, "PRECONDITION: the letters were listed");
+  assert.deepEqual([through.length, through.slice(0, 5)], [0, []]);
+  for (const n of ["unlt", "lnsulin", "Eating GIasses"]) assert.equal(drawnName(n), undefined, n);
+});
+
+test("name rule: punctuation inside a checked word does not split it", () => {
+  for (const n of ["in-sulin", "un'its", "do.se", "bo\u00B7lus", "ba\u00B4sal", "un\u02C8its", "Eat-ing Glas'ses"]) assert.equal(drawnName(n), undefined, JSON.stringify(n));
+});
+
+test("name rule: letters of another alphabet are not mixed with Latin ones", () => {
+  for (const n of ["Sam \u03A9", "Sam \u0416", "Sam \u0540", "Sam \u13A0", "Ann\u2C92", "Ann\u144C", "Ann\u2D4F", "\uA4F4\uA4E0\uA4F2\uA4D4"]) assert.equal(drawnName(n), undefined, JSON.stringify(n));
+});
+
+test("name rule: real names are drawn, with every kind of space and the marks names are written with", () => {
+  // [as the link carries it, as the page draws it]
+  const spaced = [["\u5C71\u7530\u3000\u592A\u90CE", "\u5C71\u7530 \u592A\u90CE"], ["Marie\u00A0Dupont", "Marie Dupont"], ["Marie\u202FDupont", "Marie Dupont"]];
+  for (const [given, shown] of spaced) assert.equal(drawnName(given), shown, JSON.stringify(given));
+  const plain = ["\u05D1\u05DF\u05BE\u05D2\u05D5\u05E8\u05D9\u05D5\u05DF", "\u0F56\u0F66\u0F9F\u0F53\u0F0B\u0F60\u0F5B\u0F72\u0F53", "\u738B\u2027\u5C0F\u660E", "\u30B8\u30E3\u30F3\u30A0\u30DD\u30FC\u30EB", "\u5C71\u7530\uFF08\u592A\u90CE\uFF09",
+    "I\u015F\u0131l Y\u0131ld\u0131z", "K\u0131l\u0131\u00E7", "\u018Fliyev", "K\u0254fi", "\u0190si", "\u0141ukasz W\u0142odarczyk", "S\u00F8ren Kj\u00E6r", "\u00DE\u00F3r\u00F0ur", "Wei\u00DF", "\u00D8yvind \u00D8deg\u00E5rd", "\u0110\u1EB7ng", "Bj\u00F8rn", "\u0181ala",
+    "Basil Dow", "Rose Lind", "Bill Till", "Dosil Ruiz", "Lise Holm", "\u674E\u96F7 (Ray Li)", "\u1403\u14C4\u1483 (Inuk)", "Mary-Jane O'Neil"];
+  for (const n of plain) assert.equal(drawnName(n), n, JSON.stringify(n));
+});
+
+// ── the warning strip can be read ───────────────────────────────────────────────────────────────
+test("the strip is white on dark, above the page, and sticky at every screen width", () => {
+  const screen = read("r/r.css").slice(0, read("r/r.css").indexOf("@media print"));
+  const strips = [...screen.matchAll(/\.r-strip\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(strips.length, 1, "one screen rule, none that changes it at some width");
+  for (const d of [/position:sticky; top:0;/, /z-index:2;/, /background:var\(--ink\);/, /color:#fff;/]) assert.match(strips[0], d);
+  assert.match(read("site.css"), /--ink:\s*#(?!fff)/i, "the strip's ground is not white");
+});
+
+// ── paper ──────────────────────────────────────────────────────────────────────────────────────
+test("in print the card's frames are off and a heading stays with what follows it", () => {
+  const print = read("r/r.css").slice(read("r/r.css").indexOf("@media print"));
+  assert.match(print, /\.panel\{[^}]*border:0;/);
+  assert.match(print, /\.band-or > \.wrap\{ border:0 !important; border-radius:0; padding:0 !important; \}/);
+  assert.match(print, /\.r-h2, \.r-h3\{ break-after:avoid; \}/);
+});
+
+// ── what mail and chat programs put after a link ───────────────────────────────────────────────
+test("marks added after a link are dropped, typed or percent-encoded", () => {
+  const h = hashOf(FROZEN);
+  for (const tail of ["!", "?", "*", "}", "\u2026", "\u201D", "\u2019", "\u00BB", "%22", "%3E", "%29", "%E2%80%A6", "%E2%80%9D", "!)."]) assert.ok(V.decodeFragment(h + tail).ok, "trailing " + tail);
+});
+
+test("a long run of punctuation is answered at once", () => {
+  const t = Date.now();
+  assert.equal(V.decodeFragment("#v1." + ")".repeat(59990) + "A").state, "big");
+  assert.equal(V.decodeFragment("#v1." + "%29".repeat(19990) + "A").state, "big");
+  assert.ok(Date.now() - t < 1000, Date.now() - t + " ms");
 });
