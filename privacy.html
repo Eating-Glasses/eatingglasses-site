@@ -43,7 +43,7 @@
 Your date of birth (month and year) is used once, for the 13+ age check.
 It is kept in your phone's keychain and is not sent to Eating Glasses.</li>
 <li><strong>Wellness profile:</strong> diabetes type, experience level, and who the app is for (yourself or someone you care for). All optional, used only to tailor language and which insights are relevant. It is kept in your phone's keychain and is not sent to Eating Glasses.</li>
-<li><strong>Food &amp; meal data (Max Insights):</strong> the foods you photograph, plus the estimated nutrition (carbs/macros). The photo is processed <strong>transiently to identify the food and is NOT retained</strong>; only the resulting estimated nutrition is saved to your meal history. Food scanning is a Max Insights feature — the free tier does not include it, and no food photos are stored.</li>
+<li><strong>Food &amp; meal data (Max Insights):</strong> the foods you photograph, plus the estimated nutrition (carbs/macros). Eating Glasses does not store the photo; only the resulting estimated nutrition is saved to your meal history. Food scanning is a Max Insights feature — the free tier does not include it.</li>
 <li><strong>Lab results (stored on your device only):</strong> Lab results you add yourself by typing them in, such as an A1c. They are never uploaded to our servers, never sold, and never sent to any AI service. We do not automatically read lab data from Apple Health Records. You can delete them at any time in the App; they are also erased if you withdraw health-data consent or delete the App.</li>
 <li>The time you accepted the care note.</li>
 </ul>
@@ -56,7 +56,7 @@ It is kept in your phone's keychain and is not sent to Eating Glasses.</li>
 <li><strong>Product analytics</strong> (no off switch in the app): a small set of usage events tied to a random, per-install identifier (not your name, email, or advertising ID), stored in <strong>our own backend (Supabase) — we use no third-party analytics SDK</strong> (no PostHog, Amplitude, Segment, Mixpanel, or similar). These events <strong>never</strong> contain glucose values, a meal photo or an insulin setting. They do hold broad groups, such as how many days of readings you connected, your CGM brand and the broad kind of pattern you saw.</li>
 <li>Timing data, such as how long the app takes to open.</li>
 <li>Your time zone is saved with your account.</li>
-<li>Testers who opt in send outcome results: whether a pattern changed after a step. A result carries no name, email or account ID.</li>
+<li>Testers who opt in send outcome results: the pattern, the step, whether it helped and by about how much, how insulin is taken (automated pump, injections or not known) and the app version. A result carries no name, email or account ID.</li>
 </ul>
 <h3>3.4 Information we do NOT collect or do</h3>
 <ul>
@@ -84,7 +84,7 @@ It is kept in your phone's keychain and is not sent to Eating Glasses.</li>
 <p><strong>Legal bases (EEA/UK):</strong> performance of a contract (Art. 6(1)(b)); explicit consent for health data, a special category (Art. 9(2)(a)) — withdrawable anytime; legitimate interests (Art. 6(1)(f)) for security and fixing crashes; legal obligation (Art. 6(1)(c)).</p>
 <hr>
 <h2>5. How We Analyze Your Data</h2>
-<p><strong>Your glucose — on your device, never to an AI.</strong> Glucose is read from <strong>Apple Health</strong>, or from a CGM export file you import, and analyzed <strong>entirely on your device</strong> by a fixed, rules-based engine. It is <strong>not uploaded to our servers</strong> and is <strong>never</strong> sent to any artificial-intelligence or large-language-model service, or to any third party. The engine is deterministic. We do not operate a server-side CGM integration; glucose is read on-device only. <em>(A check on our server refuses any AI request that looks like it contains glucose, and glucose is not uploaded to our servers in the first place.)</em></p>
+<p><strong>Your glucose — on your device, never to an AI.</strong> Glucose is read from <strong>Apple Health</strong>, or from a CGM export file you import, and analyzed <strong>entirely on your device</strong> by a fixed, rules-based engine. It is <strong>not uploaded to our servers</strong> and is <strong>never</strong> sent to any artificial-intelligence or large-language-model service. The engine is deterministic. We do not operate a server-side CGM integration; glucose is read on-device only. <em>(A check on our server refuses any AI request that looks like it contains glucose, and glucose is not uploaded to our servers in the first place.)</em></p>
 <p><strong>Food scanning (Max Insights) — processed by our AI.</strong> When you scan a food, the photo is sent to our secure API server and processed by <strong>Google Gemini</strong> (an AI model) solely to identify the food and estimate its nutrition. Eating Glasses does not store the photo; only the resulting estimated nutrition is saved to your meal history. Glucose is never part of a food request, and food scanning requires a connection (it is not on-device).</p>
 <p>You share a summary (e.g., with your care team) only when you choose to.</p>
 <hr>
@@ -107,12 +107,12 @@ It is kept in your phone's keychain and is not sent to Eating Glasses.</li>
 <table><thead><tr><th>Service</th><th>Purpose</th><th>Data involved</th></tr>
 </thead><tbody><tr><td><strong>Supabase</strong></td><td>Database, authentication, storage</td><td>Email, saved meal nutrition</td></tr>
 <tr><td><strong>Railway</strong></td><td>API server hosting</td><td>Account/auth + food-scan requests (no glucose)</td></tr>
-<tr><td><strong>Google Gemini</strong> (via our API server)</td><td>Food identification + nutrition estimation</td><td>Food photos (transient; <strong>never glucose</strong>)</td></tr>
+<tr><td><strong>Google Gemini</strong> (via our API server)</td><td>Food identification + nutrition estimation</td><td>Food photos (<strong>never glucose</strong>)</td></tr>
 <tr><td><strong>RevenueCat</strong></td><td>Subscription entitlements</td><td>Pseudonymous app-user ID, Apple purchase/transaction data</td></tr>
 <tr><td><strong>Apple</strong></td><td>App Store billing; Sign in with Apple (sign-in, and asking Apple to revoke it when you delete your account); Apple Health (on-device); TestFlight invitations (beta)</td><td>Purchase records; glucose read on-device with permission</td></tr>
-<tr><td><strong>Sentry</strong></td><td>Crash &amp; error diagnostics</td><td>Crash and error reports with a random per-install identifier, scrubbed of health data. It also records each time the App is opened and how long it stays open.</td></tr>
+<tr><td><strong>Sentry</strong></td><td>Crash &amp; error diagnostics</td><td>Crash and error reports with a random per-install identifier, filtered for glucose, carb and insulin numbers; the filter can miss some. It also records each time the App is opened and how long it stays open.</td></tr>
 <tr><td><strong>Expo / EAS</strong></td><td>App framework + over-the-air updates</td><td>App version, a random ID for this copy of the App, and error text after a crash at start</td></tr>
-</tbody></table><p><em>(The App <strong>never</strong> sends glucose to any AI/LLM provider: a check on our server refuses any AI request that looks like it contains glucose, and glucose is not uploaded to our servers. Food photos are processed by Google Gemini transiently — see §5. Any product analytics are privacy-preserving, carry <strong>no</strong> glucose reading, and are <strong>not</strong> shared with a third-party analytics provider for that provider's own purposes.)</em></p>
+</tbody></table><p><em>(The App <strong>never</strong> sends glucose to any AI/LLM provider: a check on our server refuses any AI request that looks like it contains glucose, and glucose is not uploaded to our servers. Food photos are processed by Google Gemini — see §5. Any product analytics are privacy-preserving, carry <strong>no</strong> glucose reading, and are <strong>not</strong> shared with a third-party analytics provider for that provider's own purposes.)</em></p>
 <hr>
 <h2>10. Data Sharing and Sale</h2>
 <p>We do <strong>not</strong> sell your personal information and do <strong>not</strong> "share" it for cross-context behavioral advertising (as defined under CCPA/CPRA). We disclose only: to the processors in Section 9 to operate the App; to comply with law; to protect rights/safety; or in a merger/acquisition (with notice, honoring this Policy). For consumer health data specifically, any transfer in a merger or acquisition will be handled consistent with our Consumer Health Data Privacy Policy, including obtaining your authorization where required by law.</p>
@@ -120,7 +120,7 @@ It is kept in your phone's keychain and is not sent to Eating Glasses.</li>
 <h2>11. Data Retention</h2>
 <ul>
 <li><strong>Glucose values and your patterns:</strong> kept on your device; removed when you delete the App or the App's on-device data. The usage counts in Section 3 hold only the broad kind of pattern and carry no account.</li>
-<li><strong>Meal nutrition results:</strong> kept in your meal history until you delete them or your account. <strong>Food photos and the AI requests themselves:</strong> not retained beyond the request (never stored).</li>
+<li><strong>Meal nutrition results:</strong> kept in your meal history until you delete them or your account. <strong>Food photos:</strong> Eating Glasses does not store them.</li>
 <li><strong>Account &amp; profile:</strong> retained for the life of your account; deleted when you delete your account.</li>
 <li><strong>Crash diagnostics:</strong> retained briefly for troubleshooting, then deleted.</li>
 <li><strong>Usage events, outcome results, flyer visit counts, subscription events and a daily count of AI requests:</strong> none of them carries your name or email, and they are not deleted with your account. Usage events carry a random per-install ID, outcome results carry no account ID, and the daily count of AI requests is one total for all users.</li>

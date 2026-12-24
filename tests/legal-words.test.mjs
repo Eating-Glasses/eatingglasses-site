@@ -46,6 +46,12 @@ const BANNED = [
   "used only to invite you",
   "only to decide who to invite",
   "a one-page summary",
+  "processed transiently",
+  "never stored)",
+  "NOT retained",
+  "to train third-party AI models",
+  "or to any third party. The engine",
+  "scrubbed of health data",
 ];
 
 const REQUIRED = {
@@ -57,7 +63,7 @@ const REQUIRED = {
     "App version, a random ID for this copy of the App, and error text after a crash at start",
     "Your time zone is saved with your account.",
     "account identifiers are kept for the life of your account and deleted on account deletion (backups within 90 days, except the records Section 11 says are kept)",
-    "Testers who opt in send outcome results: whether a pattern changed after a step. A result carries no name, email or account ID.",
+    "Testers who opt in send outcome results: the pattern, the step, whether it helped and by about how much, how insulin is taken (automated pump, injections or not known) and the app version. A result carries no name, email or account ID.",
     "Eating Glasses uses these answers to decide who to invite to the beta and when, to run the beta, and to email you about it.",
     "If you open a link that carries a code, Eating Glasses counts the visit. It uses a scrambled form of your internet address and browser that changes every day, so a quick repeat is not counted twice.",
     "(A check on our server refuses any AI request that looks like it contains glucose, and glucose is not uploaded to our servers in the first place.)",
@@ -72,7 +78,7 @@ const REQUIRED = {
     "Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them.",
   ],
   "terms.html": [
-    "the App never sends your glucose to any artificial-intelligence/large-language-model service or any third party (a check on our server refuses any AI request",
+    "the App never sends your glucose to any artificial-intelligence/large-language-model service (a check on our server refuses any AI request",
     "to process it to provide and improve the App's features to you.",
     "material changes will be communicated by posting the new version on eatingglasses.com",
     "where the law requires it, we will ask for your consent again before the change takes effect",
@@ -110,7 +116,7 @@ const REQUIRED = {
   ],
   "beta/index.html": ["Your answers are used to run the beta and to email you about it.", "writes a report you can bring to your care team."],
   "support.html": ["Please do not send your Dexcom or Libre password. Eating Glasses does not need it."],
-  "setup/index.html": ["Something look off? In TestFlight, tap Share Beta Feedback and describe it in your own words. If a screen shows your glucose numbers, leave the screenshot out."],
+  "setup/index.html": ["Something look off? In TestFlight, tap Send Beta Feedback and describe it in your own words. If a screen shows your glucose numbers, leave the screenshot out."],
   "index.html": ["Eating Glasses app: find the patterns in your CGM data"],
   "overnight-lows/index.html": ["Low blood sugar at night: when does it happen?"],
 };
