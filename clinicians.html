@@ -65,7 +65,7 @@
 <p class="small">Population and edition are noted on each so you can confirm the source supports the exact claim.</p>
 <p style="margin-top:18px"><a class="btn btn-secondary" href="/sources/">Open the references page</a></p></section>
 
-<section class="csec" id="report"><span class="tag">The artifact</span><h2>The one-pager your patient brings</h2>
+<section class="csec" id="report"><span class="tag">The artifact</span><h2>The report your patient brings</h2>
 <figure class="figure" tabindex="0" role="region" aria-label="Illustrative ambulatory glucose profile, scrolls sideways on small screens">
 <svg class="agp" viewBox="0 0 760 286" role="img" aria-label="Illustrative ambulatory glucose profile showing the median glucose with interquartile and 5 to 95 percentile bands across a 24-hour day, against the 70 to 180 target range.">
 <rect x="64" y="123.2" width="648" height="96.5" fill="#e9f6ee"/>
@@ -118,12 +118,12 @@
 </div></section>
 
 <section class="csec" id="practice"><span class="tag">In practice</span><h2>How your patients use it</h2>
-<p>It reads CGM glucose from Apple Health (Dexcom G6 and G7, Eversense, Stelo) or from a file export (FreeStyle Libre 2 and 3 from LibreView, Medtronic from CareLink, Stelo from Dexcom Clarity), with no logging, and turns it into the profile above plus one focused question and this one-pager. The intent is narrow: the 15-minute visit can start at the decision, not the data review.</p>
+<p>It reads CGM glucose from Apple Health (Dexcom G6 and G7, Eversense, Stelo) or from a file export (FreeStyle Libre 2 and 3 from LibreView, Medtronic from CareLink, Stelo from Dexcom Clarity), with no logging, and turns it into the profile above and this report. The intent is narrow: the 15-minute visit can start at the decision, not the data review.</p>
 <p>When a patient tries a general wellness change, the app shows the same metric before and after. It is an association, n-of-1, not adjusted for confounders; it describes what <em>changed</em> or <em>differed</em>, never what "worked," and it never contradicts your plan.</p></section>
 
 <section class="csec" id="data"><span class="tag">Data, privacy &amp; security</span><h2>The liability question, answered plainly</h2>
 <p class="say">Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.</p>
-<p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). Glucose is never sent to an AI service. Data in transit and at rest is encrypted, records are row-level isolated per account, the patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
+<p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). Glucose is never sent to an AI service. Data is encrypted in transit. The app encrypts the glucose it keeps on the phone, except the home-screen widget summary and, for TestFlight testers who opt in, an outcome result waiting to be sent. Access to records is limited to the patient's account by row-level rules in the database and by checks in the API server. The patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
 <p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. Eating Glasses is built to meet the requirements of the FTC Health Breach Notification Rule and the Washington My Health My Data Act. See the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p></section>
 
 <section class="csec" id="behind"><span class="tag">Accountability</span><h2>Who's behind it</h2>
