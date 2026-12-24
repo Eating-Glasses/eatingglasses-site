@@ -6,7 +6,7 @@
 - Finds recurring patterns in your CGM data, such as an overnight low hiding under a good time in range, and explains each in plain language.
 - Matches patterns to wellness steps that published research has studied for that kind of pattern, each shown with its source.
 - Tells you in plain words whether your numbers moved beyond their usual ups and downs, and what changed compared with before you started. This is your own data, not a guarantee.
-- Offers a clear one-page summary you can bring to your care team.
+- Offers a clear report you can bring to your care team.
 
 ## Privacy
 Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.

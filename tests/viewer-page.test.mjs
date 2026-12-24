@@ -336,7 +336,7 @@ test("every one-character change to the frozen link is refused: none opens, so n
 const LIST = require("../r/sentences.js");
 const canon = (v) => (Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v));
 // the app repo pins the same hash of its copy; the number is the ?v= the page loads the list with, so a changed list is never served under an old number
-const PIN = { v: 3, sha256: "2b4fae90adc02dd0522f651009f09be595c6856c2ab17780909af007867f16da" };
+const PIN = { v: 4, sha256: "c2cb0f5908ec01d1d1902c45bec768a99e1e7576e1292a8a2a98e302ace7a5fd" };
 
 test("the list is the one both sides pinned, loaded under its own version number", () => {
   assert.equal(createHash("sha256").update(canon(LIST)).digest("hex"), PIN.sha256, "the list changed: raise ?v= in r/index.html, pin both here, and pin the same hash in the app");

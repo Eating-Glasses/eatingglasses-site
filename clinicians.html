@@ -55,7 +55,7 @@
 </div></section>
 
 <section class="csec" id="method"><span class="tag">Methodology</span><h2>Deterministic, on-device, auditable</h2>
-<p>Patterns are computed by a fixed, rules-based engine that runs on the patient's phone. The same data always produces the same report. Glucose is never sent to a large-language model or any third party. There is no generative step in the analysis, and so nothing to hallucinate.</p>
+<p>Patterns are computed by a fixed, rules-based engine that runs on the patient's phone. The same data always produces the same report. Glucose is never sent to a large-language model. There is no generative step in the analysis, and so nothing to hallucinate.</p>
 <p>The metrics follow the standard <a href="/sources/#pmid-31177185">consensus definitions</a>, with the Glucose Management Indicator computed as <span class="formula">GMI = 3.31 + 0.02392 × mean&nbsp;mg/dL</span> and <span class="formula">CV = SD / mean × 100%</span>. The cutpoints and the GMI constant are pinned as unit-tested constants, so the app and the PDF use the same definitions.</p>
 <p><strong>What it cannot see:</strong> it has no insulin, pump, or meal data unless the patient supplies it, and it does not infer dosing. When CGM coverage is too sparse to summarize, it says so rather than guessing.</p></section>
 
@@ -124,7 +124,7 @@
 <section class="csec" id="data"><span class="tag">Data, privacy &amp; security</span><h2>The liability question, answered plainly</h2>
 <p class="say">Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.</p>
 <p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). Glucose is never sent to an AI service. Data is encrypted in transit. The app encrypts the glucose it keeps on the phone, except the home-screen widget summary and, for TestFlight testers who opt in, an outcome result waiting to be sent. Access to records is limited to the patient's account by row-level rules in the database and by checks in the API server. The patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
-<p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. Eating Glasses is built to meet the requirements of the FTC Health Breach Notification Rule and the Washington My Health My Data Act. See the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p></section>
+<p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. What Eating Glasses does with health data is in the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p></section>
 
 <section class="csec" id="behind"><span class="tag">Accountability</span><h2>Who's behind it</h2>
 <p>Eating Glasses LLC is an independent company in Washington, DC. Its founder, Justin Silver, has lived with type 1 diabetes for 23 years (Dexcom G7, Omnipod 5) and has spent his career building the clinical systems that hospitals and digital-health companies run on. Eating Glasses shows the source beside each step, runs a fixed rules-based engine, and is clear about its limits.</p>
