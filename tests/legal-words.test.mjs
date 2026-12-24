@@ -88,6 +88,7 @@ const REQUIRED = {
   "chd.html": [
     "Food photos are processed by the AI provider (Google Gemini) to estimate nutrition. Eating Glasses does not store them or use them for advertising.",
     "(receives the food photo to estimate nutrition; never your glucose)",
+    "Outcome results, from testers who opt in: the pattern, the step, whether it helped and by about how much, how insulin is taken (automated pump, injections or not known) and the app version. A result carries no name, email or account ID.",
     "Eating Glasses uses these answers to decide who to invite to the beta and when, to run the beta, and to email you about it.",
     "On your request, or when you delete your account in the App, we remove your account and the consumer health data tied to it from our active systems promptly.",
     "use Settings → Account actions → Delete account in the app",
