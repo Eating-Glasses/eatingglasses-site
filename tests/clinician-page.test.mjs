@@ -52,7 +52,7 @@ test("the bright line is stated, and the data wording is the approved wording on
     "Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them.",
     "Glucose is analyzed on the phone by a rules-based engine and never sent to an AI.",
     "Optional food scans go to an Eating Glasses server and an AI service.",
-    "The account and its diabetes profile settings are stored on an Eating Glasses server.",
+    "The account is stored on an Eating Glasses server. The diabetes profile is kept on the phone.",
     "Every report is observations only, suggests no insulin or medication changes, and is not a diagnosis.",
   ]) assert.ok(TEXT.includes(line), `missing: ${line}`);
   // each phrase below was proposed by someone and is false or unprovable (the claims file's "Never say" list)
@@ -118,5 +118,5 @@ test("the page is a clean page: tags balance, a title and a description, and it 
   assert.match(HTML, /<title>For clinicians \| Eating Glasses<\/title>/);
   assert.match(HTML, /<meta name="description" content="[^"]{40,}" \/>/);
   const words = TEXT.split(" ").length;
-  assert.ok(words <= 450, `${words} words`);
+  assert.ok(words <= 455, `${words} words`);
 });

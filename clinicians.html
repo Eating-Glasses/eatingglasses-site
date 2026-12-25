@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://eatingglasses.com/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Eating Glasses: see the patterns your glucose has been hiding" />
+<meta property="og:image:alt" content="What are your CGM readings telling you? The Eating Glasses app on an iPhone, with pictures for patterns." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="For Clinicians | Eating Glasses" />
 <meta name="twitter:description" content="Eating Glasses finds patterns in CGM data, matches them to wellness steps with sources, and shows what changed. Where the line is, and how to verify the methodology." />
@@ -49,13 +49,13 @@
 <li>Computes the <a href="/sources/#pmid-31177185">consensus CGM metrics</a></li>
 <li>Surfaces ranked, time-stamped past patterns</li>
 <li>Matches patterns to wellness steps that published research has studied, each shown with its source (<a href="/sources/">all 68 references</a>)</li>
-<li>Writes a plain-language question the patient brings to you</li>
+<li>Writes up to four plain-language questions the patient brings to you</li>
 <li>Re-measures the same metric after a wellness change the patient chose to try</li>
 </ul></div>
 </div></section>
 
 <section class="csec" id="method"><span class="tag">Methodology</span><h2>Deterministic, on-device, auditable</h2>
-<p>Patterns are computed by a fixed, rules-based engine that runs on the patient's phone. The same data always produces the same report. Glucose is never sent to a large-language model or any third party. There is no generative step in the analysis, and so nothing to hallucinate.</p>
+<p>Patterns are computed by a fixed, rules-based engine that runs on the patient's phone. The same data always produces the same report. Glucose is never sent to a large-language model. There is no generative step in the analysis, and so nothing to hallucinate.</p>
 <p>The metrics follow the standard <a href="/sources/#pmid-31177185">consensus definitions</a>, with the Glucose Management Indicator computed as <span class="formula">GMI = 3.31 + 0.02392 × mean&nbsp;mg/dL</span> and <span class="formula">CV = SD / mean × 100%</span>. The cutpoints and the GMI constant are pinned as unit-tested constants, so the app and the PDF use the same definitions.</p>
 <p><strong>What it cannot see:</strong> it has no insulin, pump, or meal data unless the patient supplies it, and it does not infer dosing. When CGM coverage is too sparse to summarize, it says so rather than guessing.</p></section>
 
@@ -65,7 +65,7 @@
 <p class="small">Population and edition are noted on each so you can confirm the source supports the exact claim.</p>
 <p style="margin-top:18px"><a class="btn btn-secondary" href="/sources/">Open the references page</a></p></section>
 
-<section class="csec" id="report"><span class="tag">The artifact</span><h2>The one-pager your patient brings</h2>
+<section class="csec" id="report"><span class="tag">The artifact</span><h2>The report your patient brings</h2>
 <figure class="figure" tabindex="0" role="region" aria-label="Illustrative ambulatory glucose profile, scrolls sideways on small screens">
 <svg class="agp" viewBox="0 0 760 286" role="img" aria-label="Illustrative ambulatory glucose profile showing the median glucose with interquartile and 5 to 95 percentile bands across a 24-hour day, against the 70 to 180 target range.">
 <rect x="64" y="123.2" width="648" height="96.5" fill="#e9f6ee"/>
@@ -118,13 +118,13 @@
 </div></section>
 
 <section class="csec" id="practice"><span class="tag">In practice</span><h2>How your patients use it</h2>
-<p>It reads CGM glucose from Apple Health (Dexcom G6 and G7, Eversense, Stelo) or from a file export (FreeStyle Libre 2 and 3 from LibreView, Medtronic from CareLink, Stelo from Dexcom Clarity), with no logging, and turns it into the profile above plus one focused question and this one-pager. The intent is narrow: the 15-minute visit can start at the decision, not the data review.</p>
+<p>It reads CGM glucose from Apple Health (Dexcom G6 and G7, Eversense, Stelo) or from a file export (FreeStyle Libre 2 and 3 from LibreView, Medtronic from CareLink, Stelo from Dexcom Clarity), with no logging, and turns it into the profile above and this report. The intent is narrow: the 15-minute visit can start at the decision, not the data review.</p>
 <p>When a patient tries a general wellness change, the app shows the same metric before and after. It is an association, n-of-1, not adjusted for confounders; it describes what <em>changed</em> or <em>differed</em>, never what "worked," and it never contradicts your plan.</p></section>
 
 <section class="csec" id="data"><span class="tag">Data, privacy &amp; security</span><h2>The liability question, answered plainly</h2>
 <p class="say">Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Optional food scans go to an Eating Glasses server and an AI service.</p>
-<p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). Glucose is never sent to an AI service. Data in transit and at rest is encrypted, records are row-level isolated per account, the patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
-<p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. Eating Glasses is built to meet the requirements of the FTC Health Breach Notification Rule and the Washington My Health My Data Act. See the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p></section>
+<p>Eating Glasses reads glucose from Apple Health or from a file export (CareLink, LibreView or Dexcom Clarity). Glucose is never sent to an AI service. Data is encrypted in transit. The app encrypts the glucose it keeps on the phone, except the home-screen widget summary and, for TestFlight testers who opt in, an outcome result waiting to be sent. Access to records is limited to the patient's account by row-level rules in the database and by checks in the API server. The patient controls all sharing, and account deletion is available in-app. Optional food scanning is separate: a food photo goes to an Eating Glasses server and to Google Gemini to estimate nutrition, and glucose is not part of that request.</p>
+<p>HIPAA does not apply to a direct-to-consumer app like Eating Glasses, so Eating Glasses does not claim it. What Eating Glasses does with health data is in the <a href="/chd.html">Consumer Health Data Privacy Policy</a> and the <a href="/privacy.html">Privacy Policy</a>.</p></section>
 
 <section class="csec" id="behind"><span class="tag">Accountability</span><h2>Who's behind it</h2>
 <p>Eating Glasses LLC is an independent company in Washington, DC. Its founder, Justin Silver, has lived with type 1 diabetes for 23 years (Dexcom G7, Omnipod 5) and has spent his career building the clinical systems that hospitals and digital-health companies run on. Eating Glasses shows the source beside each step, runs a fixed rules-based engine, and is clear about its limits.</p>
@@ -136,7 +136,7 @@
 <blockquote class="say-quote">"There's a wellness app called Eating Glasses, in beta for iPhone, that finds the patterns in your CGM data, matches them to wellness steps with their sources, and shows what changed after you try one. It also writes a plain-language summary you can bring to a visit. It never suggests an insulin dose. Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Patients can ask for a spot at <a href="/beta/">eatingglasses.com/beta</a>."</blockquote>
 <p>You're welcome to print this page for the exam room. To flag an inaccuracy or ask a question, email <a href="mailto:hello@eatingglasses.com">hello@eatingglasses.com</a> and please leave out any patient-identifiable detail.</p></section>
 
-<p class="closing">General wellness; not a medical device; not a substitute for clinical judgment. Patients share their own reports at their own discretion. Eating Glasses summarizes the patient's own data and the question to ask. The clinical decision is entirely yours.</p>
+<p class="closing">General wellness; not a medical device; not a substitute for clinical judgment. Patients share their own reports at their own discretion. Eating Glasses summarizes the patient's own data and the questions to ask. The clinical decision is entirely yours.</p>
 </div></div></main>
 <footer class="eg-foot">
     <div class="wrap">
