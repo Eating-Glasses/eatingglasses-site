@@ -23,6 +23,16 @@
     status.textContent = "";
     status.className = "notify-status";
 
+    // the robot check (botcheck.js). null while it is off: then the form posts at once, as it always has.
+    var check = typeof window !== "undefined" && window.egBotCheck
+      ? window.egBotCheck(form, { after: form.querySelector(".notify-row"), shown: function () { return true; } })
+      : null;
+
+    function release() {
+      btn.disabled = false;
+      form.removeAttribute("aria-busy");
+    }
+
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (btn.disabled) { return; }
@@ -30,6 +40,18 @@
       form.setAttribute("aria-busy", "true");
       status.textContent = "";
       status.className = "notify-status";
+
+      if (!check) { send(null); return; }
+      check.take().then(function (result) {
+        if (result.stop) { release(); return; }
+        send(result);
+      });
+    });
+
+    function send(result) {
+      var body = { email: email.value.trim(), source: source, website: hp ? hp.value : "" };
+      if (result && result.token) { body["cf-turnstile-response"] = result.token; }
+      var httpStatus = 0;
 
       var ctl = typeof AbortController === "function" ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, TIMEOUT_MS);
@@ -42,24 +64,25 @@
           "apikey": PUBLISHABLE_KEY,
           "Authorization": "Bearer " + PUBLISHABLE_KEY
         },
-        body: JSON.stringify({ email: email.value.trim(), source: source, website: hp ? hp.value : "" })
+        body: JSON.stringify(body)
       })
-        .then(function (res) { return res.json().then(function (data) { return data || {}; }, function () { return {}; }); })
+        .then(function (res) { httpStatus = res.status; return res.json().then(function (data) { return data || {}; }, function () { return {}; }); })
         .then(function (data) {
           if (data.ok === true) {
             say(SUCCESS, false);
             email.value = "";
           } else {
-            say(typeof data.message === "string" && data.message ? data.message : FALLBACK, true);
+            var other = check ? check.refused(result, httpStatus) : "";
+            say(other || (typeof data.message === "string" && data.message ? data.message : FALLBACK), true);
           }
         })
         .catch(function () { say(FALLBACK, true); })
         .then(function () {
           clearTimeout(timer);
-          btn.disabled = false;
-          form.removeAttribute("aria-busy");
+          if (check) { check.used(); }
+          release();
         });
-    });
+    }
   }
 
   var forms = document.querySelectorAll("form[data-notify-source]");
