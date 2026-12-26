@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-/MOK2SXil2iauzF0pHrly9Gj3KJCnmnYZKMFKcM3tBk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-/MOK2SXil2iauzF0pHrly9Gj3KJCnmnYZKMFKcM3tBk=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <script>
 // If /notify.js did not load, nothing handled the press: say so instead of doing nothing.
 window.addEventListener("submit", function (e) {
@@ -153,6 +153,7 @@ window.addEventListener("submit", function (e) {
           <p class="notify-status" role="status" aria-live="polite"></p>
           <noscript><p class="notify-status is-error">This form needs JavaScript. Turn it on and reload the page.</p></noscript>
         </form>
+        <script src="/botcheck.js" defer></script>
         <script src="/notify.js" defer></script>
           <p class="small">The beta is free. Your CGM readings are analyzed on your phone, and Eating Glasses does not upload them. Eating Glasses never suggests an insulin dose.</p>
         </div>
