@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+DGa6vfs5uVfvop3JfxPzp2OKvEILK/memA6K72EKM4=' 'sha256-wMk8UvhIgqYpHX3MRj48isvqS3i0EVIu5+24tsdO3Uo=' 'sha256-1iNNnO8M0DfdrJ1oAsg6bDvE69IjB3Fbnx0XLPUvSCk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+DGa6vfs5uVfvop3JfxPzp2OKvEILK/memA6K72EKM4=' 'sha256-wMk8UvhIgqYpHX3MRj48isvqS3i0EVIu5+24tsdO3Uo=' 'sha256-nO8Gd2VGYBBGV1EjN55K3ttrM15uQE7kuXE2dRx7Q6Y=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <script>
 // If the form's own script (at the end of the page) did not run, nothing handles a press: say so instead of doing nothing.
 (function () {
@@ -599,6 +599,7 @@
     </div>
   </footer>
 
+<script src="/botcheck.js"></script>
 <!-- After any edit in the script below, run: node scripts/csp.mjs (until then the browser refuses the script) -->
 <script>
 (function () {
@@ -624,6 +625,11 @@
   var success = document.getElementById("success");
   var banner = document.getElementById("statusBanner");
   var submitBtn = document.getElementById("submitBtn");
+
+  // The robot check (botcheck.js). null while it is off: then the form posts at once, as it always has.
+  var check = typeof window !== "undefined" && window.egBotCheck
+    ? window.egBotCheck(form, { after: step2.querySelector(".actions"), shown: function () { return step2.classList.contains("show"); } })
+    : null;
 
   // ── flyer ref (S76): eatingglasses.com/beta/?ref=<code> from a printed
   //    flyer's QR code (e.g. ?ref=pa01). Read once at load. When absent or
@@ -852,6 +858,7 @@
     try {
       var box = document.getElementById("notify_ok");
       if (!box || !box.checked) { return; }
+      if (check) { sendCheckedOptIn({ email: addr, source: "beta_form", website: "" }); return; }
       fetch(NOTIFY_URL, {
         method: "POST",
         headers: {
@@ -862,6 +869,28 @@
         body: JSON.stringify({ email: addr, source: "beta_form", website: "" })
       }).catch(function () {});
     } catch (e) { /* never break the sign-up */ }
+  }
+
+  // With the check on, the second POST needs a token of its own (the sign-up used the form's). Its check sits on the success screen,
+  // and a release email that was not turned on is said there.
+  function sendCheckedOptIn(body) {
+    var own = window.egBotCheck(null, { after: document.getElementById("successBody"), shown: function () { return true; }, unfinished: check.words.optIn });
+    function missed() { own.say(check.words.optIn, true); }
+    setTimeout(function () { // after the success screen is up
+      own.take().then(function (result) {
+        if (result.stop) { return; }
+        if (result.token) { body["cf-turnstile-response"] = result.token; }
+        return fetch(NOTIFY_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": PUBLISHABLE_KEY,
+            "Authorization": "Bearer " + PUBLISHABLE_KEY
+          },
+          body: JSON.stringify(body)
+        }).then(function (res) { return res.json(); }).then(function (data) { if (!data || data.ok !== true) { missed(); } }).catch(missed);
+      });
+    }, 0);
   }
 
   // The page after Submit (S96: no approval step, so nothing here is a place in a list or a wait).
@@ -949,7 +978,14 @@
       ref: flyerRef
     };
 
-    fetch(FUNCTION_URL, {
+    function restore() {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Join the beta";
+    }
+    var result = null;
+    function send() {
+      if (result && result.token) { payload["cf-turnstile-response"] = result.token; }
+      fetch(FUNCTION_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -975,16 +1011,25 @@
             }
           }
         } else {
-          showBanner("err", (data && data.message) || "Something went wrong. Please try again in a moment.");
+          var other = check ? check.refused(result, r.res.status) : "";
+          showBanner("err", other || (data && data.message) || "Something went wrong. Please try again in a moment.");
         }
       })
       .catch(function () {
         showBanner("err", "Couldn't reach the server. Check your connection and try again.");
       })
       .finally(function () {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Join the beta";
+        if (check) { check.used(); }
+        restore();
       });
+    }
+
+    if (!check) { send(); return; }
+    check.take().then(function (taken) {
+      if (taken.stop) { restore(); return; }
+      result = taken;
+      send();
+    });
   });
 
   // The form works from here on, so the script in the head stays out of it. A press made before now may have left its line up: take it down.

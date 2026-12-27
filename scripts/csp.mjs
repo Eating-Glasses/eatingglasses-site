@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const BACKEND = "https://pnnqxzqpfjsliwymmecv.supabase.co";
+export const CHECK = "https://challenges.cloudflare.com"; // the robot check, only on the pages that load /botcheck.js
 const OWN_POLICY = ["r/"];
 const SKIP = new Set([".git", "node_modules"]);
 
@@ -33,8 +34,10 @@ export function inlineScripts(html) {
 export const hashOf = (code) => `'sha256-${createHash("sha256").update(code, "utf8").digest("base64")}'`;
 
 export function policyFor(html) {
-  const scripts = ["'self'", ...new Set(inlineScripts(html).map(hashOf))].join(" ");
-  return `default-src 'none'; script-src ${scripts}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${BACKEND}; base-uri 'none'; form-action 'none'`;
+  const checked = /<script\b[^>]*\ssrc="\/botcheck\.js"/.test(html);
+  const scripts = ["'self'", ...new Set(inlineScripts(html).map(hashOf)), ...(checked ? [CHECK] : [])].join(" ");
+  const frames = checked ? ` frame-src ${CHECK};` : "";
+  return `default-src 'none'; script-src ${scripts};${frames} style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${BACKEND}; base-uri 'none'; form-action 'none'`;
 }
 
 const META = /<meta http-equiv="Content-Security-Policy" content="[^"]*" \/>/;

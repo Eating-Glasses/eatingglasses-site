@@ -15,6 +15,9 @@ const PAGES = htmlFiles();
 const OWN_POLICY = (f) => f.startsWith("r/"); // that page has its own, stricter policy
 // The policy in words, the hashes taken out. scripts/csp.mjs writes the policy, so it cannot also judge it: a change there has to be made here too.
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'";
+// The pages with a sign-up form, and only they, may also run and frame the robot check.
+const CHECKED = ["beta/index.html", "cgm-data-chatbot/index.html", "index.html", "overnight-lows/index.html", "weekly-cgm-report/index.html"];
+const CHECKED_POLICY = POLICY.replace("script-src 'self';", "script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;");
 const NOT_LOADED = "This form did not load. Reload the page and try again.";
 const markup = (html) => html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, "$1</script>").replace(/<!--[\s\S]*?-->/g, "");
 
@@ -33,7 +36,8 @@ for (const file of PAGES) {
     assert.ok(first < 0 || metas[0].index < first, "the policy comes before anything it governs");
     if (!OWN_POLICY(file)) {
       assert.equal(policy, policyFor(html), "out of date: run node scripts/csp.mjs");
-      assert.equal(policy.replace(/ 'sha256-[A-Za-z0-9+/=]+'/g, ""), POLICY, "the policy allows something else");
+      assert.equal(policy.replace(/ 'sha256-[A-Za-z0-9+/=]+'/g, ""), CHECKED.includes(file) ? CHECKED_POLICY : POLICY, "the policy allows something else");
+      assert.equal(html.includes('src="/botcheck.js"'), CHECKED.includes(file), "the check belongs on the pages with a sign-up form");
     }
     const scriptSrc = policy.match(/script-src ([^;]*)/)[1];
     assert.ok(!/unsafe-/.test(scriptSrc), "no unsafe script source");
@@ -66,7 +70,7 @@ for (const file of PAGES) {
 }
 
 test("every script file parses", () => {
-  const files = ["notify.js", ...["feedback", "confirm", "approve"].map((d) => `${d}/${d}.js`)];
+  const files = ["notify.js", "botcheck.js", ...["feedback", "confirm", "approve"].map((d) => `${d}/${d}.js`)];
   if (existsSync(path.join(ROOT, "r"))) files.push(...readdirSync(path.join(ROOT, "r")).filter((f) => f.endsWith(".js")).map((f) => "r/" + f));
   for (const f of files) assert.doesNotThrow(() => new vm.Script(read(f), { filename: f }), f);
 });
