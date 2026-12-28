@@ -113,7 +113,7 @@ function betaForm(p) {
     $,
     fillStep1({ optIn = false } = {}) {
       use(p, $("first_name"));
-      pick("ph-iphone"); pick("us-yes"); $("first_name").value = "Sam"; $("email").value = "a@b.co"; pick("contact_ok");
+      pick("ph-iphone"); pick("us-yes"); $("first_name").value = "Sam"; $("email").value = "a@b.co"; pick("contact_ok"); pick("health_ok");
       $("notify_ok").checked = optIn;
     },
     async next() { $("toStep2").click(); await settle(); },

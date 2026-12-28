@@ -42,6 +42,7 @@ async function submit({ answers = {}, reply = { status: "waitlist", position: 7,
   getEl("first_name").value = "Sam";
   getEl("email").value = "sam@example.com";
   getEl("contact_ok").checked = checks.contact_ok !== false; // S96 step 2: the one box (there is no is_adult element any more)
+  getEl("health_ok").checked = checks.health_ok !== false;
   getEl("step1").classList.remove("show");
   const fetched = [];
   const ctx = {
