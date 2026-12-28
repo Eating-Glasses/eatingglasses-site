@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+DGa6vfs5uVfvop3JfxPzp2OKvEILK/memA6K72EKM4=' 'sha256-wMk8UvhIgqYpHX3MRj48isvqS3i0EVIu5+24tsdO3Uo=' 'sha256-nO8Gd2VGYBBGV1EjN55K3ttrM15uQE7kuXE2dRx7Q6Y=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+DGa6vfs5uVfvop3JfxPzp2OKvEILK/memA6K72EKM4=' 'sha256-wMk8UvhIgqYpHX3MRj48isvqS3i0EVIu5+24tsdO3Uo=' 'sha256-vTqbxLZdoeW28wuI9N6wNcO3LHNEXeYptV6Plj57ySs=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <script>
 // If the form's own script (at the end of the page) did not run, nothing handles a press: say so instead of doing nothing.
 (function () {
@@ -138,6 +138,9 @@
   .checkrow label a{ position:relative; z-index:1; font-weight:600; padding:12px 3px; margin:0 -3px; } /* inline link: the tap area grows to 44px, the line height does not */
   .checkrow:focus-within{ outline:3px solid var(--ink); outline-offset:2px; }
   .checkrow input:focus-visible{ outline:none; }
+  .checkrow label{ min-width:0; overflow-wrap:anywhere; }
+  .checkrow[hidden], .progress[hidden]{ display:none; }
+  .checkrow + .errtext{ margin:-4px 0 12px; }
 
   .errtext{ display:block; font-size:14.5px; font-weight:600; color:#b91c1c; margin-top:8px; line-height:1.4; }
   .notify-note{ background:var(--sand); border-left:6px solid var(--orange); border-radius:6px 14px 14px 6px; padding:14px 16px; font-size:15px; color:#7c3a0e; margin:4px 0 18px; line-height:1.5; }
@@ -436,11 +439,17 @@
                 <input type="checkbox" id="contact_ok" name="contact_ok" required />
                 <label for="contact_ok">I'm 18 or older. (Signing up a teen? This is you, their parent or guardian.) It's OK to email me about the beta. See the <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</label>
               </div>
+              <span class="errtext" id="err-checks" role="alert" hidden></span>
+              <!-- The health agreement. Asked only of a person who is asked the health questions on step 2. New words need a new HEALTH_WORDS_VERSION in the script. -->
+              <div class="checkrow" id="healthRow">
+                <input type="checkbox" id="health_ok" name="health_ok" autocomplete="off" required />
+                <label for="health_ok">I agree that Eating Glasses may collect my health answers on the next step: my diabetes type, whether I take insulin, my CGM model and whether my readings show up in Apple Health. This is my own choice, separate from the terms, and I can take it back by emailing <a href="mailto:hello@eatingglasses.com">hello@eatingglasses.com</a>. See the <a href="/chd.html" target="_blank" rel="noopener">Health Data policy</a>.</label>
+              </div>
+              <span class="errtext" id="err-health_ok" role="alert" hidden></span>
               <div class="checkrow">
                 <input type="checkbox" id="notify_ok" name="notify_ok" />
                 <label for="notify_ok">Also email me about the App Store release (optional)</label>
               </div>
-              <span class="errtext" id="err-checks" role="alert" hidden></span>
 
               <div class="actions">
                 <button type="button" class="btn btn-primary" id="toStep2">Next: your setup</button>
@@ -619,6 +628,9 @@
   var TESTER_QUOTE_BY = "Kabir, beta tester. Testers get free access.";
   var TESTFLIGHT_URL = "https://testflight.apple.com/join/yFRJ9hD2";
 
+  // The name the server stores for the exact words beside the health box (40 characters at most: letters, digits, dot, dash, underscore).
+  var HEALTH_WORDS_VERSION = "beta-health-2026-11-16";
+
   var form = document.getElementById("joinForm");
   var step1 = document.getElementById("step1");
   var step2 = document.getElementById("step2");
@@ -711,12 +723,32 @@
   }
 
   function clearStep1Errors() {
-    ["iphone", "in_us", "first_name", "email", "heard_from"].forEach(function (k) { setError(k, ""); });
+    ["iphone", "in_us", "first_name", "email", "heard_from", "health_ok"].forEach(function (k) { setError(k, ""); });
     var chk = document.getElementById("err-checks"); chk.hidden = true; chk.textContent = "";
   }
   function clearStep2Errors() {
     ["diabetes_type", "insulin", "cgm_model"].forEach(function (k) { setError(k, ""); });
   }
+
+  // Android or outside the US ends after step 1 and is asked no health question, so no agreement either. askEveryone is set when
+  // the server answers that it still wants the health answers from everyone: then those people get the box and step 2 after all.
+  var askEveryone = false;
+  function asksHealth() {
+    return askEveryone || !(fieldValue("iphone") === "no" || fieldValue("in_us") === "no");
+  }
+  function refreshPath() {
+    var asks = asksHealth();
+    var row = document.getElementById("healthRow");
+    var progress = step1.querySelector(".progress");
+    var next = document.getElementById("toStep2");
+    row.hidden = !asks;
+    if (!asks) { setError("health_ok", ""); }
+    if (progress) { progress.hidden = !asks; }
+    if (!next.disabled) { next.textContent = asks ? "Next: your setup" : "Join the beta"; }
+  }
+  document.getElementById("health_ok").addEventListener("change", function () {
+    if (document.getElementById("health_ok").checked) { setError("health_ok", ""); }
+  });
 
   function validateStep1() {
     clearStep1Errors();
@@ -735,6 +767,10 @@
       var chk = document.getElementById("err-checks");
       chk.textContent = "Check the box to continue.";
       chk.hidden = false;
+      ok = false;
+    }
+    if (asksHealth() && !document.getElementById("health_ok").checked) {
+      setError("health_ok", "Check the health answers box to continue.");
       ok = false;
     }
     return ok;
@@ -764,13 +800,18 @@
     return ok;
   }
 
-  document.getElementById("toStep2").addEventListener("click", function () {
-    if (!validateStep1()) { scrollToFirstError(); return; }
-    clearBanner();
+  function goStep2() {
     step1.classList.remove("show");
     step2.classList.add("show");
     document.querySelectorAll("#step1 .progress .dot")[0].classList.add("done");
     step2.querySelector('input, button, [tabindex]') && document.getElementById("dt-type1").focus();
+  }
+
+  document.getElementById("toStep2").addEventListener("click", function () {
+    if (!validateStep1()) { scrollToFirstError(); return; }
+    clearBanner();
+    if (!asksHealth()) { sendSignup(false); return; }
+    goStep2();
   });
 
   document.getElementById("toStep1").addEventListener("click", function () {
@@ -781,6 +822,7 @@
 
   // Instant eligibility preview: never a dead end, just a different promise.
   function refreshNotifyNote() {
+    refreshPath();
     var iphone = fieldValue("iphone");
     var inUs = fieldValue("in_us");
     var note = document.getElementById("notifyNote");
@@ -791,6 +833,7 @@
   document.querySelectorAll('input[name="iphone"], input[name="in_us"]').forEach(function (el) {
     el.addEventListener("change", refreshNotifyNote);
   });
+  refreshNotifyNote(); // a reload can restore the two answers without firing change
 
   // The detail box is always optional: which group (a support group), which event (an
   // event), where (other, capped at 200 characters like the other two), or who told you
@@ -945,7 +988,8 @@
     e.preventDefault();
     // Enter on step 1 acts exactly like "Next: your setup".
     if (step1.classList.contains("show")) { document.getElementById("toStep2").click(); return; }
-    if (!validateStep1() || !validateStep2()) {
+    var withHealth = asksHealth();
+    if (!validateStep1() || (withHealth && !validateStep2())) {
       // If step 1 has the problem, send the visitor back to see it.
       if (!validateStep1()) {
         step2.classList.remove("show");
@@ -955,19 +999,28 @@
       return;
     }
     clearBanner();
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Joining...";
+    sendSignup(withHealth);
+  });
+
+  // A sign-up that ends after step 1 is sent from step 1, so its robot check goes under that button. Made at the first such press.
+  var shortCheck = null;
+
+  // withHealth false: a sign-up that ends after step 1. No health answer is in it.
+  function sendSignup(withHealth) {
+    var fromStep1 = step1.classList.contains("show");
+    var button = fromStep1 ? document.getElementById("toStep2") : submitBtn;
+    var checker = check;
+    if (fromStep1 && check) {
+      shortCheck = shortCheck || window.egBotCheck(null, { after: button.parentNode, shown: function () { return step1.classList.contains("show"); } });
+      checker = shortCheck;
+    }
+    button.disabled = true;
+    button.textContent = "Joining...";
 
     var payload = {
       website: document.getElementById("website").value, // honeypot, always empty for real visitors
       email: document.getElementById("email").value.trim(),
       first_name: document.getElementById("first_name").value.trim(),
-      diabetes_type: fieldValue("diabetes_type"),
-      insulin: fieldValue("insulin") === "yes",
-      cgm_model: fieldValue("cgm_model"),
-      // Both answers below are optional and never block the form; blank or skipped sends null.
-      cgm_other: (fieldValue("cgm_model") === "other" && document.getElementById("cgm_other").value.trim()) || null,
-      apple_health: fieldValue("apple_health"),
       iphone: fieldValue("iphone") === "yes",
       in_us: fieldValue("in_us") === "yes",
       heard_from: fieldValue("heard_from") || null, // optional: a blank answer goes as null
@@ -977,10 +1030,21 @@
       contact_ok: document.getElementById("contact_ok").checked,
       ref: flyerRef
     };
+    if (withHealth) {
+      payload.diabetes_type = fieldValue("diabetes_type");
+      payload.insulin = fieldValue("insulin") === "yes";
+      payload.cgm_model = fieldValue("cgm_model");
+      // Both answers below are optional and never block the form; blank or skipped sends null.
+      payload.cgm_other = (fieldValue("cgm_model") === "other" && document.getElementById("cgm_other").value.trim()) || null;
+      payload.apple_health = fieldValue("apple_health");
+      payload.health_ok = document.getElementById("health_ok").checked;
+      payload.health_ok_version = HEALTH_WORDS_VERSION;
+    }
 
     function restore() {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Join the beta";
+      button.disabled = false;
+      button.textContent = "Join the beta";
+      refreshPath(); // step 1's button goes back to "Next: your setup" when step 2 follows
     }
     var result = null;
     function send() {
@@ -1003,15 +1067,26 @@
         } else if (data.status === "throttled") {
           showBanner("info", data.message || "Too many sign-ups right now. Please try again in an hour.");
         } else if (data.status === "invalid") {
+          var errors = data.errors || {};
+          var onStep1 = ["iphone", "in_us", "first_name", "email", "heard_from", "is_adult", "contact_ok", "health_ok"].some(function (k) { return errors[k]; });
+          if (!withHealth && !onStep1 && (errors.diabetes_type || errors.insulin || errors.cgm_model)) {
+            // The server still asks everyone the health questions: ask for the agreement, then step 2.
+            askEveryone = true;
+            refreshPath();
+            if (validateStep1()) { goStep2(); } else { scrollToFirstError(); }
+            return;
+          }
           showBanner("err", "Please fix the highlighted fields and try again.");
           if (data.errors) {
             Object.keys(data.errors).forEach(function (k) { setError(k, data.errors[k]); });
-            if (["iphone", "in_us", "first_name", "email", "heard_from", "is_adult", "contact_ok"].some(function (k) { return data.errors[k]; })) {
+            if (errors.health_ok) { askEveryone = true; refreshPath(); }
+            if (onStep1) {
               step2.classList.remove("show"); step1.classList.add("show");
             }
+            if (errors.health_ok) { scrollToFirstError(); }
           }
         } else {
-          var other = check ? check.refused(result, r.res.status) : "";
+          var other = checker ? checker.refused(result, r.res.status) : "";
           showBanner("err", other || (data && data.message) || "Something went wrong. Please try again in a moment.");
         }
       })
@@ -1019,18 +1094,18 @@
         showBanner("err", "Couldn't reach the server. Check your connection and try again.");
       })
       .finally(function () {
-        if (check) { check.used(); }
+        if (checker) { checker.used(); }
         restore();
       });
     }
 
-    if (!check) { send(); return; }
-    check.take().then(function (taken) {
+    if (!checker) { send(); return; }
+    checker.take().then(function (taken) {
       if (taken.stop) { restore(); return; }
       result = taken;
       send();
     });
-  });
+  }
 
   // The form works from here on, so the script in the head stays out of it. A press made before now may have left its line up: take it down.
   if (typeof window !== "undefined") { window.EG_BETA_READY = true; clearBanner(); }
