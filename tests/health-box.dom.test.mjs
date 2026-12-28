@@ -18,10 +18,10 @@ const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
 const HTML = read("beta/index.html");
 const SCRIPT = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
 const CHECK_JS = read("botcheck.js");
-const WORDS = "I agree that Eating Glasses may collect my health answers on the next step: my diabetes type, whether I take insulin, my CGM model and whether my readings show up in Apple Health. This is my own choice, separate from the terms, and I can take it back by emailing hello@eatingglasses.com. See the Health Data policy.";
+const WORDS = "I agree that Eating Glasses may collect my health answers (or my teen's, if I am signing them up) on the next step: my diabetes type, whether I take insulin, my CGM model and whether my readings show up in Apple Health. This is my own choice, separate from the terms, and I can take it back by emailing hello@eatingglasses.com. See the Health Data policy.";
 const MISSING = "Check the health answers box to continue.";
 const REFUSAL = "Tick the box so Eating Glasses may use your health answers."; // supabase beta-join, errors.health_ok
-const VERSION = "beta-health-2026-11-16";
+const VERSION = "beta-health-2026-12-28";
 const HEALTH_KEYS = ["diabetes_type", "insulin", "cgm_model", "cgm_other", "apple_health", "health_ok", "health_ok_version"];
 const OK = { status: "waitlist" };
 const NOTIFY = { status: "notify" };
