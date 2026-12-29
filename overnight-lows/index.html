@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-UHpet7QZlWHT80sFacFmGJnTKZLbfTKU/w9eMvwcQiQ=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ry1/Lfd+26coW7ECgiDzd4CuI3I7N0a1knzI//hG198=' 'sha256-kXHqIi7OXImIxpRjMBv9HySPzn4JkC09oCv6zjnnNQo=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://pnnqxzqpfjsliwymmecv.supabase.co; base-uri 'none'; form-action 'none'" />
 <script>
 // If /notify.js did not load, nothing handled the press: say so instead of doing nothing.
 window.addEventListener("submit", function (e) {
@@ -226,7 +226,7 @@ window.addEventListener("submit", function (e) {
   // SLOT: the screenshot. Empty SHOT_SRC means no image, no caption and no sample-data line are drawn.
   // When the real screenshot exists (750 x 1624, sample data only): upload it to this folder and set SHOT_SRC to its path.
   // Screen to show: Patterns, with the overnight-low card open showing the hours it tends to happen.
-  var SHOT_SRC = "/beta/img/beta-shot-overnight.png";
+  var SHOT_SRC = "/beta/img/beta-shot-overnight-750.webp";
   var SHOT_ALT = "A pattern opened: going low overnight, shown with sample data.";
   var SHOT_CAPTION = "The Patterns screen, with an overnight pattern open.";
   var show = document.getElementById("show");
