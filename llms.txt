@@ -4,7 +4,7 @@
 
 ## What it does
 - Finds recurring patterns in your CGM data, such as an overnight low hiding under a good time in range, and explains each in plain language.
-- Matches patterns to wellness steps that published research has studied for that kind of pattern, each shown with its source.
+- Matches patterns to wellness steps, most of them studied in published research for that kind of pattern. Each step shows its source or says what it is based on.
 - Tells you in plain words whether your numbers moved beyond their usual ups and downs, and what changed compared with before you started. This is your own data, not a guarantee.
 - Offers a clear report you can bring to your care team.
 
