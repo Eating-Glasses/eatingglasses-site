@@ -39,7 +39,7 @@ const DRAWN = {
   "weekly-cgm-report/index.html": {
     text: "[Eating Glasses] shows the... data that I already know, but it shows it in a way that I would not have seen.",
     by: `Jonah, beta tester. ${FREE} He knew he might be quoted.`,
-    after: "It suggests small steps drawn from published research", before: "<h3>Alongside Dexcom Clarity</h3>",
+    after: "It suggests small steps, most of them drawn from published research", before: "<h3>Alongside Dexcom Clarity</h3>",
   },
 };
 const ALL = [HOME_TOP, HOME_FOOT, JOIN, ...Object.values(DRAWN)];
