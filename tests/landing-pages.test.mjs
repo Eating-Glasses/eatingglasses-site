@@ -15,9 +15,9 @@ const PAGES = [
 ];
 // the screenshot slot per page: the images already live on the sign-up page; weekly-cgm-report has no step screenshot yet, so its slot stays off
 const SHOT = {
-  "overnight-lows": { src: "/beta/img/beta-shot-overnight.png", alt: "A pattern opened: going low overnight, shown with sample data." },
+  "overnight-lows": { src: "/beta/img/beta-shot-overnight-750.webp", alt: "A pattern opened: going low overnight, shown with sample data." },
   "weekly-cgm-report": { src: "", alt: null },
-  "cgm-data-chatbot": { src: "/beta/img/beta-shot-today.png", alt: "The Today screen in Eating Glasses, shown with sample data." },
+  "cgm-data-chatbot": { src: "/beta/img/beta-shot-today-750.webp", alt: "The Today screen in Eating Glasses, shown with sample data." },
 };
 // the tester quote per page, word for word; an empty string means the page shows no quote
 const QUOTE = {
