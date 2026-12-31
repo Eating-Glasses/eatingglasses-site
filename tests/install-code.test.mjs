@@ -50,7 +50,7 @@ test("control: one changed module in the text makes it read as something else", 
 test("a computer sees the code, a phone sees the button and its line", () => {
   assert.match(PAGE, /\.install \.scan\{ display:none; \}/);
   const rule = /@media \(hover:hover\) and \(pointer:fine\)\{([\s\S]*?)\n  \}/.exec(PAGE)[1];
-  assert.match(rule, /\.install \.scan\{ display:flex;/);
+  assert.match(rule, /\.install \.scan\{ display:flex; flex-wrap:wrap;/); // a narrow window puts the words under the code
   assert.match(rule, /\.install \.ontap\{ display:none; \}/);
   assert.match(PAGE, /<svg [^>]*role="img" aria-label="[^"]{20,}"[^>]*><rect/);
 });
