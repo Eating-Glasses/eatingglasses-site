@@ -62,6 +62,14 @@
   .install h3{ font-size:24px; letter-spacing:-.03em; line-height:1.1; color:var(--ink); margin:0 0 12px; }
   .install .btn{ display:block; width:100%; text-align:center; }
   .install p{ font-size:15.5px; line-height:1.45; color:var(--body); margin:12px 0 0; }
+  .install .ontap{ margin:12px 0 0; }
+  .install .scan{ display:none; }
+  .install .scan svg{ flex:none; border-radius:10px; }
+  @media (hover:hover) and (pointer:fine){
+    .install .scan{ display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:0 0 14px; }
+    .install .scan p{ flex:1 1 150px; margin:0; font-size:17px; }
+    .install .ontap{ display:none; }
+  }
 
   .who-can{ padding:22px 20px 20px; }
   .who-can .k{ margin-bottom:14px; }
@@ -549,8 +557,14 @@
           <!-- S89: shown only when TESTFLIGHT_URL is filled in (and the sign-up is eligible). -->
           <div class="install" id="installNow" hidden>
             <h3>Install it now</h3>
+            <!-- S99: on a computer only (a mouse): the button's own link as a code for the iPhone's camera. tests/install-code.test.mjs reads the code
+                 back and compares it with TESTFLIGHT_URL, so when that link changes, make a new code (qrSvg in the docs repo's launch/summit/kit/tools/qr.mjs). -->
+            <div class="scan">
+              <svg viewBox="0 0 37 37" width="148" height="148" role="img" aria-label="Code for your iPhone's camera: it opens the TestFlight install page"><rect width="37" height="37" fill="#fff"/><path id="installCode" fill="#0b0f19" shape-rendering="crispEdges" d="M4 4h7v1h-7zM14 4h2v1h-2zM17 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h6v1h-6zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM16 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM20 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM19 8h2v1h-2zM22 8h3v1h-3zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM16 9h2v1h-2zM20 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM4 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM14 12h2v1h-2zM17 12h1v1h-1zM20 12h3v1h-3zM24 12h3v1h-3zM29 12h3v1h-3zM4 13h2v1h-2zM8 13h2v1h-2zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM19 13h1v1h-1zM21 13h3v1h-3zM27 13h2v1h-2zM30 13h2v1h-2zM5 14h1v1h-1zM7 14h1v1h-1zM9 14h2v1h-2zM12 14h3v1h-3zM19 14h3v1h-3zM24 14h1v1h-1zM28 14h1v1h-1zM4 15h4v1h-4zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h3v1h-3zM22 15h1v1h-1zM26 15h4v1h-4zM7 16h2v1h-2zM10 16h6v1h-6zM20 16h1v1h-1zM23 16h2v1h-2zM26 16h1v1h-1zM32 16h1v1h-1zM4 17h2v1h-2zM12 17h2v1h-2zM17 17h1v1h-1zM19 17h1v1h-1zM22 17h3v1h-3zM26 17h3v1h-3zM31 17h2v1h-2zM5 18h3v1h-3zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h2v1h-2zM26 18h2v1h-2zM29 18h2v1h-2zM4 19h5v1h-5zM14 19h1v1h-1zM18 19h2v1h-2zM23 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM15 20h2v1h-2zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM4 21h1v1h-1zM7 21h3v1h-3zM12 21h4v1h-4zM19 21h5v1h-5zM26 21h3v1h-3zM30 21h3v1h-3zM4 22h4v1h-4zM10 22h1v1h-1zM13 22h1v1h-1zM16 22h2v1h-2zM19 22h1v1h-1zM23 22h3v1h-3zM28 22h2v1h-2zM32 22h1v1h-1zM4 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM16 23h1v1h-1zM24 23h2v1h-2zM27 23h2v1h-2zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h3v1h-3zM13 24h2v1h-2zM16 24h2v1h-2zM21 24h1v1h-1zM24 24h5v1h-5zM30 24h3v1h-3zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM21 25h4v1h-4zM28 25h2v1h-2zM4 26h7v1h-7zM13 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM19 26h2v1h-2zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h2v1h-2zM19 27h2v1h-2zM23 27h2v1h-2zM28 27h1v1h-1zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM17 28h2v1h-2zM20 28h1v1h-1zM22 28h8v1h-8zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM13 29h4v1h-4zM19 29h4v1h-4zM25 29h1v1h-1zM29 29h2v1h-2zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM13 30h4v1h-4zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h8v1h-8zM4 31h1v1h-1zM10 31h1v1h-1zM14 31h2v1h-2zM17 31h1v1h-1zM19 31h2v1h-2zM25 31h2v1h-2zM28 31h3v1h-3zM32 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM26 32h5v1h-5z"/></svg>
+              <p>On a computer? Point your iPhone's camera at this code and tap the link.</p>
+            </div>
             <a class="btn btn-primary" id="installBtn" href="#">Install on TestFlight</a>
-            <p>Open this page on your iPhone and tap the button.</p>
+            <p class="ontap">If TestFlight is not on your iPhone yet, get it from the App Store, then come back and tap the button again.</p>
           </div>
           <p id="successBody"></p>
           <div class="share">
