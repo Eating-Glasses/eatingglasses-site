@@ -75,7 +75,9 @@ test("the install block's own words: heading, button, and the line under the but
   const block = BETA.slice(BETA.indexOf('<div class="install" id="installNow" hidden>'), BETA.indexOf('<p id="successBody">'));
   assert.match(block, /<h3>Install it now<\/h3>/);
   assert.match(block, /<a class="btn btn-primary" id="installBtn" href="#">Install on TestFlight<\/a>/);
-  assert.match(block, /<p>Open this page on your iPhone and tap the button\.<\/p>/);
+  assert.match(block, /<p class="ontap">If TestFlight is not on your iPhone yet, get it from the App Store, then come back and tap the button again\.<\/p>/);
+  assert.match(block, /<p>On a computer\? Point your iPhone's camera at this code and tap the link\.<\/p>/);
+  assert.ok(!/Open this page on your iPhone/.test(BETA), "a computer is never sent back to an empty form");
   assert.ok(!/Spam|Junk|Promotions|invite is also on its way/.test(BETA), "the old spam line is gone");
   assert.ok(!/id="successNum"|You're #|#" \+ position|on the list/.test(BETA), "no place in a list anywhere on the page");
 });
@@ -285,7 +287,7 @@ test("home: the main button is 'Join the beta on iPhone' to /beta/, 'private bet
 
 test("copy rules on the new strings: no dash, no 'we', 'our' or 'us' as a word, none of the banned claims", () => {
   const strings = [
-    "You're in!", "Thanks, you're signed up.", "Open this page on your iPhone and tap the button.",
+    "You're in!", "Thanks, you're signed up.", "On a computer? Point your iPhone's camera at this code and tap the link.", "If TestFlight is not on your iPhone yet, get it from the App Store, then come back and tap the button again.",
     "The button above works on its own. Eating Glasses also emails you this link; if it has not arrived in a few minutes, use the button.",
     "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up. Nothing else to do.",
     "The beta is US and iPhone only for now. Eating Glasses will email you the day Android or your country opens up.",
